@@ -272,8 +272,8 @@ export type credenciales_acceso_lanzadoresWhereInput = {
   verificado_en?: Prisma.DateTimeNullableFilter<"credenciales_acceso_lanzadores"> | Date | string | null
   utilizado_en?: Prisma.DateTimeNullableFilter<"credenciales_acceso_lanzadores"> | Date | string | null
   invalidado_en?: Prisma.DateTimeNullableFilter<"credenciales_acceso_lanzadores"> | Date | string | null
-  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
   asignaciones_lanzadores?: Prisma.XOR<Prisma.Asignaciones_lanzadoresNullableScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput> | null
+  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
 }
 
 export type credenciales_acceso_lanzadoresOrderByWithRelationInput = {
@@ -289,8 +289,8 @@ export type credenciales_acceso_lanzadoresOrderByWithRelationInput = {
   verificado_en?: Prisma.SortOrderInput | Prisma.SortOrder
   utilizado_en?: Prisma.SortOrderInput | Prisma.SortOrder
   invalidado_en?: Prisma.SortOrderInput | Prisma.SortOrder
-  lanzadores?: Prisma.lanzadoresOrderByWithRelationInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresOrderByWithRelationInput
+  lanzadores?: Prisma.lanzadoresOrderByWithRelationInput
 }
 
 export type credenciales_acceso_lanzadoresWhereUniqueInput = Prisma.AtLeast<{
@@ -310,9 +310,9 @@ export type credenciales_acceso_lanzadoresWhereUniqueInput = Prisma.AtLeast<{
   verificado_en?: Prisma.DateTimeNullableFilter<"credenciales_acceso_lanzadores"> | Date | string | null
   utilizado_en?: Prisma.DateTimeNullableFilter<"credenciales_acceso_lanzadores"> | Date | string | null
   invalidado_en?: Prisma.DateTimeNullableFilter<"credenciales_acceso_lanzadores"> | Date | string | null
-  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
   asignaciones_lanzadores?: Prisma.XOR<Prisma.Asignaciones_lanzadoresNullableScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput> | null
-}, "id" | "token_hash" | "lanzador_id" | "lanzador_id" | "lanzador_id_asignacion_id">
+  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
+}, "id" | "lanzador_id" | "token_hash" | "lanzador_id_asignacion_id">
 
 export type credenciales_acceso_lanzadoresOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -363,8 +363,8 @@ export type credenciales_acceso_lanzadoresCreateInput = {
   verificado_en?: Date | string | null
   utilizado_en?: Date | string | null
   invalidado_en?: Date | string | null
-  lanzadores: Prisma.lanzadoresCreateNestedOneWithoutCredenciales_acceso_lanzadoresInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutCredenciales_acceso_lanzadoresInput
+  lanzadores: Prisma.lanzadoresCreateNestedOneWithoutCredenciales_acceso_lanzadoresInput
 }
 
 export type credenciales_acceso_lanzadoresUncheckedCreateInput = {
@@ -393,8 +393,8 @@ export type credenciales_acceso_lanzadoresUpdateInput = {
   verificado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   utilizado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutCredenciales_acceso_lanzadoresNestedInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneWithoutCredenciales_acceso_lanzadoresNestedInput
+  lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutCredenciales_acceso_lanzadoresNestedInput
 }
 
 export type credenciales_acceso_lanzadoresUncheckedUpdateInput = {
@@ -463,6 +463,11 @@ export type Credenciales_acceso_lanzadoresListRelationFilter = {
 
 export type credenciales_acceso_lanzadoresOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type Credenciales_acceso_lanzadoresNullableScalarRelationFilter = {
+  is?: Prisma.credenciales_acceso_lanzadoresWhereInput | null
+  isNot?: Prisma.credenciales_acceso_lanzadoresWhereInput | null
 }
 
 export type credenciales_acceso_lanzadoresLanzador_idAsignacion_idCompoundUniqueInput = {
@@ -565,46 +570,36 @@ export type credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones
   deleteMany?: Prisma.credenciales_acceso_lanzadoresScalarWhereInput | Prisma.credenciales_acceso_lanzadoresScalarWhereInput[]
 }
 
-export type credenciales_acceso_lanzadoresCreateNestedManyWithoutLanzadoresInput = {
-  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  createMany?: Prisma.credenciales_acceso_lanzadoresCreateManyLanzadoresInputEnvelope
-  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
+export type credenciales_acceso_lanzadoresCreateNestedOneWithoutLanzadoresInput = {
+  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
 }
 
-export type credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutLanzadoresInput = {
-  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  createMany?: Prisma.credenciales_acceso_lanzadoresCreateManyLanzadoresInputEnvelope
-  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
+export type credenciales_acceso_lanzadoresUncheckedCreateNestedOneWithoutLanzadoresInput = {
+  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
 }
 
-export type credenciales_acceso_lanzadoresUpdateManyWithoutLanzadoresNestedInput = {
-  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  upsert?: Prisma.credenciales_acceso_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput[]
-  createMany?: Prisma.credenciales_acceso_lanzadoresCreateManyLanzadoresInputEnvelope
-  set?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  disconnect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  delete?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  update?: Prisma.credenciales_acceso_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput[]
-  updateMany?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput[]
-  deleteMany?: Prisma.credenciales_acceso_lanzadoresScalarWhereInput | Prisma.credenciales_acceso_lanzadoresScalarWhereInput[]
+export type credenciales_acceso_lanzadoresUpdateOneWithoutLanzadoresNestedInput = {
+  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  upsert?: Prisma.credenciales_acceso_lanzadoresUpsertWithoutLanzadoresInput
+  disconnect?: Prisma.credenciales_acceso_lanzadoresWhereInput | boolean
+  delete?: Prisma.credenciales_acceso_lanzadoresWhereInput | boolean
+  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.credenciales_acceso_lanzadoresUpdateToOneWithWhereWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUpdateWithoutLanzadoresInput>, Prisma.credenciales_acceso_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
 }
 
-export type credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutLanzadoresNestedInput = {
-  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  upsert?: Prisma.credenciales_acceso_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput[]
-  createMany?: Prisma.credenciales_acceso_lanzadoresCreateManyLanzadoresInputEnvelope
-  set?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  disconnect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  delete?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput | Prisma.credenciales_acceso_lanzadoresWhereUniqueInput[]
-  update?: Prisma.credenciales_acceso_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput[]
-  updateMany?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput | Prisma.credenciales_acceso_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput[]
-  deleteMany?: Prisma.credenciales_acceso_lanzadoresScalarWhereInput | Prisma.credenciales_acceso_lanzadoresScalarWhereInput[]
+export type credenciales_acceso_lanzadoresUncheckedUpdateOneWithoutLanzadoresNestedInput = {
+  create?: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  upsert?: Prisma.credenciales_acceso_lanzadoresUpsertWithoutLanzadoresInput
+  disconnect?: Prisma.credenciales_acceso_lanzadoresWhereInput | boolean
+  delete?: Prisma.credenciales_acceso_lanzadoresWhereInput | boolean
+  connect?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.credenciales_acceso_lanzadoresUpdateToOneWithWhereWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUpdateWithoutLanzadoresInput>, Prisma.credenciales_acceso_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
 }
 
 export type credenciales_acceso_lanzadoresCreateWithoutAsignaciones_lanzadoresInput = {
@@ -712,25 +707,43 @@ export type credenciales_acceso_lanzadoresCreateOrConnectWithoutLanzadoresInput 
   create: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput>
 }
 
-export type credenciales_acceso_lanzadoresCreateManyLanzadoresInputEnvelope = {
-  data: Prisma.credenciales_acceso_lanzadoresCreateManyLanzadoresInput | Prisma.credenciales_acceso_lanzadoresCreateManyLanzadoresInput[]
-  skipDuplicates?: boolean
-}
-
-export type credenciales_acceso_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput = {
-  where: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
+export type credenciales_acceso_lanzadoresUpsertWithoutLanzadoresInput = {
   update: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresUpdateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
   create: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresCreateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  where?: Prisma.credenciales_acceso_lanzadoresWhereInput
 }
 
-export type credenciales_acceso_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput = {
-  where: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
+export type credenciales_acceso_lanzadoresUpdateToOneWithWhereWithoutLanzadoresInput = {
+  where?: Prisma.credenciales_acceso_lanzadoresWhereInput
   data: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresUpdateWithoutLanzadoresInput, Prisma.credenciales_acceso_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
 }
 
-export type credenciales_acceso_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput = {
-  where: Prisma.credenciales_acceso_lanzadoresScalarWhereInput
-  data: Prisma.XOR<Prisma.credenciales_acceso_lanzadoresUpdateManyMutationInput, Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutLanzadoresInput>
+export type credenciales_acceso_lanzadoresUpdateWithoutLanzadoresInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
+  codigo_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intentos_fallidos?: Prisma.IntFieldUpdateOperationsInput | number
+  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verificado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  utilizado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneWithoutCredenciales_acceso_lanzadoresNestedInput
+}
+
+export type credenciales_acceso_lanzadoresUncheckedUpdateWithoutLanzadoresInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
+  codigo_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intentos_fallidos?: Prisma.IntFieldUpdateOperationsInput | number
+  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verificado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  utilizado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type credenciales_acceso_lanzadoresCreateManyAsignaciones_lanzadoresInput = {
@@ -789,62 +802,6 @@ export type credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones
   invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type credenciales_acceso_lanzadoresCreateManyLanzadoresInput = {
-  id?: string
-  asignacion_id?: string | null
-  finalidad: string
-  codigo_hash?: string | null
-  token_hash?: string | null
-  intentos_fallidos?: number
-  creado_en?: Date | string
-  caduca_en: Date | string
-  verificado_en?: Date | string | null
-  utilizado_en?: Date | string | null
-  invalidado_en?: Date | string | null
-}
-
-export type credenciales_acceso_lanzadoresUpdateWithoutLanzadoresInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
-  codigo_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  intentos_fallidos?: Prisma.IntFieldUpdateOperationsInput | number
-  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  verificado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  utilizado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneWithoutCredenciales_acceso_lanzadoresNestedInput
-}
-
-export type credenciales_acceso_lanzadoresUncheckedUpdateWithoutLanzadoresInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
-  codigo_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  intentos_fallidos?: Prisma.IntFieldUpdateOperationsInput | number
-  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  verificado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  utilizado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutLanzadoresInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
-  codigo_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  intentos_fallidos?: Prisma.IntFieldUpdateOperationsInput | number
-  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  verificado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  utilizado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  invalidado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
 
 
 export type credenciales_acceso_lanzadoresSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -860,8 +817,8 @@ export type credenciales_acceso_lanzadoresSelect<ExtArgs extends runtime.Types.E
   verificado_en?: boolean
   utilizado_en?: boolean
   invalidado_en?: boolean
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["credenciales_acceso_lanzadores"]>
 
 export type credenciales_acceso_lanzadoresSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -877,8 +834,8 @@ export type credenciales_acceso_lanzadoresSelectCreateManyAndReturn<ExtArgs exte
   verificado_en?: boolean
   utilizado_en?: boolean
   invalidado_en?: boolean
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["credenciales_acceso_lanzadores"]>
 
 export type credenciales_acceso_lanzadoresSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -894,8 +851,8 @@ export type credenciales_acceso_lanzadoresSelectUpdateManyAndReturn<ExtArgs exte
   verificado_en?: boolean
   utilizado_en?: boolean
   invalidado_en?: boolean
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["credenciales_acceso_lanzadores"]>
 
 export type credenciales_acceso_lanzadoresSelectScalar = {
@@ -915,23 +872,23 @@ export type credenciales_acceso_lanzadoresSelectScalar = {
 
 export type credenciales_acceso_lanzadoresOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lanzador_id" | "asignacion_id" | "finalidad" | "codigo_hash" | "token_hash" | "intentos_fallidos" | "creado_en" | "caduca_en" | "verificado_en" | "utilizado_en" | "invalidado_en", ExtArgs["result"]["credenciales_acceso_lanzadores"]>
 export type credenciales_acceso_lanzadoresInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }
 export type credenciales_acceso_lanzadoresIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }
 export type credenciales_acceso_lanzadoresIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }
 
 export type $credenciales_acceso_lanzadoresPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "credenciales_acceso_lanzadores"
   objects: {
-    lanzadores: Prisma.$lanzadoresPayload<ExtArgs>
     asignaciones_lanzadores: Prisma.$asignaciones_lanzadoresPayload<ExtArgs> | null
+    lanzadores: Prisma.$lanzadoresPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1340,8 +1297,8 @@ readonly fields: credenciales_acceso_lanzadoresFieldRefs;
  */
 export interface Prisma__credenciales_acceso_lanzadoresClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  lanzadores<T extends Prisma.lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   asignaciones_lanzadores<T extends Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.credenciales_acceso_lanzadores$asignaciones_lanzadoresArgs<ExtArgs>>): Prisma.Prisma__asignaciones_lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$asignaciones_lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  lanzadores<T extends Prisma.lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

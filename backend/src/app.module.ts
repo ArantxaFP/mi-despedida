@@ -9,6 +9,7 @@ import { CorreoModule } from './correo/correo.module';
 import { InvitacionesLanzadoresModule } from './invitaciones-lanzadores/invitaciones-lanzadores.module';
 import { CuentasModule } from './cuentas/cuentas.module';
 import { ContactosDestinatariosModule } from './contactos-destinatarios/contactos-destinatarios.module';
+import { AvisosActivacionDespedidaModule } from './avisos-activacion-despedida/avisos-activacion-despedida.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { isIP } from 'node:net';
 
@@ -36,7 +37,7 @@ import { isIP } from 'node:net';
           }
         }
 
-        // En desarrollo local, utiliza la IP de la conexión.
+        // En desarrollo local, utiliza la IP de la conexión
         return req.ip || req.socket?.remoteAddress || 'ip-no-disponible';
       }
     }),
@@ -46,7 +47,8 @@ import { isIP } from 'node:net';
     CorreoModule,
     InvitacionesLanzadoresModule,
     CuentasModule,
-    ContactosDestinatariosModule
+    ContactosDestinatariosModule,
+    AvisosActivacionDespedidaModule
   ],
   controllers: [AppController],
   providers: [AppService]

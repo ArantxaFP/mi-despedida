@@ -225,9 +225,9 @@ export type asignaciones_lanzadoresWhereInput = {
   updated_at?: Prisma.DateTimeFilter<"asignaciones_lanzadores"> | Date | string
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
+  credenciales_acceso_lanzadores?: Prisma.Credenciales_acceso_lanzadoresListRelationFilter
   historial_asignaciones?: Prisma.Historial_asignacionesListRelationFilter
   invitaciones_lanzadores?: Prisma.XOR<Prisma.Invitaciones_lanzadoresNullableScalarRelationFilter, Prisma.invitaciones_lanzadoresWhereInput> | null
-  credenciales_acceso_lanzadores?: Prisma.Credenciales_acceso_lanzadoresListRelationFilter
   sesiones_lanzadores?: Prisma.Sesiones_lanzadoresListRelationFilter
   solicitudes_como_solicitante?: Prisma.Solicitudes_activacionListRelationFilter
   solicitudes_como_validador?: Prisma.Solicitudes_activacionListRelationFilter
@@ -246,9 +246,9 @@ export type asignaciones_lanzadoresOrderByWithRelationInput = {
   updated_at?: Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
   lanzadores?: Prisma.lanzadoresOrderByWithRelationInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresOrderByRelationAggregateInput
   historial_asignaciones?: Prisma.historial_asignacionesOrderByRelationAggregateInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresOrderByWithRelationInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresOrderByRelationAggregateInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresOrderByRelationAggregateInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionOrderByRelationAggregateInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionOrderByRelationAggregateInput
@@ -271,9 +271,9 @@ export type asignaciones_lanzadoresWhereUniqueInput = Prisma.AtLeast<{
   updated_at?: Prisma.DateTimeFilter<"asignaciones_lanzadores"> | Date | string
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
+  credenciales_acceso_lanzadores?: Prisma.Credenciales_acceso_lanzadoresListRelationFilter
   historial_asignaciones?: Prisma.Historial_asignacionesListRelationFilter
   invitaciones_lanzadores?: Prisma.XOR<Prisma.Invitaciones_lanzadoresNullableScalarRelationFilter, Prisma.invitaciones_lanzadoresWhereInput> | null
-  credenciales_acceso_lanzadores?: Prisma.Credenciales_acceso_lanzadoresListRelationFilter
   sesiones_lanzadores?: Prisma.Sesiones_lanzadoresListRelationFilter
   solicitudes_como_solicitante?: Prisma.Solicitudes_activacionListRelationFilter
   solicitudes_como_validador?: Prisma.Solicitudes_activacionListRelationFilter
@@ -322,9 +322,9 @@ export type asignaciones_lanzadoresCreateInput = {
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
@@ -341,9 +341,9 @@ export type asignaciones_lanzadoresUncheckedCreateInput = {
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
@@ -360,9 +360,9 @@ export type asignaciones_lanzadoresUpdateInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
@@ -379,9 +379,9 @@ export type asignaciones_lanzadoresUncheckedUpdateInput = {
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
@@ -670,9 +670,9 @@ export type asignaciones_lanzadoresCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
@@ -688,9 +688,9 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutUsersInput = {
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
@@ -749,8 +749,8 @@ export type asignaciones_lanzadoresCreateWithoutHistorial_asignacionesInput = {
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
+  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
@@ -767,8 +767,8 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutHistorial_asignacionesI
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
-  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
+  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
@@ -801,8 +801,8 @@ export type asignaciones_lanzadoresUpdateWithoutHistorial_asignacionesInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
-  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
+  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
@@ -819,8 +819,8 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutHistorial_asignacionesI
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
+  invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
@@ -836,9 +836,9 @@ export type asignaciones_lanzadoresCreateWithoutLanzadoresInput = {
   created_at?: Date | string
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
@@ -854,9 +854,9 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutLanzadoresInput = {
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
@@ -987,9 +987,9 @@ export type asignaciones_lanzadoresCreateWithoutSesiones_lanzadoresInput = {
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
 }
@@ -1005,9 +1005,9 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutSesiones_lanzadoresInpu
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
 }
@@ -1039,9 +1039,9 @@ export type asignaciones_lanzadoresUpdateWithoutSesiones_lanzadoresInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
 }
@@ -1057,9 +1057,9 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutSesiones_lanzadoresInpu
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
 }
@@ -1075,8 +1075,8 @@ export type asignaciones_lanzadoresCreateWithoutInvitaciones_lanzadoresInput = {
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
+  historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
@@ -1093,8 +1093,8 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutInvitaciones_lanzadores
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
-  historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
+  historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
@@ -1127,8 +1127,8 @@ export type asignaciones_lanzadoresUpdateWithoutInvitaciones_lanzadoresInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
-  historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
+  historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
@@ -1145,8 +1145,8 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutInvitaciones_lanzadores
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
+  historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
@@ -1163,9 +1163,9 @@ export type asignaciones_lanzadoresCreateWithoutSolicitudes_como_solicitanteInpu
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_validadorInput
 }
@@ -1181,9 +1181,9 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutSolicitudes_como_solici
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_validadorInput
 }
@@ -1204,9 +1204,9 @@ export type asignaciones_lanzadoresCreateWithoutSolicitudes_como_validadorInput 
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAsignaciones_lanzadoresInput
   lanzadores: Prisma.lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionCreateNestedManyWithoutAsignacion_solicitanteInput
 }
@@ -1222,9 +1222,9 @@ export type asignaciones_lanzadoresUncheckedCreateWithoutSolicitudes_como_valida
   fecha_revocacion?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedCreateNestedOneWithoutAsignaciones_lanzadoresInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedCreateNestedManyWithoutAsignaciones_lanzadoresInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedCreateNestedManyWithoutAsignacion_solicitanteInput
 }
@@ -1256,9 +1256,9 @@ export type asignaciones_lanzadoresUpdateWithoutSolicitudes_como_solicitanteInpu
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
 }
@@ -1274,9 +1274,9 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutSolicitudes_como_solici
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
 }
@@ -1303,9 +1303,9 @@ export type asignaciones_lanzadoresUpdateWithoutSolicitudes_como_validadorInput 
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
 }
@@ -1321,9 +1321,9 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutSolicitudes_como_valida
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
 }
@@ -1350,9 +1350,9 @@ export type asignaciones_lanzadoresUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
@@ -1368,9 +1368,9 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutUsersInput = {
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
@@ -1410,9 +1410,9 @@ export type asignaciones_lanzadoresUpdateWithoutLanzadoresInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAsignaciones_lanzadoresNestedInput
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUpdateManyWithoutAsignacion_validadorNestedInput
@@ -1428,9 +1428,9 @@ export type asignaciones_lanzadoresUncheckedUpdateWithoutLanzadoresInput = {
   fecha_revocacion?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   historial_asignaciones?: Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   invitaciones_lanzadores?: Prisma.invitaciones_lanzadoresUncheckedUpdateOneWithoutAsignaciones_lanzadoresNestedInput
-  credenciales_acceso_lanzadores?: Prisma.credenciales_acceso_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   sesiones_lanzadores?: Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadoresNestedInput
   solicitudes_como_solicitante?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitanteNestedInput
   solicitudes_como_validador?: Prisma.solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validadorNestedInput
@@ -1454,16 +1454,16 @@ export type asignaciones_lanzadoresUncheckedUpdateManyWithoutLanzadoresInput = {
  */
 
 export type Asignaciones_lanzadoresCountOutputType = {
-  historial_asignaciones: number
   credenciales_acceso_lanzadores: number
+  historial_asignaciones: number
   sesiones_lanzadores: number
   solicitudes_como_solicitante: number
   solicitudes_como_validador: number
 }
 
 export type Asignaciones_lanzadoresCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  historial_asignaciones?: boolean | Asignaciones_lanzadoresCountOutputTypeCountHistorial_asignacionesArgs
   credenciales_acceso_lanzadores?: boolean | Asignaciones_lanzadoresCountOutputTypeCountCredenciales_acceso_lanzadoresArgs
+  historial_asignaciones?: boolean | Asignaciones_lanzadoresCountOutputTypeCountHistorial_asignacionesArgs
   sesiones_lanzadores?: boolean | Asignaciones_lanzadoresCountOutputTypeCountSesiones_lanzadoresArgs
   solicitudes_como_solicitante?: boolean | Asignaciones_lanzadoresCountOutputTypeCountSolicitudes_como_solicitanteArgs
   solicitudes_como_validador?: boolean | Asignaciones_lanzadoresCountOutputTypeCountSolicitudes_como_validadorArgs
@@ -1482,15 +1482,15 @@ export type Asignaciones_lanzadoresCountOutputTypeDefaultArgs<ExtArgs extends ru
 /**
  * Asignaciones_lanzadoresCountOutputType without action
  */
-export type Asignaciones_lanzadoresCountOutputTypeCountHistorial_asignacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.historial_asignacionesWhereInput
+export type Asignaciones_lanzadoresCountOutputTypeCountCredenciales_acceso_lanzadoresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.credenciales_acceso_lanzadoresWhereInput
 }
 
 /**
  * Asignaciones_lanzadoresCountOutputType without action
  */
-export type Asignaciones_lanzadoresCountOutputTypeCountCredenciales_acceso_lanzadoresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.credenciales_acceso_lanzadoresWhereInput
+export type Asignaciones_lanzadoresCountOutputTypeCountHistorial_asignacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.historial_asignacionesWhereInput
 }
 
 /**
@@ -1528,9 +1528,9 @@ export type asignaciones_lanzadoresSelect<ExtArgs extends runtime.Types.Extensio
   updated_at?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
+  credenciales_acceso_lanzadores?: boolean | Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs>
   historial_asignaciones?: boolean | Prisma.asignaciones_lanzadores$historial_asignacionesArgs<ExtArgs>
   invitaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadores$invitaciones_lanzadoresArgs<ExtArgs>
-  credenciales_acceso_lanzadores?: boolean | Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs>
   sesiones_lanzadores?: boolean | Prisma.asignaciones_lanzadores$sesiones_lanzadoresArgs<ExtArgs>
   solicitudes_como_solicitante?: boolean | Prisma.asignaciones_lanzadores$solicitudes_como_solicitanteArgs<ExtArgs>
   solicitudes_como_validador?: boolean | Prisma.asignaciones_lanzadores$solicitudes_como_validadorArgs<ExtArgs>
@@ -1584,9 +1584,9 @@ export type asignaciones_lanzadoresOmit<ExtArgs extends runtime.Types.Extensions
 export type asignaciones_lanzadoresInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
+  credenciales_acceso_lanzadores?: boolean | Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs>
   historial_asignaciones?: boolean | Prisma.asignaciones_lanzadores$historial_asignacionesArgs<ExtArgs>
   invitaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadores$invitaciones_lanzadoresArgs<ExtArgs>
-  credenciales_acceso_lanzadores?: boolean | Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs>
   sesiones_lanzadores?: boolean | Prisma.asignaciones_lanzadores$sesiones_lanzadoresArgs<ExtArgs>
   solicitudes_como_solicitante?: boolean | Prisma.asignaciones_lanzadores$solicitudes_como_solicitanteArgs<ExtArgs>
   solicitudes_como_validador?: boolean | Prisma.asignaciones_lanzadores$solicitudes_como_validadorArgs<ExtArgs>
@@ -1606,9 +1606,9 @@ export type $asignaciones_lanzadoresPayload<ExtArgs extends runtime.Types.Extens
   objects: {
     users: Prisma.$usersPayload<ExtArgs>
     lanzadores: Prisma.$lanzadoresPayload<ExtArgs>
+    credenciales_acceso_lanzadores: Prisma.$credenciales_acceso_lanzadoresPayload<ExtArgs>[]
     historial_asignaciones: Prisma.$historial_asignacionesPayload<ExtArgs>[]
     invitaciones_lanzadores: Prisma.$invitaciones_lanzadoresPayload<ExtArgs> | null
-    credenciales_acceso_lanzadores: Prisma.$credenciales_acceso_lanzadoresPayload<ExtArgs>[]
     sesiones_lanzadores: Prisma.$sesiones_lanzadoresPayload<ExtArgs>[]
     solicitudes_como_solicitante: Prisma.$solicitudes_activacionPayload<ExtArgs>[]
     solicitudes_como_validador: Prisma.$solicitudes_activacionPayload<ExtArgs>[]
@@ -2020,9 +2020,9 @@ export interface Prisma__asignaciones_lanzadoresClient<T, Null = never, ExtArgs 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   lanzadores<T extends Prisma.lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  credenciales_acceso_lanzadores<T extends Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$credenciales_acceso_lanzadoresPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   historial_asignaciones<T extends Prisma.asignaciones_lanzadores$historial_asignacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$historial_asignacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$historial_asignacionesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitaciones_lanzadores<T extends Prisma.asignaciones_lanzadores$invitaciones_lanzadoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$invitaciones_lanzadoresArgs<ExtArgs>>): Prisma.Prisma__invitaciones_lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$invitaciones_lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  credenciales_acceso_lanzadores<T extends Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$credenciales_acceso_lanzadoresPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sesiones_lanzadores<T extends Prisma.asignaciones_lanzadores$sesiones_lanzadoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$sesiones_lanzadoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$sesiones_lanzadoresPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   solicitudes_como_solicitante<T extends Prisma.asignaciones_lanzadores$solicitudes_como_solicitanteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$solicitudes_como_solicitanteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$solicitudes_activacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   solicitudes_como_validador<T extends Prisma.asignaciones_lanzadores$solicitudes_como_validadorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadores$solicitudes_como_validadorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$solicitudes_activacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2466,6 +2466,30 @@ export type asignaciones_lanzadoresDeleteManyArgs<ExtArgs extends runtime.Types.
 }
 
 /**
+ * asignaciones_lanzadores.credenciales_acceso_lanzadores
+ */
+export type asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the credenciales_acceso_lanzadores
+   */
+  select?: Prisma.credenciales_acceso_lanzadoresSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the credenciales_acceso_lanzadores
+   */
+  omit?: Prisma.credenciales_acceso_lanzadoresOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.credenciales_acceso_lanzadoresInclude<ExtArgs> | null
+  where?: Prisma.credenciales_acceso_lanzadoresWhereInput
+  orderBy?: Prisma.credenciales_acceso_lanzadoresOrderByWithRelationInput | Prisma.credenciales_acceso_lanzadoresOrderByWithRelationInput[]
+  cursor?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Credenciales_acceso_lanzadoresScalarFieldEnum | Prisma.Credenciales_acceso_lanzadoresScalarFieldEnum[]
+}
+
+/**
  * asignaciones_lanzadores.historial_asignaciones
  */
 export type asignaciones_lanzadores$historial_asignacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2506,30 +2530,6 @@ export type asignaciones_lanzadores$invitaciones_lanzadoresArgs<ExtArgs extends 
    */
   include?: Prisma.invitaciones_lanzadoresInclude<ExtArgs> | null
   where?: Prisma.invitaciones_lanzadoresWhereInput
-}
-
-/**
- * asignaciones_lanzadores.credenciales_acceso_lanzadores
- */
-export type asignaciones_lanzadores$credenciales_acceso_lanzadoresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the credenciales_acceso_lanzadores
-   */
-  select?: Prisma.credenciales_acceso_lanzadoresSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the credenciales_acceso_lanzadores
-   */
-  omit?: Prisma.credenciales_acceso_lanzadoresOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.credenciales_acceso_lanzadoresInclude<ExtArgs> | null
-  where?: Prisma.credenciales_acceso_lanzadoresWhereInput
-  orderBy?: Prisma.credenciales_acceso_lanzadoresOrderByWithRelationInput | Prisma.credenciales_acceso_lanzadoresOrderByWithRelationInput[]
-  cursor?: Prisma.credenciales_acceso_lanzadoresWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.Credenciales_acceso_lanzadoresScalarFieldEnum | Prisma.Credenciales_acceso_lanzadoresScalarFieldEnum[]
 }
 
 /**

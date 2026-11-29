@@ -44,6 +44,8 @@ export type Custom_oauth_providersMinAggregateOutputType = {
   jwks_uri: string | null
   created_at: Date | null
   updated_at: Date | null
+  client_auth_method: string | null
+  client_assertion_audience: string | null
 }
 
 export type Custom_oauth_providersMaxAggregateOutputType = {
@@ -66,6 +68,8 @@ export type Custom_oauth_providersMaxAggregateOutputType = {
   jwks_uri: string | null
   created_at: Date | null
   updated_at: Date | null
+  client_auth_method: string | null
+  client_assertion_audience: string | null
 }
 
 export type Custom_oauth_providersCountAggregateOutputType = {
@@ -94,6 +98,8 @@ export type Custom_oauth_providersCountAggregateOutputType = {
   created_at: number
   updated_at: number
   custom_claims_allowlist: number
+  client_auth_method: number
+  client_assertion_audience: number
   _all: number
 }
 
@@ -118,6 +124,8 @@ export type Custom_oauth_providersMinAggregateInputType = {
   jwks_uri?: true
   created_at?: true
   updated_at?: true
+  client_auth_method?: true
+  client_assertion_audience?: true
 }
 
 export type Custom_oauth_providersMaxAggregateInputType = {
@@ -140,6 +148,8 @@ export type Custom_oauth_providersMaxAggregateInputType = {
   jwks_uri?: true
   created_at?: true
   updated_at?: true
+  client_auth_method?: true
+  client_assertion_audience?: true
 }
 
 export type Custom_oauth_providersCountAggregateInputType = {
@@ -168,6 +178,8 @@ export type Custom_oauth_providersCountAggregateInputType = {
   created_at?: true
   updated_at?: true
   custom_claims_allowlist?: true
+  client_auth_method?: true
+  client_assertion_audience?: true
   _all?: true
 }
 
@@ -269,6 +281,8 @@ export type Custom_oauth_providersGroupByOutputType = {
   created_at: Date
   updated_at: Date
   custom_claims_allowlist: string[]
+  client_auth_method: string
+  client_assertion_audience: string | null
   _count: Custom_oauth_providersCountAggregateOutputType | null
   _min: Custom_oauth_providersMinAggregateOutputType | null
   _max: Custom_oauth_providersMaxAggregateOutputType | null
@@ -318,6 +332,8 @@ export type custom_oauth_providersWhereInput = {
   created_at?: Prisma.DateTimeFilter<"custom_oauth_providers"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"custom_oauth_providers"> | Date | string
   custom_claims_allowlist?: Prisma.StringNullableListFilter<"custom_oauth_providers">
+  client_auth_method?: Prisma.StringFilter<"custom_oauth_providers"> | string
+  client_assertion_audience?: Prisma.StringNullableFilter<"custom_oauth_providers"> | string | null
 }
 
 export type custom_oauth_providersOrderByWithRelationInput = {
@@ -346,6 +362,8 @@ export type custom_oauth_providersOrderByWithRelationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   custom_claims_allowlist?: Prisma.SortOrder
+  client_auth_method?: Prisma.SortOrder
+  client_assertion_audience?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type custom_oauth_providersWhereUniqueInput = Prisma.AtLeast<{
@@ -377,6 +395,8 @@ export type custom_oauth_providersWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeFilter<"custom_oauth_providers"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"custom_oauth_providers"> | Date | string
   custom_claims_allowlist?: Prisma.StringNullableListFilter<"custom_oauth_providers">
+  client_auth_method?: Prisma.StringFilter<"custom_oauth_providers"> | string
+  client_assertion_audience?: Prisma.StringNullableFilter<"custom_oauth_providers"> | string | null
 }, "id" | "identifier">
 
 export type custom_oauth_providersOrderByWithAggregationInput = {
@@ -405,6 +425,8 @@ export type custom_oauth_providersOrderByWithAggregationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   custom_claims_allowlist?: Prisma.SortOrder
+  client_auth_method?: Prisma.SortOrder
+  client_assertion_audience?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.custom_oauth_providersCountOrderByAggregateInput
   _max?: Prisma.custom_oauth_providersMaxOrderByAggregateInput
   _min?: Prisma.custom_oauth_providersMinOrderByAggregateInput
@@ -439,6 +461,8 @@ export type custom_oauth_providersScalarWhereWithAggregatesInput = {
   created_at?: Prisma.DateTimeWithAggregatesFilter<"custom_oauth_providers"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"custom_oauth_providers"> | Date | string
   custom_claims_allowlist?: Prisma.StringNullableListFilter<"custom_oauth_providers">
+  client_auth_method?: Prisma.StringWithAggregatesFilter<"custom_oauth_providers"> | string
+  client_assertion_audience?: Prisma.StringNullableWithAggregatesFilter<"custom_oauth_providers"> | string | null
 }
 
 export type custom_oauth_providersCreateInput = {
@@ -467,6 +491,8 @@ export type custom_oauth_providersCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersCreatecustom_claims_allowlistInput | string[]
+  client_auth_method?: string
+  client_assertion_audience?: string | null
 }
 
 export type custom_oauth_providersUncheckedCreateInput = {
@@ -495,6 +521,8 @@ export type custom_oauth_providersUncheckedCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersCreatecustom_claims_allowlistInput | string[]
+  client_auth_method?: string
+  client_assertion_audience?: string | null
 }
 
 export type custom_oauth_providersUpdateInput = {
@@ -523,6 +551,8 @@ export type custom_oauth_providersUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersUpdatecustom_claims_allowlistInput | string[]
+  client_auth_method?: Prisma.StringFieldUpdateOperationsInput | string
+  client_assertion_audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type custom_oauth_providersUncheckedUpdateInput = {
@@ -551,6 +581,8 @@ export type custom_oauth_providersUncheckedUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersUpdatecustom_claims_allowlistInput | string[]
+  client_auth_method?: Prisma.StringFieldUpdateOperationsInput | string
+  client_assertion_audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type custom_oauth_providersCreateManyInput = {
@@ -579,6 +611,8 @@ export type custom_oauth_providersCreateManyInput = {
   created_at?: Date | string
   updated_at?: Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersCreatecustom_claims_allowlistInput | string[]
+  client_auth_method?: string
+  client_assertion_audience?: string | null
 }
 
 export type custom_oauth_providersUpdateManyMutationInput = {
@@ -607,6 +641,8 @@ export type custom_oauth_providersUpdateManyMutationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersUpdatecustom_claims_allowlistInput | string[]
+  client_auth_method?: Prisma.StringFieldUpdateOperationsInput | string
+  client_assertion_audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type custom_oauth_providersUncheckedUpdateManyInput = {
@@ -635,6 +671,8 @@ export type custom_oauth_providersUncheckedUpdateManyInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   custom_claims_allowlist?: Prisma.custom_oauth_providersUpdatecustom_claims_allowlistInput | string[]
+  client_auth_method?: Prisma.StringFieldUpdateOperationsInput | string
+  client_assertion_audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StringNullableListFilter<$PrismaModel = never> = {
@@ -671,6 +709,8 @@ export type custom_oauth_providersCountOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   custom_claims_allowlist?: Prisma.SortOrder
+  client_auth_method?: Prisma.SortOrder
+  client_assertion_audience?: Prisma.SortOrder
 }
 
 export type custom_oauth_providersMaxOrderByAggregateInput = {
@@ -693,6 +733,8 @@ export type custom_oauth_providersMaxOrderByAggregateInput = {
   jwks_uri?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
+  client_auth_method?: Prisma.SortOrder
+  client_assertion_audience?: Prisma.SortOrder
 }
 
 export type custom_oauth_providersMinOrderByAggregateInput = {
@@ -715,6 +757,8 @@ export type custom_oauth_providersMinOrderByAggregateInput = {
   jwks_uri?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
+  client_auth_method?: Prisma.SortOrder
+  client_assertion_audience?: Prisma.SortOrder
 }
 
 export type custom_oauth_providersCreateacceptable_client_idsInput = {
@@ -780,6 +824,8 @@ export type custom_oauth_providersSelect<ExtArgs extends runtime.Types.Extension
   created_at?: boolean
   updated_at?: boolean
   custom_claims_allowlist?: boolean
+  client_auth_method?: boolean
+  client_assertion_audience?: boolean
 }, ExtArgs["result"]["custom_oauth_providers"]>
 
 export type custom_oauth_providersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -808,6 +854,8 @@ export type custom_oauth_providersSelectCreateManyAndReturn<ExtArgs extends runt
   created_at?: boolean
   updated_at?: boolean
   custom_claims_allowlist?: boolean
+  client_auth_method?: boolean
+  client_assertion_audience?: boolean
 }, ExtArgs["result"]["custom_oauth_providers"]>
 
 export type custom_oauth_providersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -836,6 +884,8 @@ export type custom_oauth_providersSelectUpdateManyAndReturn<ExtArgs extends runt
   created_at?: boolean
   updated_at?: boolean
   custom_claims_allowlist?: boolean
+  client_auth_method?: boolean
+  client_assertion_audience?: boolean
 }, ExtArgs["result"]["custom_oauth_providers"]>
 
 export type custom_oauth_providersSelectScalar = {
@@ -864,9 +914,11 @@ export type custom_oauth_providersSelectScalar = {
   created_at?: boolean
   updated_at?: boolean
   custom_claims_allowlist?: boolean
+  client_auth_method?: boolean
+  client_assertion_audience?: boolean
 }
 
-export type custom_oauth_providersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "provider_type" | "identifier" | "name" | "client_id" | "client_secret" | "acceptable_client_ids" | "scopes" | "pkce_enabled" | "attribute_mapping" | "authorization_params" | "enabled" | "email_optional" | "issuer" | "discovery_url" | "skip_nonce_check" | "cached_discovery" | "discovery_cached_at" | "authorization_url" | "token_url" | "userinfo_url" | "jwks_uri" | "created_at" | "updated_at" | "custom_claims_allowlist", ExtArgs["result"]["custom_oauth_providers"]>
+export type custom_oauth_providersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "provider_type" | "identifier" | "name" | "client_id" | "client_secret" | "acceptable_client_ids" | "scopes" | "pkce_enabled" | "attribute_mapping" | "authorization_params" | "enabled" | "email_optional" | "issuer" | "discovery_url" | "skip_nonce_check" | "cached_discovery" | "discovery_cached_at" | "authorization_url" | "token_url" | "userinfo_url" | "jwks_uri" | "created_at" | "updated_at" | "custom_claims_allowlist" | "client_auth_method" | "client_assertion_audience", ExtArgs["result"]["custom_oauth_providers"]>
 
 export type $custom_oauth_providersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "custom_oauth_providers"
@@ -897,6 +949,8 @@ export type $custom_oauth_providersPayload<ExtArgs extends runtime.Types.Extensi
     created_at: Date
     updated_at: Date
     custom_claims_allowlist: string[]
+    client_auth_method: string
+    client_assertion_audience: string | null
   }, ExtArgs["result"]["custom_oauth_providers"]>
   composites: {}
 }
@@ -1345,6 +1399,8 @@ export interface custom_oauth_providersFieldRefs {
   readonly created_at: Prisma.FieldRef<"custom_oauth_providers", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"custom_oauth_providers", 'DateTime'>
   readonly custom_claims_allowlist: Prisma.FieldRef<"custom_oauth_providers", 'String[]'>
+  readonly client_auth_method: Prisma.FieldRef<"custom_oauth_providers", 'String'>
+  readonly client_assertion_audience: Prisma.FieldRef<"custom_oauth_providers", 'String'>
 }
     
 

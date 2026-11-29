@@ -5,18 +5,22 @@ import { CuentasController } from './cuentas.controller';
 import { CuentasService } from './cuentas.service';
 
 import { BloqueosEdicionCuentasService } from './bloqueos-edicion-cuentas.service';
-import { CorreoService } from '../correo/correo.service';
+import { CorreoModule } from '../correo/correo.module';
+import { AvisosActivacionDespedidaModule } from '../avisos-activacion-despedida/avisos-activacion-despedida.module';
 
 @Module({
     imports: [
         SupabaseModule,
-        PrismaModule
+        PrismaModule,
+        CorreoModule,
+        AvisosActivacionDespedidaModule
     ],
     controllers: [CuentasController],
-    providers: [CuentasService,
-        BloqueosEdicionCuentasService,
-        CorreoService
+    providers: [
+        CuentasService,
+        BloqueosEdicionCuentasService
     ],
     exports: [CuentasService]
 })
+
 export class CuentasModule { }

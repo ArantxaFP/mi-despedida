@@ -25,31 +25,33 @@ model audit_log_entries {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model custom_oauth_providers {
-  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  provider_type           String
-  identifier              String    @unique
-  name                    String
-  client_id               String
-  client_secret           String
-  acceptable_client_ids   String[]  @default([])
-  scopes                  String[]  @default([])
-  pkce_enabled            Boolean   @default(true)
-  attribute_mapping       Json      @default("{}")
-  authorization_params    Json      @default("{}")
-  enabled                 Boolean   @default(true)
-  email_optional          Boolean   @default(false)
-  issuer                  String?
-  discovery_url           String?
-  skip_nonce_check        Boolean   @default(false)
-  cached_discovery        Json?
-  discovery_cached_at     DateTime? @db.Timestamptz(6)
-  authorization_url       String?
-  token_url               String?
-  userinfo_url            String?
-  jwks_uri                String?
-  created_at              DateTime  @default(now()) @db.Timestamptz(6)
-  updated_at              DateTime  @default(now()) @db.Timestamptz(6)
-  custom_claims_allowlist String[]  @default([])
+  id                        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider_type             String
+  identifier                String    @unique
+  name                      String
+  client_id                 String
+  client_secret             String
+  acceptable_client_ids     String[]  @default([])
+  scopes                    String[]  @default([])
+  pkce_enabled              Boolean   @default(true)
+  attribute_mapping         Json      @default("{}")
+  authorization_params      Json      @default("{}")
+  enabled                   Boolean   @default(true)
+  email_optional            Boolean   @default(false)
+  issuer                    String?
+  discovery_url             String?
+  skip_nonce_check          Boolean   @default(false)
+  cached_discovery          Json?
+  discovery_cached_at       DateTime? @db.Timestamptz(6)
+  authorization_url         String?
+  token_url                 String?
+  userinfo_url              String?
+  jwks_uri                  String?
+  created_at                DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime  @default(now()) @db.Timestamptz(6)
+  custom_claims_allowlist   String[]  @default([])
+  client_auth_method        String    @default("client_secret")
+  client_assertion_audience String?
 
   @@index([created_at])
   @@index([enabled])
@@ -284,19 +286,21 @@ model oauth_consents {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model one_time_tokens {
-  id         String              @id @db.Uuid
-  user_id    String              @db.Uuid
-  token_type one_time_token_type
-  token_hash String
-  relates_to String
-  created_at DateTime            @default(now()) @db.Timestamp(6)
-  updated_at DateTime            @default(now()) @db.Timestamp(6)
-  expires_at DateTime?           @db.Timestamptz(6)
-  users      users               @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id              String              @id @db.Uuid
+  user_id         String              @db.Uuid
+  token_type      one_time_token_type
+  token_hash      String
+  relates_to      String
+  created_at      DateTime            @default(now()) @db.Timestamp(6)
+  updated_at      DateTime            @default(now()) @db.Timestamp(6)
+  expires_at      DateTime?           @db.Timestamptz(6)
+  link_token_hash String?
+  users           users               @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([user_id, token_type])
   @@index([relates_to], map: "one_time_tokens_relates_to_hash_idx", type: Hash)
   @@index([token_hash], map: "one_time_tokens_token_hash_hash_idx", type: Hash)
+  @@index([link_token_hash], map: "one_time_tokens_link_token_hash_hash_idx", type: Hash)
   @@schema("auth")
 }
 
@@ -335,6 +339,7 @@ model saml_providers {
   created_at        DateTime?     @db.Timestamptz(6)
   updated_at        DateTime?     @db.Timestamptz(6)
   name_id_format    String?
+  dedicated_scope   Boolean?
   sso_providers     sso_providers @relation(fields: [sso_provider_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([sso_provider_id])
@@ -583,27 +588,24 @@ model webauthn_credentials {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model asignaciones_lanzadores {
-  id                      String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  administrador_id        String                   @db.Uuid
-  lanzador_id             String                   @db.Uuid
-  estado                  String                   @default("pendiente") @db.VarChar(20)
-  fecha_invitacion        DateTime                 @default(now()) @db.Timestamptz(6)
-  fecha_caducidad         DateTime                 @default(dbgenerated("(now() + '7 days'::interval)")) @db.Timestamptz(6)
-  fecha_aceptacion        DateTime?                @db.Timestamptz(6)
-  fecha_revocacion        DateTime?                @db.Timestamptz(6)
-  created_at              DateTime                 @default(now()) @db.Timestamptz(6)
-  updated_at              DateTime                 @default(now()) @db.Timestamptz(6)
-  users                   users                    @relation(fields: [administrador_id], references: [id], onUpdate: NoAction)
-  lanzadores              lanzadores               @relation(fields: [lanzador_id], references: [id], onUpdate: NoAction)
-  historial_asignaciones  historial_asignaciones[]
-  invitaciones_lanzadores invitaciones_lanzadores?
-  // Credenciales y sesiones temporales vinculadas a esta asignación
+  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  administrador_id               String                           @db.Uuid
+  lanzador_id                    String                           @db.Uuid
+  estado                         String                           @default("pendiente") @db.VarChar(20)
+  fecha_invitacion               DateTime                         @default(now()) @db.Timestamptz(6)
+  fecha_caducidad                DateTime                         @default(dbgenerated("(now() + '7 days'::interval)")) @db.Timestamptz(6)
+  fecha_aceptacion               DateTime?                        @db.Timestamptz(6)
+  fecha_revocacion               DateTime?                        @db.Timestamptz(6)
+  created_at                     DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                     DateTime                         @default(now()) @db.Timestamptz(6)
+  users                          users                            @relation(fields: [administrador_id], references: [id], onUpdate: NoAction)
+  lanzadores                     lanzadores                       @relation(fields: [lanzador_id], references: [id], onUpdate: NoAction)
   credenciales_acceso_lanzadores credenciales_acceso_lanzadores[]
+  historial_asignaciones         historial_asignaciones[]
+  invitaciones_lanzadores        invitaciones_lanzadores?
   sesiones_lanzadores            sesiones_lanzadores[]
-
-// Historial de activaciones solicitadas o validadas
-solicitudes_como_solicitante solicitudes_activacion[] @relation("SolicitudComoSolicitante")
-solicitudes_como_validador  solicitudes_activacion[] @relation("SolicitudComoValidador")
+  solicitudes_como_solicitante   solicitudes_activacion[]         @relation("SolicitudComoSolicitante")
+  solicitudes_como_validador     solicitudes_activacion[]         @relation("SolicitudComoValidador")
 
   @@unique([administrador_id, lanzador_id], map: "asignaciones_vigentes_unicas_idx", where: raw("((estado)::text = ANY ((ARRAY['pendiente'::character varying, 'aceptada'::character varying])::text[]))"))
   @@index([administrador_id, estado], map: "asignaciones_administrador_idx")
@@ -634,104 +636,59 @@ model historial_asignaciones {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model lanzadores {
-  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nombre                  String                    @db.VarChar(100)
-  correo                  String                    @db.VarChar(254)
-  usuario_id              String?                   @unique @db.Uuid
-  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
-  updated_at              DateTime                  @default(now()) @db.Timestamptz(6)
-  asignaciones_lanzadores asignaciones_lanzadores[]
-  users                   users?                    @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
-  
-  // Credenciales y sesiones utilizadas para acceder como lanzador
-  credenciales_acceso_lanzadores credenciales_acceso_lanzadores[]
-  sesiones_lanzadores            sesiones_lanzadores[]
-  
+  id                             String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre                         String                          @db.VarChar(100)
+  correo                         String                          @db.VarChar(254)
+  usuario_id                     String?                         @unique @db.Uuid
+  created_at                     DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                     DateTime                        @default(now()) @db.Timestamptz(6)
+  asignaciones_lanzadores        asignaciones_lanzadores[]
+  credenciales_acceso_lanzadores credenciales_acceso_lanzadores?
+  users                          users?                          @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+  sesiones_lanzadores            sesiones_lanzadores?
+
   @@schema("public")
 }
 
-
-/// Credenciales temporales para el acceso como lanzador.
-/// Independientes de los códigos utilizados para aceptar invitaciones.
-
 model credenciales_acceso_lanzadores {
-  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                      String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lanzador_id             String                   @unique(map: "cal_codigo_pendiente_idx", where: raw("(((finalidad)::text = 'verificacion_correo'::text) AND (utilizado_en IS NULL) AND (invalidado_en IS NULL))")) @db.Uuid
+  asignacion_id           String?                  @db.Uuid
+  finalidad               String                   @db.VarChar(30)
+  codigo_hash             String?                  @db.VarChar(64)
+  token_hash              String?                  @unique(map: "cal_token_hash_unico_idx", where: raw("(token_hash IS NOT NULL)")) @db.VarChar(64)
+  intentos_fallidos       Int                      @default(0)
+  creado_en               DateTime                 @default(now()) @db.Timestamptz(6)
+  caduca_en               DateTime                 @db.Timestamptz(6)
+  verificado_en           DateTime?                @db.Timestamptz(6)
+  utilizado_en            DateTime?                @db.Timestamptz(6)
+  invalidado_en           DateTime?                @db.Timestamptz(6)
+  asignaciones_lanzadores asignaciones_lanzadores? @relation(fields: [asignacion_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lanzadores              lanzadores               @relation(fields: [lanzador_id], references: [id], onUpdate: NoAction)
 
-  // Identidad y asignación del lanzador
-  lanzador_id       String    @db.Uuid
-  asignacion_id     String?   @db.Uuid
-
-  // Finalidad: verificacion_correo, seleccion_titular o acceso_titular
-  finalidad         String    @db.VarChar(30)
-
-  // Solo se guardan hashes, nunca códigos ni tokens originales
-  codigo_hash       String?   @db.VarChar(64)
-  token_hash        String?   @db.VarChar(64)
-
-  // Control de intentos y fechas de validez
-  intentos_fallidos Int       @default(0)
-  creado_en         DateTime  @default(now()) @db.Timestamptz(6)
-  caduca_en         DateTime  @db.Timestamptz(6)
-  verificado_en     DateTime? @db.Timestamptz(6)
-  utilizado_en      DateTime? @db.Timestamptz(6)
-  invalidado_en     DateTime? @db.Timestamptz(6)
-
-  // Relaciones con las tablas existentes
-  lanzadores              lanzadores                @relation(fields: [lanzador_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  asignaciones_lanzadores asignaciones_lanzadores?  @relation(fields: [asignacion_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-
-  // Índices únicos parciales definidos en PostgreSQL
-  @@unique([token_hash], map: "cal_token_hash_unico_idx", where: raw("(token_hash IS NOT NULL)"))
-  @@unique([lanzador_id], map: "cal_codigo_pendiente_idx", where: raw("(finalidad = 'verificacion_correo' AND utilizado_en IS NULL AND invalidado_en IS NULL)"))
-  @@unique([lanzador_id], map: "cal_seleccion_pendiente_idx", where: raw("(finalidad = 'seleccion_titular' AND utilizado_en IS NULL AND invalidado_en IS NULL)"))
-  @@unique([lanzador_id, asignacion_id], map: "cal_enlace_pendiente_idx", where: raw("(finalidad = 'acceso_titular' AND utilizado_en IS NULL AND invalidado_en IS NULL)"))
-
-  // Índices de consulta
+  @@unique([lanzador_id, asignacion_id], map: "cal_enlace_pendiente_idx", where: raw("(((finalidad)::text = 'acceso_titular'::text) AND (utilizado_en IS NULL) AND (invalidado_en IS NULL))"))
   @@index([lanzador_id, creado_en(sort: Desc)], map: "cal_lanzador_fecha_idx")
   @@index([caduca_en], map: "cal_caducidad_idx")
   @@index([asignacion_id], map: "cal_asignacion_idx")
-
   @@schema("public")
 }
 
-
-
-
-/// Sesiones temporales de actuación de lanzadores.
-/// Cada sesión está vinculada a un único administrador.
-/// Duración máxima: una hora.
-/// Una identidad de lanzador solo puede mantener una sesión sin revocar.
 model sesiones_lanzadores {
-  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                      String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lanzador_id             String                  @unique(map: "sl_una_sesion_no_revocada_idx", where: raw("(revocado_en IS NULL)")) @db.Uuid
+  asignacion_id           String                  @db.Uuid
+  token_hash              String                  @unique @db.VarChar(64)
+  creado_en               DateTime                @default(now()) @db.Timestamptz(6)
+  caduca_en               DateTime                @db.Timestamptz(6)
+  revocado_en             DateTime?               @db.Timestamptz(6)
+  ultimo_uso_en           DateTime?               @db.Timestamptz(6)
+  asignaciones_lanzadores asignaciones_lanzadores @relation(fields: [asignacion_id], references: [id], onUpdate: NoAction)
+  lanzadores              lanzadores              @relation(fields: [lanzador_id], references: [id], onUpdate: NoAction)
 
-  // Identidad y asignación autorizada
-  lanzador_id       String    @db.Uuid
-  asignacion_id     String    @db.Uuid
-
-  // Hash del token de sesión, nunca el token original
-  token_hash        String    @unique @db.VarChar(64)
-
-  // Control temporal de la sesión
-  creado_en         DateTime  @default(now()) @db.Timestamptz(6)
-  caduca_en         DateTime  @db.Timestamptz(6)
-  revocado_en       DateTime? @db.Timestamptz(6)
-  ultimo_uso_en     DateTime? @db.Timestamptz(6)
-
-  // Relaciones con las tablas existentes
-  lanzadores              lanzadores               @relation(fields: [lanzador_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  asignaciones_lanzadores asignaciones_lanzadores  @relation(fields: [asignacion_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-
-  // Una sola sesión sin revocar por lanzador
-  @@unique([lanzador_id], map: "sl_una_sesion_no_revocada_idx", where: raw("(revocado_en IS NULL)"))
-
-  // Índices de consulta
   @@index([asignacion_id], map: "sl_asignacion_idx")
   @@index([caduca_en], map: "sl_caducidad_idx")
-
   @@schema("public")
 }
-
-
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -775,38 +732,25 @@ model verificaciones_invitaciones_lanzadores {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model cuentas {
-  id                      String                    @id @db.Uuid
-  nombre                  String                    @db.VarChar
-  apellidos               String?                   @db.VarChar
-  correo                  String                    @unique(map: "cuentas_correo_unico") @db.VarChar
-  rol                     String                    @default("administrador") @db.VarChar
-  estado                  String                    @default("pendiente_verificacion") @db.VarChar
-  
-  // Versión compartida para controlar las modificaciones realizadas por el administrador titular y los superadministradores.
-  version                 Int                       @default(1)
-
-  
-  fecha_registro          DateTime                  @default(now()) @db.Timestamptz(6)
-  fecha_suspension        DateTime?                 @db.Timestamptz(6)
+  id                      String                     @id @db.Uuid
+  nombre                  String                     @db.VarChar
+  apellidos               String?                    @db.VarChar
+  correo                  String                     @unique(map: "cuentas_correo_unico") @db.VarChar
+  rol                     String                     @default("administrador") @db.VarChar
+  estado                  String                     @default("pendiente_verificacion") @db.VarChar
+  fecha_registro          DateTime                   @default(now()) @db.Timestamptz(6)
+  fecha_suspension        DateTime?                  @db.Timestamptz(6)
   motivo_suspension       String?
-  fecha_cierre            DateTime?                 @db.Timestamptz(6)
-  
-  
-  // Bloqueo de edición que puede tener esta cuenta
-  bloqueo_edicion        bloqueos_edicion_cuentas?  @relation("CuentaBloqueada")
-
-  // Bloqueos adquiridos por este usuario como editor
-  bloqueos_como_editor   bloqueos_edicion_cuentas[] @relation("EditorCuenta")
-  
+  fecha_cierre            DateTime?                  @db.Timestamptz(6)
+  version                 Int                        @default(1)
+  bloqueo_edicion         bloqueos_edicion_cuentas?  @relation("CuentaBloqueada")
+  bloqueos_como_editor    bloqueos_edicion_cuentas[] @relation("EditorCuenta")
   contactos_destinatarios contactos_destinatarios[]
-  users                   users                     @relation(fields: [id], references: [id], onUpdate: NoAction, map: "cuentas_usuario_id_fkey")
-
-// Solicitudes de activación históricas de esta cuenta
-solicitudes_activacion solicitudes_activacion[]
+  users                   users                      @relation(fields: [id], references: [id], onUpdate: NoAction, map: "cuentas_usuario_id_fkey")
+  solicitudes_activacion  solicitudes_activacion?
 
   @@schema("public")
 }
-
 
 /// Tabla de control de ediciones de cuentas
 /// El administrador titular tiene prioridad sobre los superadminis.
@@ -817,60 +761,38 @@ model bloqueos_edicion_cuentas {
   rol_editor       String   @db.VarChar(20)
   token_hash       String   @unique @db.VarChar(64)
   version_inicio   Int
-
   fecha_inicio     DateTime @default(now()) @db.Timestamptz(6)
   fecha_renovacion DateTime @default(now()) @db.Timestamptz(6)
-  fecha_caducidad  DateTime @default(dbgenerated("(now() + '5 minutes'::interval)")) @db.Timestamptz(6)
-
-  // Cuenta cuyos datos están siendo editados
-  cuenta cuentas @relation("CuentaBloqueada", fields: [cuenta_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  // Usuario que ha adquirido el bloqueo
-  editor cuentas @relation("EditorCuenta", fields: [editor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  fecha_caducidad  DateTime @default(dbgenerated("(now() + '00:05:00'::interval)")) @db.Timestamptz(6)
+  cuenta           cuentas  @relation("CuentaBloqueada", fields: [cuenta_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  editor           cuentas  @relation("EditorCuenta", fields: [editor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([fecha_caducidad], map: "bloqueos_cuentas_caducidad_idx")
   @@index([editor_id], map: "bloqueos_cuentas_editor_idx")
   @@schema("public")
 }
 
-
 /// Auditoría de operaciones realizadas sobre las cuentas
 model auditoria_operaciones_cuentas {
-  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cuenta_afectada_id      String   @db.Uuid
+  actor_id                String?  @db.Uuid
+  rol_actor               String   @db.VarChar(20)
+  accion                  String   @db.VarChar(60)
+  resultado               String   @db.VarChar(20)
+  campos_modificados      String[] @default([])
+  motivo_codigo           String?  @db.VarChar(60)
+  version_anterior        Int?
+  version_nueva           Int?
+  fecha_evento            DateTime @default(now()) @db.Timestamptz(6)
+  correo_cuenta_eliminada String?  @db.VarChar(254)
+  correo_actor            String?  @db.VarChar(254)
 
-  // Identificadores conservados para las tareas de auditoría
-  cuenta_afectada_id String   @db.Uuid
-  actor_id           String?  @db.Uuid
-
-  // Identificación de las eliminaciones definitivas de superadministradores
-  correo_cuenta_eliminada String? @db.VarChar(254)
-  correo_actor            String? @db.VarChar(254)
-  
-  // Información de la operación
-  rol_actor          String   @db.VarChar(20)
-  accion             String   @db.VarChar(60)
-  resultado          String   @db.VarChar(20)
-
-  // Nombres de campos modificados, nunca sus valores
-  campos_modificados String[] @default([])
-  motivo_codigo      String?  @db.VarChar(60)
-
-  // Versiones anteriores y posteriores a la operación
-  version_anterior    Int?
-  version_nueva       Int?
-
-  // Momento en que se registra la operación
-  fecha_evento        DateTime @default(now()) @db.Timestamptz(6)
-
-  // Índices para consulta y gestión de la conservación
   @@index([cuenta_afectada_id, fecha_evento(sort: Desc)], map: "auditoria_cuentas_cuenta_fecha_idx")
   @@index([actor_id, fecha_evento(sort: Desc)], map: "auditoria_cuentas_actor_fecha_idx")
   @@index([fecha_evento], map: "auditoria_cuentas_fecha_idx")
-
   @@schema("public")
 }
-
-
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -919,113 +841,145 @@ model mensajes_destinatarios {
   @@schema("public")
 }
 
-/// Solicitudes de activación de una despedida.
-/// Un administrador puede conservar varias solicitudes históricas,
-/// pero PostgreSQL impide más de una solicitud en curso.
-
 model solicitudes_activacion {
-  id                        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  administrador_id          String    @db.Uuid
-  asignacion_solicitante_id String    @db.Uuid
-  asignacion_validador_id   String?   @db.Uuid
-
-  // Comunicación general y datos de la despedida
-  mensaje_general           String?
-  informacion_ceremonia     String?
-
-  // Estado de la solicitud
-  estado                    String    @default("pendiente_validacion") @db.VarChar(40)
-
-  // Fechas del proceso de activación
-  solicitada_en             DateTime  @default(now()) @db.Timestamptz(6)
-  validada_en               DateTime? @db.Timestamptz(6)
-  procesar_desde            DateTime? @db.Timestamptz(6)
-  procesamiento_iniciado_en DateTime? @db.Timestamptz(6)
-
-  // Cancelación
-  cancelada_en              DateTime? @db.Timestamptz(6)
-  cancelada_por_id          String?   @db.Uuid
-  cancelada_por_tipo        String?   @db.VarChar(25)
-  motivo_cancelacion       String?
-
-  // Finalización
-  finalizada_en             DateTime? @db.Timestamptz(6)
-
-  // Cuenta administradora
-  cuentas cuentas @relation(fields: [administrador_id], references: [id], onUpdate: NoAction)
-
-
-  // Primer contacto lanzador
-  asignacion_solicitante asignaciones_lanzadores @relation("SolicitudComoSolicitante", fields: [asignacion_solicitante_id], references: [id], onUpdate: NoAction)
-
-  // Segundo contacto lanzador, todavía opcional durante la solicitud
-  asignacion_validador asignaciones_lanzadores? @relation("SolicitudComoValidador", fields: [asignacion_validador_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-
-
-
-  // Comunicaciones vinculadas a la solicitud
-  comunicaciones_lote comunicaciones_lote[]
-
-
-// PostgreSQL ya tiene el índice único parcial
-// sa_una_activa_por_administrador_idx.
-// Impide más de una solicitud en curso por administrador,
-// pero permite conservar múltiples solicitudes históricas.
-// No se declara como @@unique en Prisma para mantener correctamente la relación uno a muchos.
-// OJO conservar este índice en PostgreSQL cuando se gestionen futuras migraciones de la base de datos.
-
-
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  administrador_id                String                            @unique(map: "sa_una_activa_por_administrador_idx", where: raw("((estado)::text = ANY ((ARRAY['pendiente_validacion'::character varying, 'periodo_seguridad'::character varying, 'en_procesamiento'::character varying, 'con_incidencias'::character varying])::text[]))")) @db.Uuid
+  asignacion_solicitante_id       String                            @db.Uuid
+  asignacion_validador_id         String?                           @db.Uuid
+  mensaje_general                 String?
+  informacion_ceremonia           String?
+  estado                          String                            @default("pendiente_validacion") @db.VarChar(40)
+  solicitada_en                   DateTime                          @default(now()) @db.Timestamptz(6)
+  validada_en                     DateTime?                         @db.Timestamptz(6)
+  procesar_desde                  DateTime?                         @db.Timestamptz(6)
+  procesamiento_iniciado_en       DateTime?                         @db.Timestamptz(6)
+  cancelada_en                    DateTime?                         @db.Timestamptz(6)
+  cancelada_por_id                String?                           @db.Uuid
+  cancelada_por_tipo              String?                           @db.VarChar(25)
+  motivo_cancelacion              String?
+  finalizada_en                   DateTime?                         @db.Timestamptz(6)
+  avisos_activacion_administrador avisos_activacion_administrador[]
+  comunicaciones_lote             comunicaciones_lote[]
+  cuentas                         cuentas                           @relation(fields: [administrador_id], references: [id], onUpdate: NoAction)
+  asignacion_solicitante          asignaciones_lanzadores           @relation("SolicitudComoSolicitante", fields: [asignacion_solicitante_id], references: [id], onUpdate: NoAction)
+  asignacion_validador            asignaciones_lanzadores?          @relation("SolicitudComoValidador", fields: [asignacion_validador_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@index([administrador_id, solicitada_en(sort: Desc)], map: "sa_administrador_fecha_idx")
   @@index([estado, procesar_desde], map: "sa_estado_procesar_idx")
   @@index([asignacion_solicitante_id], map: "sa_solicitante_idx")
   @@index([asignacion_validador_id], map: "sa_validador_idx")
-
   @@schema("public")
 }
 
-
-
-/// Comunicaciones preparadas para una solicitud de activación.
-/// Contiene datos privados de destinatarios.
-/// Su contenido no debe exponerse a los contactos lanzadores.
-
 model comunicaciones_lote {
-  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  solicitud_id          String    @db.Uuid
-
-  // Datos congelados de la comunicación
-  destinatario_nombre   String    @db.VarChar(100)
-  destinatario_correo   String    @db.VarChar(254)
-  mensaje_privado       String?
-
-  // Estado del envío
-  estado_envio          String    @default("pendiente") @db.VarChar(40)
-  numero_intentos       Int       @default(0)
-  proximo_intento_en    DateTime? @db.Timestamptz(6)
-
-  // Confirmaciones del proveedor
-  aceptado_por_brevo_en DateTime? @db.Timestamptz(6)
-  entregado_en          DateTime? @db.Timestamptz(6)
-  referencia_proveedor  String?   @db.VarChar(255)
-
-  // Auditoría temporal
-  creado_en             DateTime  @default(now()) @db.Timestamptz(6)
-  actualizado_en        DateTime  @default(now()) @db.Timestamptz(6)
-
-  // Solicitud de activación relacionada
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  solicitud_id           String                 @db.Uuid
+  destinatario_nombre    String                 @db.VarChar(100)
+  destinatario_correo    String                 @db.VarChar(254)
+  mensaje_privado        String?
+  estado_envio           String                 @default("pendiente") @db.VarChar(40)
+  numero_intentos        Int                    @default(0)
+  proximo_intento_en     DateTime?              @db.Timestamptz(6)
+  aceptado_por_brevo_en  DateTime?              @db.Timestamptz(6)
+  entregado_en           DateTime?              @db.Timestamptz(6)
+  creado_en              DateTime               @default(now()) @db.Timestamptz(6)
+  actualizado_en         DateTime               @default(now()) @db.Timestamptz(6)
+  referencia_proveedor   String?                @db.VarChar(255)
   solicitudes_activacion solicitudes_activacion @relation(fields: [solicitud_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-
-  // Índices existentes en Postgre
   @@index([referencia_proveedor], map: "cl_referencia_brevo_idx", where: raw("(referencia_proveedor IS NOT NULL)"))
   @@index([proximo_intento_en], map: "cl_reintentos_idx", where: raw("((estado_envio)::text = 'reintento_programado'::text)"))
   @@index([solicitud_id], map: "cl_solicitud_idx")
-
   @@schema("public")
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model avisos_activacion_administrador {
+  id                               String                             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  solicitud_id                     String                             @db.Uuid
+  tipo_aviso                       String                             @db.VarChar(40)
+  secuencia                        Int                                @default(1)
+  estado_envio                     String                             @default("pendiente") @db.VarChar(40)
+  numero_intentos_automaticos      Int                                @default(0)
+  numero_intentos_manuales         Int                                @default(0)
+  primer_intento_en                DateTime?                          @db.Timestamptz(6)
+  proximo_intento_en               DateTime?                          @db.Timestamptz(6)
+  entregado_en                     DateTime?                          @db.Timestamptz(6)
+  cancelado_en                     DateTime?                          @db.Timestamptz(6)
+  creado_en                        DateTime                           @default(now()) @db.Timestamptz(6)
+  actualizado_en                   DateTime                           @default(now()) @db.Timestamptz(6)
+  solicitudes_activacion           solicitudes_activacion             @relation(fields: [solicitud_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "aaa_solicitud_fk")
+  intentos_envio_avisos_activacion intentos_envio_avisos_activacion[]
 
+  @@unique([solicitud_id, tipo_aviso, secuencia], map: "aaa_aviso_unico")
+  @@index([estado_envio], map: "aaa_estado_envio_idx")
+  @@index([proximo_intento_en], map: "aaa_reintentos_idx", where: raw("((estado_envio)::text = ANY ((ARRAY['pendiente'::character varying, 'reintento_programado'::character varying])::text[]))"))
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model intentos_envio_avisos_activacion {
+  id                              String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  aviso_id                        String                          @db.Uuid
+  numero_intento                  Int
+  tipo_intento                    String                          @db.VarChar(20)
+  actor_id                        String?                         @db.Uuid
+  correo_destinatario             String                          @db.VarChar(254)
+  estado                          String                          @default("en_proceso") @db.VarChar(40)
+  referencia_proveedor            String?                         @unique(map: "ieaa_referencia_brevo_idx", where: raw("(referencia_proveedor IS NOT NULL)")) @db.VarChar(255)
+  iniciado_en                     DateTime                        @default(now()) @db.Timestamptz(6)
+  aceptado_por_brevo_en           DateTime?                       @db.Timestamptz(6)
+  entregado_en                    DateTime?                       @db.Timestamptz(6)
+  finalizado_en                   DateTime?                       @db.Timestamptz(6)
+  codigo_error                    String?                         @db.VarChar(100)
+  eventos_brevo                   eventos_brevo[]
+  avisos_activacion_administrador avisos_activacion_administrador @relation(fields: [aviso_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ieaa_aviso_fk")
+
+  @@unique([aviso_id, numero_intento], map: "ieaa_intento_unico")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cuotas_consumo_brevo {
+  tipo_consumo   String   @db.VarChar(60)
+  periodo_inicio DateTime @db.Timestamptz(6)
+  periodo_fin    DateTime @db.Timestamptz(6)
+  consumo        Int      @default(0)
+  creado_en      DateTime @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([tipo_consumo, periodo_inicio], map: "ccb_pk")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model eventos_brevo {
+  id                               String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clave_idempotencia               String                            @unique @db.VarChar(64)
+  tipo_comunicacion                String                            @db.VarChar(30)
+  intento_aviso_id                 String?                           @db.Uuid
+  intento_comunicacion_id          String?                           @db.Uuid
+  referencia_proveedor             String                            @db.VarChar(255)
+  tipo_evento                      String                            @db.VarChar(40)
+  ocurrido_en                      DateTime                          @db.Timestamptz(6)
+  recibido_en                      DateTime                          @default(now()) @db.Timestamptz(6)
+  procesado_en                     DateTime?                         @db.Timestamptz(6)
+  intentos_envio_avisos_activacion intentos_envio_avisos_activacion? @relation(fields: [intento_aviso_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_aviso_fk")
+
+  @@index([intento_aviso_id], map: "eb_intento_aviso_idx")
+  @@index([intento_comunicacion_id], map: "eb_intento_comunicacion_idx")
+  @@index([recibido_en], map: "eb_pendientes_idx", where: raw("(procesado_en IS NULL)"))
+  @@index([referencia_proveedor], map: "eb_referencia_proveedor_idx")
+  @@schema("public")
+}
 
 enum aal_level {
   aal1

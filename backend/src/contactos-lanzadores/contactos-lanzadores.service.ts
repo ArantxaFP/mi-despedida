@@ -640,6 +640,42 @@ export class ContactosLanzadoresService {
                     }
                 });
 
+
+
+            // Si la revocación ha provocado la cancelación de una solicitud, cancelar los avisos de activación que todavía no se hayan entregado.
+
+            // Se conserva el historial de los avisos y de sus intentos de envío.
+            // No se modifican los avisos cuya entrega ya ha sido confirmada.
+
+            if (activacionesCanceladas.count > 0) {
+
+                await tx.avisos_activacion_administrador.updateMany({
+                    where: {
+                        solicitudes_activacion: {
+                            administrador_id: administradorId,
+                            asignacion_solicitante_id: asignacionId,
+                            estado: 'cancelada'
+                        },
+                        estado_envio: {
+                            in: [
+                                'pendiente',
+                                'en_proceso',
+                                'aceptado_brevo',
+                                'pendiente_confirmacion',
+                                'reintento_programado',
+                                'fallido_definitivo'
+                            ]
+                        }
+                    },
+                    data: {
+                        estado_envio: 'cancelado',
+                        cancelado_en: ahora,
+                        proximo_intento_en: null,
+                        actualizado_en: ahora
+                    }
+                });
+            }
+
             // Invalidar los enlaces de acceso pendientes de esta autorización.
             // Los enlaces de otras asignaciones del lanzador no se modifican.
             await tx.credenciales_acceso_lanzadores.updateMany({
@@ -2102,8 +2138,26 @@ FOR UPDATE NOWAIT
                     }
                 });
 
-                // OJO: pendiente registrar en esta misma transacción el aviso de solicitud de activación al administrador.
+
+                // Registrar el aviso de solicitud de activación al administrador.
+                // La solicitud y el aviso se crean dentro de la misma transacción.
+                // Así se garantiza que no exista una solicitud sin su correspondiente aviso.
+                // El primer intento de envío deberá realizarse lo antes posible.
                 // El envío mediante Brevo se realizará fuera de la transacción.
+
+                await tx.avisos_activacion_administrador.create({
+                    data: {
+                        solicitud_id: solicitud.id,
+                        tipo_aviso: 'solicitud_activacion',
+                        secuencia: 1,
+                        estado_envio: 'pendiente',
+                        numero_intentos_automaticos: 0,
+                        numero_intentos_manuales: 0,
+                        proximo_intento_en: ahora,
+                        creado_en: ahora,
+                        actualizado_en: ahora
+                    }
+                });
 
                 return {
                     solicitudId: solicitud.id,

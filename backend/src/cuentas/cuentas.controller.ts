@@ -64,11 +64,121 @@ export class CuentasController {
         @Headers('authorization')
         autorizacion?: string
     ) {
-       return this.cuentasService.obtenerResumenSuperadministracion(
+        return this.cuentasService.obtenerResumenSuperadministracion(
             autorizacion
         );
     }
-    
+
+    // --------------------------------------------------
+    // Endpoints privados de gestión de avisos de seguridad
+    // --------------------------------------------------
+
+
+    // Consultar los avisos de seguridad registrados en la plataforma
+    @Get('superadmin/avisos')
+    async listarAvisosSuperadministrador(
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Query(
+            'pagina',
+            new DefaultValuePipe(1),
+            ParseIntPipe
+        )
+        pagina: number,
+
+        @Query('estado')
+        estado?: string,
+
+        @Query('administradorId')
+        administradorId?: string
+
+    ) {
+
+        return this.cuentasService.listarAvisosSuperadministrador(
+            autorizacion,
+            pagina,
+            estado,
+            administradorId
+        );
+    }
+
+
+    // Consultar el historial de intentos de un aviso de seguridad
+    @Get('superadmin/avisos/:id/intentos')
+    async listarIntentosAvisoSuperadministrador(
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Param('id', new ParseUUIDPipe({ version: 'all' }))
+        avisoId: string,
+
+        @Query(
+            'pagina',
+            new DefaultValuePipe(1),
+            ParseIntPipe
+        )
+        pagina: number
+
+    ) {
+
+        return this.cuentasService.listarIntentosAvisoSuperadministrador(
+            autorizacion,
+            avisoId,
+            pagina
+        );
+    }
+
+
+    // Consultar los eventos de Brevo asociados a un intento de envío
+    @Get('superadmin/intentos-avisos/:id/eventos')
+    async listarEventosIntentoAvisoSuperadministrador(
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Param('id', new ParseUUIDPipe({ version: 'all' }))
+        intentoId: string,
+
+        @Query(
+            'pagina',
+            new DefaultValuePipe(1),
+            ParseIntPipe
+        )
+        pagina: number
+
+    ) {
+
+        return this.cuentasService.listarEventosIntentoAvisoSuperadministrador(
+            autorizacion,
+            intentoId,
+            pagina
+        );
+    }
+
+
+    // Solicitar un reintento manual de envío de un aviso de seguridad
+    @Post('superadmin/avisos/:id/reintentar')
+    async solicitarReintentoManualAvisoSuperadministrador(
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Param('id', new ParseUUIDPipe({ version: 'all' }))
+        avisoId: string
+
+    ) {
+
+        return this.cuentasService
+            .solicitarReintentoManualAvisoSuperadministrador(
+                autorizacion,
+                avisoId
+            );
+    }
+
+
     // Consultar el histórico de superadministradores eliminados
     @Get('superadmin/superadministradores/historico')
     async listarHistoricoSuperadministradores(

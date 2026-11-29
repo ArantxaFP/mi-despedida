@@ -203,10 +203,7 @@ export type lanzadores = Prisma.lanzadoresModel
 export type credenciales_acceso_lanzadores = Prisma.credenciales_acceso_lanzadoresModel
 /**
  * Model sesiones_lanzadores
- * Sesiones temporales de actuación de lanzadores.
- * Cada sesión está vinculada a un único administrador.
- * Duración máxima: una hora.
- * Una identidad de lanzador solo puede mantener una sesión sin revocar.
+ * 
  */
 export type sesiones_lanzadores = Prisma.sesiones_lanzadoresModel
 /**
@@ -267,3 +264,31 @@ export type solicitudes_activacion = Prisma.solicitudes_activacionModel
  * 
  */
 export type comunicaciones_lote = Prisma.comunicaciones_loteModel
+/**
+ * Model avisos_activacion_administrador
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type avisos_activacion_administrador = Prisma.avisos_activacion_administradorModel
+/**
+ * Model intentos_envio_avisos_activacion
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type intentos_envio_avisos_activacion = Prisma.intentos_envio_avisos_activacionModel
+/**
+ * Model cuotas_consumo_brevo
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type cuotas_consumo_brevo = Prisma.cuotas_consumo_brevoModel
+/**
+ * Model eventos_brevo
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type eventos_brevo = Prisma.eventos_brevoModel

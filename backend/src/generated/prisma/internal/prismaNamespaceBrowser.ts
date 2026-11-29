@@ -92,7 +92,11 @@ export const ModelName = {
   contactos_destinatarios: 'contactos_destinatarios',
   mensajes_destinatarios: 'mensajes_destinatarios',
   solicitudes_activacion: 'solicitudes_activacion',
-  comunicaciones_lote: 'comunicaciones_lote'
+  comunicaciones_lote: 'comunicaciones_lote',
+  avisos_activacion_administrador: 'avisos_activacion_administrador',
+  intentos_envio_avisos_activacion: 'intentos_envio_avisos_activacion',
+  cuotas_consumo_brevo: 'cuotas_consumo_brevo',
+  eventos_brevo: 'eventos_brevo'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -147,7 +151,9 @@ export const Custom_oauth_providersScalarFieldEnum = {
   jwks_uri: 'jwks_uri',
   created_at: 'created_at',
   updated_at: 'updated_at',
-  custom_claims_allowlist: 'custom_claims_allowlist'
+  custom_claims_allowlist: 'custom_claims_allowlist',
+  client_auth_method: 'client_auth_method',
+  client_assertion_audience: 'client_assertion_audience'
 } as const
 
 export type Custom_oauth_providersScalarFieldEnum = (typeof Custom_oauth_providersScalarFieldEnum)[keyof typeof Custom_oauth_providersScalarFieldEnum]
@@ -341,7 +347,8 @@ export const One_time_tokensScalarFieldEnum = {
   relates_to: 'relates_to',
   created_at: 'created_at',
   updated_at: 'updated_at',
-  expires_at: 'expires_at'
+  expires_at: 'expires_at',
+  link_token_hash: 'link_token_hash'
 } as const
 
 export type One_time_tokensScalarFieldEnum = (typeof One_time_tokensScalarFieldEnum)[keyof typeof One_time_tokensScalarFieldEnum]
@@ -371,7 +378,8 @@ export const Saml_providersScalarFieldEnum = {
   attribute_mapping: 'attribute_mapping',
   created_at: 'created_at',
   updated_at: 'updated_at',
-  name_id_format: 'name_id_format'
+  name_id_format: 'name_id_format',
+  dedicated_scope: 'dedicated_scope'
 } as const
 
 export type Saml_providersScalarFieldEnum = (typeof Saml_providersScalarFieldEnum)[keyof typeof Saml_providersScalarFieldEnum]
@@ -657,11 +665,11 @@ export const CuentasScalarFieldEnum = {
   correo: 'correo',
   rol: 'rol',
   estado: 'estado',
-  version: 'version',
   fecha_registro: 'fecha_registro',
   fecha_suspension: 'fecha_suspension',
   motivo_suspension: 'motivo_suspension',
-  fecha_cierre: 'fecha_cierre'
+  fecha_cierre: 'fecha_cierre',
+  version: 'version'
 } as const
 
 export type CuentasScalarFieldEnum = (typeof CuentasScalarFieldEnum)[keyof typeof CuentasScalarFieldEnum]
@@ -685,8 +693,6 @@ export const Auditoria_operaciones_cuentasScalarFieldEnum = {
   id: 'id',
   cuenta_afectada_id: 'cuenta_afectada_id',
   actor_id: 'actor_id',
-  correo_cuenta_eliminada: 'correo_cuenta_eliminada',
-  correo_actor: 'correo_actor',
   rol_actor: 'rol_actor',
   accion: 'accion',
   resultado: 'resultado',
@@ -694,7 +700,9 @@ export const Auditoria_operaciones_cuentasScalarFieldEnum = {
   motivo_codigo: 'motivo_codigo',
   version_anterior: 'version_anterior',
   version_nueva: 'version_nueva',
-  fecha_evento: 'fecha_evento'
+  fecha_evento: 'fecha_evento',
+  correo_cuenta_eliminada: 'correo_cuenta_eliminada',
+  correo_actor: 'correo_actor'
 } as const
 
 export type Auditoria_operaciones_cuentasScalarFieldEnum = (typeof Auditoria_operaciones_cuentasScalarFieldEnum)[keyof typeof Auditoria_operaciones_cuentasScalarFieldEnum]
@@ -772,12 +780,78 @@ export const Comunicaciones_loteScalarFieldEnum = {
   proximo_intento_en: 'proximo_intento_en',
   aceptado_por_brevo_en: 'aceptado_por_brevo_en',
   entregado_en: 'entregado_en',
-  referencia_proveedor: 'referencia_proveedor',
+  creado_en: 'creado_en',
+  actualizado_en: 'actualizado_en',
+  referencia_proveedor: 'referencia_proveedor'
+} as const
+
+export type Comunicaciones_loteScalarFieldEnum = (typeof Comunicaciones_loteScalarFieldEnum)[keyof typeof Comunicaciones_loteScalarFieldEnum]
+
+
+export const Avisos_activacion_administradorScalarFieldEnum = {
+  id: 'id',
+  solicitud_id: 'solicitud_id',
+  tipo_aviso: 'tipo_aviso',
+  secuencia: 'secuencia',
+  estado_envio: 'estado_envio',
+  numero_intentos_automaticos: 'numero_intentos_automaticos',
+  numero_intentos_manuales: 'numero_intentos_manuales',
+  primer_intento_en: 'primer_intento_en',
+  proximo_intento_en: 'proximo_intento_en',
+  entregado_en: 'entregado_en',
+  cancelado_en: 'cancelado_en',
   creado_en: 'creado_en',
   actualizado_en: 'actualizado_en'
 } as const
 
-export type Comunicaciones_loteScalarFieldEnum = (typeof Comunicaciones_loteScalarFieldEnum)[keyof typeof Comunicaciones_loteScalarFieldEnum]
+export type Avisos_activacion_administradorScalarFieldEnum = (typeof Avisos_activacion_administradorScalarFieldEnum)[keyof typeof Avisos_activacion_administradorScalarFieldEnum]
+
+
+export const Intentos_envio_avisos_activacionScalarFieldEnum = {
+  id: 'id',
+  aviso_id: 'aviso_id',
+  numero_intento: 'numero_intento',
+  tipo_intento: 'tipo_intento',
+  actor_id: 'actor_id',
+  correo_destinatario: 'correo_destinatario',
+  estado: 'estado',
+  referencia_proveedor: 'referencia_proveedor',
+  iniciado_en: 'iniciado_en',
+  aceptado_por_brevo_en: 'aceptado_por_brevo_en',
+  entregado_en: 'entregado_en',
+  finalizado_en: 'finalizado_en',
+  codigo_error: 'codigo_error'
+} as const
+
+export type Intentos_envio_avisos_activacionScalarFieldEnum = (typeof Intentos_envio_avisos_activacionScalarFieldEnum)[keyof typeof Intentos_envio_avisos_activacionScalarFieldEnum]
+
+
+export const Cuotas_consumo_brevoScalarFieldEnum = {
+  tipo_consumo: 'tipo_consumo',
+  periodo_inicio: 'periodo_inicio',
+  periodo_fin: 'periodo_fin',
+  consumo: 'consumo',
+  creado_en: 'creado_en',
+  actualizado_en: 'actualizado_en'
+} as const
+
+export type Cuotas_consumo_brevoScalarFieldEnum = (typeof Cuotas_consumo_brevoScalarFieldEnum)[keyof typeof Cuotas_consumo_brevoScalarFieldEnum]
+
+
+export const Eventos_brevoScalarFieldEnum = {
+  id: 'id',
+  clave_idempotencia: 'clave_idempotencia',
+  tipo_comunicacion: 'tipo_comunicacion',
+  intento_aviso_id: 'intento_aviso_id',
+  intento_comunicacion_id: 'intento_comunicacion_id',
+  referencia_proveedor: 'referencia_proveedor',
+  tipo_evento: 'tipo_evento',
+  ocurrido_en: 'ocurrido_en',
+  recibido_en: 'recibido_en',
+  procesado_en: 'procesado_en'
+} as const
+
+export type Eventos_brevoScalarFieldEnum = (typeof Eventos_brevoScalarFieldEnum)[keyof typeof Eventos_brevoScalarFieldEnum]
 
 
 export const SortOrder = {

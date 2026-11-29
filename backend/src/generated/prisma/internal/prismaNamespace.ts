@@ -438,7 +438,11 @@ export const ModelName = {
   contactos_destinatarios: 'contactos_destinatarios',
   mensajes_destinatarios: 'mensajes_destinatarios',
   solicitudes_activacion: 'solicitudes_activacion',
-  comunicaciones_lote: 'comunicaciones_lote'
+  comunicaciones_lote: 'comunicaciones_lote',
+  avisos_activacion_administrador: 'avisos_activacion_administrador',
+  intentos_envio_avisos_activacion: 'intentos_envio_avisos_activacion',
+  cuotas_consumo_brevo: 'cuotas_consumo_brevo',
+  eventos_brevo: 'eventos_brevo'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -454,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "mfa_recovery_code_sets" | "mfa_recovery_codes" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "scim_tokens" | "scim_users" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "asignaciones_lanzadores" | "historial_asignaciones" | "lanzadores" | "credenciales_acceso_lanzadores" | "sesiones_lanzadores" | "invitaciones_lanzadores" | "verificaciones_invitaciones_lanzadores" | "cuentas" | "bloqueos_edicion_cuentas" | "auditoria_operaciones_cuentas" | "historico_cierre_cuentas" | "contactos_destinatarios" | "mensajes_destinatarios" | "solicitudes_activacion" | "comunicaciones_lote"
+    modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "mfa_recovery_code_sets" | "mfa_recovery_codes" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "scim_tokens" | "scim_users" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "asignaciones_lanzadores" | "historial_asignaciones" | "lanzadores" | "credenciales_acceso_lanzadores" | "sesiones_lanzadores" | "invitaciones_lanzadores" | "verificaciones_invitaciones_lanzadores" | "cuentas" | "bloqueos_edicion_cuentas" | "auditoria_operaciones_cuentas" | "historico_cierre_cuentas" | "contactos_destinatarios" | "mensajes_destinatarios" | "solicitudes_activacion" | "comunicaciones_lote" | "avisos_activacion_administrador" | "intentos_envio_avisos_activacion" | "cuotas_consumo_brevo" | "eventos_brevo"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3566,6 +3570,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    avisos_activacion_administrador: {
+      payload: Prisma.$avisos_activacion_administradorPayload<ExtArgs>
+      fields: Prisma.avisos_activacion_administradorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.avisos_activacion_administradorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.avisos_activacion_administradorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>
+        }
+        findFirst: {
+          args: Prisma.avisos_activacion_administradorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.avisos_activacion_administradorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>
+        }
+        findMany: {
+          args: Prisma.avisos_activacion_administradorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>[]
+        }
+        create: {
+          args: Prisma.avisos_activacion_administradorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>
+        }
+        createMany: {
+          args: Prisma.avisos_activacion_administradorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.avisos_activacion_administradorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>[]
+        }
+        delete: {
+          args: Prisma.avisos_activacion_administradorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>
+        }
+        update: {
+          args: Prisma.avisos_activacion_administradorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>
+        }
+        deleteMany: {
+          args: Prisma.avisos_activacion_administradorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.avisos_activacion_administradorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.avisos_activacion_administradorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>[]
+        }
+        upsert: {
+          args: Prisma.avisos_activacion_administradorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$avisos_activacion_administradorPayload>
+        }
+        aggregate: {
+          args: Prisma.Avisos_activacion_administradorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAvisos_activacion_administrador>
+        }
+        groupBy: {
+          args: Prisma.avisos_activacion_administradorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Avisos_activacion_administradorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.avisos_activacion_administradorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Avisos_activacion_administradorCountAggregateOutputType> | number
+        }
+      }
+    }
+    intentos_envio_avisos_activacion: {
+      payload: Prisma.$intentos_envio_avisos_activacionPayload<ExtArgs>
+      fields: Prisma.intentos_envio_avisos_activacionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.intentos_envio_avisos_activacionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.intentos_envio_avisos_activacionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>
+        }
+        findFirst: {
+          args: Prisma.intentos_envio_avisos_activacionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.intentos_envio_avisos_activacionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>
+        }
+        findMany: {
+          args: Prisma.intentos_envio_avisos_activacionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>[]
+        }
+        create: {
+          args: Prisma.intentos_envio_avisos_activacionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>
+        }
+        createMany: {
+          args: Prisma.intentos_envio_avisos_activacionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.intentos_envio_avisos_activacionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>[]
+        }
+        delete: {
+          args: Prisma.intentos_envio_avisos_activacionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>
+        }
+        update: {
+          args: Prisma.intentos_envio_avisos_activacionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>
+        }
+        deleteMany: {
+          args: Prisma.intentos_envio_avisos_activacionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.intentos_envio_avisos_activacionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.intentos_envio_avisos_activacionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>[]
+        }
+        upsert: {
+          args: Prisma.intentos_envio_avisos_activacionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$intentos_envio_avisos_activacionPayload>
+        }
+        aggregate: {
+          args: Prisma.Intentos_envio_avisos_activacionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateIntentos_envio_avisos_activacion>
+        }
+        groupBy: {
+          args: Prisma.intentos_envio_avisos_activacionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Intentos_envio_avisos_activacionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.intentos_envio_avisos_activacionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Intentos_envio_avisos_activacionCountAggregateOutputType> | number
+        }
+      }
+    }
+    cuotas_consumo_brevo: {
+      payload: Prisma.$cuotas_consumo_brevoPayload<ExtArgs>
+      fields: Prisma.cuotas_consumo_brevoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.cuotas_consumo_brevoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.cuotas_consumo_brevoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>
+        }
+        findFirst: {
+          args: Prisma.cuotas_consumo_brevoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.cuotas_consumo_brevoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>
+        }
+        findMany: {
+          args: Prisma.cuotas_consumo_brevoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>[]
+        }
+        create: {
+          args: Prisma.cuotas_consumo_brevoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>
+        }
+        createMany: {
+          args: Prisma.cuotas_consumo_brevoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.cuotas_consumo_brevoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>[]
+        }
+        delete: {
+          args: Prisma.cuotas_consumo_brevoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>
+        }
+        update: {
+          args: Prisma.cuotas_consumo_brevoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>
+        }
+        deleteMany: {
+          args: Prisma.cuotas_consumo_brevoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.cuotas_consumo_brevoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.cuotas_consumo_brevoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>[]
+        }
+        upsert: {
+          args: Prisma.cuotas_consumo_brevoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$cuotas_consumo_brevoPayload>
+        }
+        aggregate: {
+          args: Prisma.Cuotas_consumo_brevoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCuotas_consumo_brevo>
+        }
+        groupBy: {
+          args: Prisma.cuotas_consumo_brevoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Cuotas_consumo_brevoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.cuotas_consumo_brevoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Cuotas_consumo_brevoCountAggregateOutputType> | number
+        }
+      }
+    }
+    eventos_brevo: {
+      payload: Prisma.$eventos_brevoPayload<ExtArgs>
+      fields: Prisma.eventos_brevoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.eventos_brevoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.eventos_brevoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>
+        }
+        findFirst: {
+          args: Prisma.eventos_brevoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.eventos_brevoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>
+        }
+        findMany: {
+          args: Prisma.eventos_brevoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>[]
+        }
+        create: {
+          args: Prisma.eventos_brevoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>
+        }
+        createMany: {
+          args: Prisma.eventos_brevoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.eventos_brevoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>[]
+        }
+        delete: {
+          args: Prisma.eventos_brevoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>
+        }
+        update: {
+          args: Prisma.eventos_brevoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>
+        }
+        deleteMany: {
+          args: Prisma.eventos_brevoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.eventos_brevoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.eventos_brevoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>[]
+        }
+        upsert: {
+          args: Prisma.eventos_brevoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$eventos_brevoPayload>
+        }
+        aggregate: {
+          args: Prisma.Eventos_brevoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventos_brevo>
+        }
+        groupBy: {
+          args: Prisma.eventos_brevoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Eventos_brevoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.eventos_brevoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Eventos_brevoCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3641,7 +3941,9 @@ export const Custom_oauth_providersScalarFieldEnum = {
   jwks_uri: 'jwks_uri',
   created_at: 'created_at',
   updated_at: 'updated_at',
-  custom_claims_allowlist: 'custom_claims_allowlist'
+  custom_claims_allowlist: 'custom_claims_allowlist',
+  client_auth_method: 'client_auth_method',
+  client_assertion_audience: 'client_assertion_audience'
 } as const
 
 export type Custom_oauth_providersScalarFieldEnum = (typeof Custom_oauth_providersScalarFieldEnum)[keyof typeof Custom_oauth_providersScalarFieldEnum]
@@ -3835,7 +4137,8 @@ export const One_time_tokensScalarFieldEnum = {
   relates_to: 'relates_to',
   created_at: 'created_at',
   updated_at: 'updated_at',
-  expires_at: 'expires_at'
+  expires_at: 'expires_at',
+  link_token_hash: 'link_token_hash'
 } as const
 
 export type One_time_tokensScalarFieldEnum = (typeof One_time_tokensScalarFieldEnum)[keyof typeof One_time_tokensScalarFieldEnum]
@@ -3865,7 +4168,8 @@ export const Saml_providersScalarFieldEnum = {
   attribute_mapping: 'attribute_mapping',
   created_at: 'created_at',
   updated_at: 'updated_at',
-  name_id_format: 'name_id_format'
+  name_id_format: 'name_id_format',
+  dedicated_scope: 'dedicated_scope'
 } as const
 
 export type Saml_providersScalarFieldEnum = (typeof Saml_providersScalarFieldEnum)[keyof typeof Saml_providersScalarFieldEnum]
@@ -4151,11 +4455,11 @@ export const CuentasScalarFieldEnum = {
   correo: 'correo',
   rol: 'rol',
   estado: 'estado',
-  version: 'version',
   fecha_registro: 'fecha_registro',
   fecha_suspension: 'fecha_suspension',
   motivo_suspension: 'motivo_suspension',
-  fecha_cierre: 'fecha_cierre'
+  fecha_cierre: 'fecha_cierre',
+  version: 'version'
 } as const
 
 export type CuentasScalarFieldEnum = (typeof CuentasScalarFieldEnum)[keyof typeof CuentasScalarFieldEnum]
@@ -4179,8 +4483,6 @@ export const Auditoria_operaciones_cuentasScalarFieldEnum = {
   id: 'id',
   cuenta_afectada_id: 'cuenta_afectada_id',
   actor_id: 'actor_id',
-  correo_cuenta_eliminada: 'correo_cuenta_eliminada',
-  correo_actor: 'correo_actor',
   rol_actor: 'rol_actor',
   accion: 'accion',
   resultado: 'resultado',
@@ -4188,7 +4490,9 @@ export const Auditoria_operaciones_cuentasScalarFieldEnum = {
   motivo_codigo: 'motivo_codigo',
   version_anterior: 'version_anterior',
   version_nueva: 'version_nueva',
-  fecha_evento: 'fecha_evento'
+  fecha_evento: 'fecha_evento',
+  correo_cuenta_eliminada: 'correo_cuenta_eliminada',
+  correo_actor: 'correo_actor'
 } as const
 
 export type Auditoria_operaciones_cuentasScalarFieldEnum = (typeof Auditoria_operaciones_cuentasScalarFieldEnum)[keyof typeof Auditoria_operaciones_cuentasScalarFieldEnum]
@@ -4266,12 +4570,78 @@ export const Comunicaciones_loteScalarFieldEnum = {
   proximo_intento_en: 'proximo_intento_en',
   aceptado_por_brevo_en: 'aceptado_por_brevo_en',
   entregado_en: 'entregado_en',
-  referencia_proveedor: 'referencia_proveedor',
+  creado_en: 'creado_en',
+  actualizado_en: 'actualizado_en',
+  referencia_proveedor: 'referencia_proveedor'
+} as const
+
+export type Comunicaciones_loteScalarFieldEnum = (typeof Comunicaciones_loteScalarFieldEnum)[keyof typeof Comunicaciones_loteScalarFieldEnum]
+
+
+export const Avisos_activacion_administradorScalarFieldEnum = {
+  id: 'id',
+  solicitud_id: 'solicitud_id',
+  tipo_aviso: 'tipo_aviso',
+  secuencia: 'secuencia',
+  estado_envio: 'estado_envio',
+  numero_intentos_automaticos: 'numero_intentos_automaticos',
+  numero_intentos_manuales: 'numero_intentos_manuales',
+  primer_intento_en: 'primer_intento_en',
+  proximo_intento_en: 'proximo_intento_en',
+  entregado_en: 'entregado_en',
+  cancelado_en: 'cancelado_en',
   creado_en: 'creado_en',
   actualizado_en: 'actualizado_en'
 } as const
 
-export type Comunicaciones_loteScalarFieldEnum = (typeof Comunicaciones_loteScalarFieldEnum)[keyof typeof Comunicaciones_loteScalarFieldEnum]
+export type Avisos_activacion_administradorScalarFieldEnum = (typeof Avisos_activacion_administradorScalarFieldEnum)[keyof typeof Avisos_activacion_administradorScalarFieldEnum]
+
+
+export const Intentos_envio_avisos_activacionScalarFieldEnum = {
+  id: 'id',
+  aviso_id: 'aviso_id',
+  numero_intento: 'numero_intento',
+  tipo_intento: 'tipo_intento',
+  actor_id: 'actor_id',
+  correo_destinatario: 'correo_destinatario',
+  estado: 'estado',
+  referencia_proveedor: 'referencia_proveedor',
+  iniciado_en: 'iniciado_en',
+  aceptado_por_brevo_en: 'aceptado_por_brevo_en',
+  entregado_en: 'entregado_en',
+  finalizado_en: 'finalizado_en',
+  codigo_error: 'codigo_error'
+} as const
+
+export type Intentos_envio_avisos_activacionScalarFieldEnum = (typeof Intentos_envio_avisos_activacionScalarFieldEnum)[keyof typeof Intentos_envio_avisos_activacionScalarFieldEnum]
+
+
+export const Cuotas_consumo_brevoScalarFieldEnum = {
+  tipo_consumo: 'tipo_consumo',
+  periodo_inicio: 'periodo_inicio',
+  periodo_fin: 'periodo_fin',
+  consumo: 'consumo',
+  creado_en: 'creado_en',
+  actualizado_en: 'actualizado_en'
+} as const
+
+export type Cuotas_consumo_brevoScalarFieldEnum = (typeof Cuotas_consumo_brevoScalarFieldEnum)[keyof typeof Cuotas_consumo_brevoScalarFieldEnum]
+
+
+export const Eventos_brevoScalarFieldEnum = {
+  id: 'id',
+  clave_idempotencia: 'clave_idempotencia',
+  tipo_comunicacion: 'tipo_comunicacion',
+  intento_aviso_id: 'intento_aviso_id',
+  intento_comunicacion_id: 'intento_comunicacion_id',
+  referencia_proveedor: 'referencia_proveedor',
+  tipo_evento: 'tipo_evento',
+  ocurrido_en: 'ocurrido_en',
+  recibido_en: 'recibido_en',
+  procesado_en: 'procesado_en'
+} as const
+
+export type Eventos_brevoScalarFieldEnum = (typeof Eventos_brevoScalarFieldEnum)[keyof typeof Eventos_brevoScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4751,6 +5121,10 @@ export type GlobalOmitConfig = {
   mensajes_destinatarios?: Prisma.mensajes_destinatariosOmit
   solicitudes_activacion?: Prisma.solicitudes_activacionOmit
   comunicaciones_lote?: Prisma.comunicaciones_loteOmit
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorOmit
+  intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionOmit
+  cuotas_consumo_brevo?: Prisma.cuotas_consumo_brevoOmit
+  eventos_brevo?: Prisma.eventos_brevoOmit
 }
 
 /* Types for Logging */

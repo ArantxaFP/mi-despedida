@@ -14,10 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model sesiones_lanzadores
- * Sesiones temporales de actuación de lanzadores.
- * Cada sesión está vinculada a un único administrador.
- * Duración máxima: una hora.
- * Una identidad de lanzador solo puede mantener una sesión sin revocar.
+ * 
  */
 export type sesiones_lanzadoresModel = runtime.Types.Result.DefaultSelection<Prisma.$sesiones_lanzadoresPayload>
 
@@ -209,8 +206,8 @@ export type sesiones_lanzadoresWhereInput = {
   caduca_en?: Prisma.DateTimeFilter<"sesiones_lanzadores"> | Date | string
   revocado_en?: Prisma.DateTimeNullableFilter<"sesiones_lanzadores"> | Date | string | null
   ultimo_uso_en?: Prisma.DateTimeNullableFilter<"sesiones_lanzadores"> | Date | string | null
-  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
   asignaciones_lanzadores?: Prisma.XOR<Prisma.Asignaciones_lanzadoresScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput>
+  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
 }
 
 export type sesiones_lanzadoresOrderByWithRelationInput = {
@@ -222,8 +219,8 @@ export type sesiones_lanzadoresOrderByWithRelationInput = {
   caduca_en?: Prisma.SortOrder
   revocado_en?: Prisma.SortOrderInput | Prisma.SortOrder
   ultimo_uso_en?: Prisma.SortOrderInput | Prisma.SortOrder
-  lanzadores?: Prisma.lanzadoresOrderByWithRelationInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresOrderByWithRelationInput
+  lanzadores?: Prisma.lanzadoresOrderByWithRelationInput
 }
 
 export type sesiones_lanzadoresWhereUniqueInput = Prisma.AtLeast<{
@@ -238,9 +235,9 @@ export type sesiones_lanzadoresWhereUniqueInput = Prisma.AtLeast<{
   caduca_en?: Prisma.DateTimeFilter<"sesiones_lanzadores"> | Date | string
   revocado_en?: Prisma.DateTimeNullableFilter<"sesiones_lanzadores"> | Date | string | null
   ultimo_uso_en?: Prisma.DateTimeNullableFilter<"sesiones_lanzadores"> | Date | string | null
-  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
   asignaciones_lanzadores?: Prisma.XOR<Prisma.Asignaciones_lanzadoresScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput>
-}, "id" | "token_hash" | "lanzador_id">
+  lanzadores?: Prisma.XOR<Prisma.LanzadoresScalarRelationFilter, Prisma.lanzadoresWhereInput>
+}, "id" | "lanzador_id" | "token_hash">
 
 export type sesiones_lanzadoresOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -277,8 +274,8 @@ export type sesiones_lanzadoresCreateInput = {
   caduca_en: Date | string
   revocado_en?: Date | string | null
   ultimo_uso_en?: Date | string | null
-  lanzadores: Prisma.lanzadoresCreateNestedOneWithoutSesiones_lanzadoresInput
   asignaciones_lanzadores: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSesiones_lanzadoresInput
+  lanzadores: Prisma.lanzadoresCreateNestedOneWithoutSesiones_lanzadoresInput
 }
 
 export type sesiones_lanzadoresUncheckedCreateInput = {
@@ -299,8 +296,8 @@ export type sesiones_lanzadoresUpdateInput = {
   caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revocado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutSesiones_lanzadoresNestedInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSesiones_lanzadoresNestedInput
+  lanzadores?: Prisma.lanzadoresUpdateOneRequiredWithoutSesiones_lanzadoresNestedInput
 }
 
 export type sesiones_lanzadoresUncheckedUpdateInput = {
@@ -353,6 +350,11 @@ export type Sesiones_lanzadoresListRelationFilter = {
 
 export type sesiones_lanzadoresOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type Sesiones_lanzadoresNullableScalarRelationFilter = {
+  is?: Prisma.sesiones_lanzadoresWhereInput | null
+  isNot?: Prisma.sesiones_lanzadoresWhereInput | null
 }
 
 export type sesiones_lanzadoresCountOrderByAggregateInput = {
@@ -430,46 +432,36 @@ export type sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadores
   deleteMany?: Prisma.sesiones_lanzadoresScalarWhereInput | Prisma.sesiones_lanzadoresScalarWhereInput[]
 }
 
-export type sesiones_lanzadoresCreateNestedManyWithoutLanzadoresInput = {
-  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  createMany?: Prisma.sesiones_lanzadoresCreateManyLanzadoresInputEnvelope
-  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
+export type sesiones_lanzadoresCreateNestedOneWithoutLanzadoresInput = {
+  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput
 }
 
-export type sesiones_lanzadoresUncheckedCreateNestedManyWithoutLanzadoresInput = {
-  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  createMany?: Prisma.sesiones_lanzadoresCreateManyLanzadoresInputEnvelope
-  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
+export type sesiones_lanzadoresUncheckedCreateNestedOneWithoutLanzadoresInput = {
+  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput
 }
 
-export type sesiones_lanzadoresUpdateManyWithoutLanzadoresNestedInput = {
-  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  upsert?: Prisma.sesiones_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput | Prisma.sesiones_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput[]
-  createMany?: Prisma.sesiones_lanzadoresCreateManyLanzadoresInputEnvelope
-  set?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  disconnect?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  delete?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  update?: Prisma.sesiones_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput | Prisma.sesiones_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput[]
-  updateMany?: Prisma.sesiones_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput | Prisma.sesiones_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput[]
-  deleteMany?: Prisma.sesiones_lanzadoresScalarWhereInput | Prisma.sesiones_lanzadoresScalarWhereInput[]
+export type sesiones_lanzadoresUpdateOneWithoutLanzadoresNestedInput = {
+  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  upsert?: Prisma.sesiones_lanzadoresUpsertWithoutLanzadoresInput
+  disconnect?: Prisma.sesiones_lanzadoresWhereInput | boolean
+  delete?: Prisma.sesiones_lanzadoresWhereInput | boolean
+  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.sesiones_lanzadoresUpdateToOneWithWhereWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUpdateWithoutLanzadoresInput>, Prisma.sesiones_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
 }
 
-export type sesiones_lanzadoresUncheckedUpdateManyWithoutLanzadoresNestedInput = {
-  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput> | Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput[] | Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput[]
-  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput | Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput[]
-  upsert?: Prisma.sesiones_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput | Prisma.sesiones_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput[]
-  createMany?: Prisma.sesiones_lanzadoresCreateManyLanzadoresInputEnvelope
-  set?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  disconnect?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  delete?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput | Prisma.sesiones_lanzadoresWhereUniqueInput[]
-  update?: Prisma.sesiones_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput | Prisma.sesiones_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput[]
-  updateMany?: Prisma.sesiones_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput | Prisma.sesiones_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput[]
-  deleteMany?: Prisma.sesiones_lanzadoresScalarWhereInput | Prisma.sesiones_lanzadoresScalarWhereInput[]
+export type sesiones_lanzadoresUncheckedUpdateOneWithoutLanzadoresNestedInput = {
+  create?: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  connectOrCreate?: Prisma.sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput
+  upsert?: Prisma.sesiones_lanzadoresUpsertWithoutLanzadoresInput
+  disconnect?: Prisma.sesiones_lanzadoresWhereInput | boolean
+  delete?: Prisma.sesiones_lanzadoresWhereInput | boolean
+  connect?: Prisma.sesiones_lanzadoresWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.sesiones_lanzadoresUpdateToOneWithWhereWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUpdateWithoutLanzadoresInput>, Prisma.sesiones_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
 }
 
 export type sesiones_lanzadoresCreateWithoutAsignaciones_lanzadoresInput = {
@@ -557,25 +549,35 @@ export type sesiones_lanzadoresCreateOrConnectWithoutLanzadoresInput = {
   create: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput>
 }
 
-export type sesiones_lanzadoresCreateManyLanzadoresInputEnvelope = {
-  data: Prisma.sesiones_lanzadoresCreateManyLanzadoresInput | Prisma.sesiones_lanzadoresCreateManyLanzadoresInput[]
-  skipDuplicates?: boolean
-}
-
-export type sesiones_lanzadoresUpsertWithWhereUniqueWithoutLanzadoresInput = {
-  where: Prisma.sesiones_lanzadoresWhereUniqueInput
+export type sesiones_lanzadoresUpsertWithoutLanzadoresInput = {
   update: Prisma.XOR<Prisma.sesiones_lanzadoresUpdateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
   create: Prisma.XOR<Prisma.sesiones_lanzadoresCreateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedCreateWithoutLanzadoresInput>
+  where?: Prisma.sesiones_lanzadoresWhereInput
 }
 
-export type sesiones_lanzadoresUpdateWithWhereUniqueWithoutLanzadoresInput = {
-  where: Prisma.sesiones_lanzadoresWhereUniqueInput
+export type sesiones_lanzadoresUpdateToOneWithWhereWithoutLanzadoresInput = {
+  where?: Prisma.sesiones_lanzadoresWhereInput
   data: Prisma.XOR<Prisma.sesiones_lanzadoresUpdateWithoutLanzadoresInput, Prisma.sesiones_lanzadoresUncheckedUpdateWithoutLanzadoresInput>
 }
 
-export type sesiones_lanzadoresUpdateManyWithWhereWithoutLanzadoresInput = {
-  where: Prisma.sesiones_lanzadoresScalarWhereInput
-  data: Prisma.XOR<Prisma.sesiones_lanzadoresUpdateManyMutationInput, Prisma.sesiones_lanzadoresUncheckedUpdateManyWithoutLanzadoresInput>
+export type sesiones_lanzadoresUpdateWithoutLanzadoresInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  token_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revocado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSesiones_lanzadoresNestedInput
+}
+
+export type sesiones_lanzadoresUncheckedUpdateWithoutLanzadoresInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_id?: Prisma.StringFieldUpdateOperationsInput | string
+  token_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revocado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type sesiones_lanzadoresCreateManyAsignaciones_lanzadoresInput = {
@@ -618,46 +620,6 @@ export type sesiones_lanzadoresUncheckedUpdateManyWithoutAsignaciones_lanzadores
   ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type sesiones_lanzadoresCreateManyLanzadoresInput = {
-  id?: string
-  asignacion_id: string
-  token_hash: string
-  creado_en?: Date | string
-  caduca_en: Date | string
-  revocado_en?: Date | string | null
-  ultimo_uso_en?: Date | string | null
-}
-
-export type sesiones_lanzadoresUpdateWithoutLanzadoresInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  token_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  revocado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSesiones_lanzadoresNestedInput
-}
-
-export type sesiones_lanzadoresUncheckedUpdateWithoutLanzadoresInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_id?: Prisma.StringFieldUpdateOperationsInput | string
-  token_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  revocado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type sesiones_lanzadoresUncheckedUpdateManyWithoutLanzadoresInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_id?: Prisma.StringFieldUpdateOperationsInput | string
-  token_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  caduca_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  revocado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  ultimo_uso_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
 
 
 export type sesiones_lanzadoresSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -669,8 +631,8 @@ export type sesiones_lanzadoresSelect<ExtArgs extends runtime.Types.Extensions.I
   caduca_en?: boolean
   revocado_en?: boolean
   ultimo_uso_en?: boolean
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sesiones_lanzadores"]>
 
 export type sesiones_lanzadoresSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -682,8 +644,8 @@ export type sesiones_lanzadoresSelectCreateManyAndReturn<ExtArgs extends runtime
   caduca_en?: boolean
   revocado_en?: boolean
   ultimo_uso_en?: boolean
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sesiones_lanzadores"]>
 
 export type sesiones_lanzadoresSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -695,8 +657,8 @@ export type sesiones_lanzadoresSelectUpdateManyAndReturn<ExtArgs extends runtime
   caduca_en?: boolean
   revocado_en?: boolean
   ultimo_uso_en?: boolean
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sesiones_lanzadores"]>
 
 export type sesiones_lanzadoresSelectScalar = {
@@ -712,23 +674,23 @@ export type sesiones_lanzadoresSelectScalar = {
 
 export type sesiones_lanzadoresOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lanzador_id" | "asignacion_id" | "token_hash" | "creado_en" | "caduca_en" | "revocado_en" | "ultimo_uso_en", ExtArgs["result"]["sesiones_lanzadores"]>
 export type sesiones_lanzadoresInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }
 export type sesiones_lanzadoresIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }
 export type sesiones_lanzadoresIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  lanzadores?: boolean | Prisma.lanzadoresDefaultArgs<ExtArgs>
 }
 
 export type $sesiones_lanzadoresPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "sesiones_lanzadores"
   objects: {
-    lanzadores: Prisma.$lanzadoresPayload<ExtArgs>
     asignaciones_lanzadores: Prisma.$asignaciones_lanzadoresPayload<ExtArgs>
+    lanzadores: Prisma.$lanzadoresPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1133,8 +1095,8 @@ readonly fields: sesiones_lanzadoresFieldRefs;
  */
 export interface Prisma__sesiones_lanzadoresClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  lanzadores<T extends Prisma.lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   asignaciones_lanzadores<T extends Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__asignaciones_lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$asignaciones_lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  lanzadores<T extends Prisma.lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

@@ -270,10 +270,11 @@ export type solicitudes_activacionWhereInput = {
   cancelada_por_tipo?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   motivo_cancelacion?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   finalizada_en?: Prisma.DateTimeNullableFilter<"solicitudes_activacion"> | Date | string | null
+  avisos_activacion_administrador?: Prisma.Avisos_activacion_administradorListRelationFilter
+  comunicaciones_lote?: Prisma.Comunicaciones_loteListRelationFilter
   cuentas?: Prisma.XOR<Prisma.CuentasScalarRelationFilter, Prisma.cuentasWhereInput>
   asignacion_solicitante?: Prisma.XOR<Prisma.Asignaciones_lanzadoresScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput>
   asignacion_validador?: Prisma.XOR<Prisma.Asignaciones_lanzadoresNullableScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput> | null
-  comunicaciones_lote?: Prisma.Comunicaciones_loteListRelationFilter
 }
 
 export type solicitudes_activacionOrderByWithRelationInput = {
@@ -293,18 +294,19 @@ export type solicitudes_activacionOrderByWithRelationInput = {
   cancelada_por_tipo?: Prisma.SortOrderInput | Prisma.SortOrder
   motivo_cancelacion?: Prisma.SortOrderInput | Prisma.SortOrder
   finalizada_en?: Prisma.SortOrderInput | Prisma.SortOrder
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorOrderByRelationAggregateInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteOrderByRelationAggregateInput
   cuentas?: Prisma.cuentasOrderByWithRelationInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresOrderByWithRelationInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresOrderByWithRelationInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteOrderByRelationAggregateInput
 }
 
 export type solicitudes_activacionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  administrador_id?: string
   AND?: Prisma.solicitudes_activacionWhereInput | Prisma.solicitudes_activacionWhereInput[]
   OR?: Prisma.solicitudes_activacionWhereInput[]
   NOT?: Prisma.solicitudes_activacionWhereInput | Prisma.solicitudes_activacionWhereInput[]
-  administrador_id?: Prisma.UuidFilter<"solicitudes_activacion"> | string
   asignacion_solicitante_id?: Prisma.UuidFilter<"solicitudes_activacion"> | string
   asignacion_validador_id?: Prisma.UuidNullableFilter<"solicitudes_activacion"> | string | null
   mensaje_general?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
@@ -319,11 +321,12 @@ export type solicitudes_activacionWhereUniqueInput = Prisma.AtLeast<{
   cancelada_por_tipo?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   motivo_cancelacion?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   finalizada_en?: Prisma.DateTimeNullableFilter<"solicitudes_activacion"> | Date | string | null
+  avisos_activacion_administrador?: Prisma.Avisos_activacion_administradorListRelationFilter
+  comunicaciones_lote?: Prisma.Comunicaciones_loteListRelationFilter
   cuentas?: Prisma.XOR<Prisma.CuentasScalarRelationFilter, Prisma.cuentasWhereInput>
   asignacion_solicitante?: Prisma.XOR<Prisma.Asignaciones_lanzadoresScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput>
   asignacion_validador?: Prisma.XOR<Prisma.Asignaciones_lanzadoresNullableScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput> | null
-  comunicaciones_lote?: Prisma.Comunicaciones_loteListRelationFilter
-}, "id">
+}, "id" | "administrador_id">
 
 export type solicitudes_activacionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -383,10 +386,11 @@ export type solicitudes_activacionCreateInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_validadorInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
 export type solicitudes_activacionUncheckedCreateInput = {
@@ -406,6 +410,7 @@ export type solicitudes_activacionUncheckedCreateInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
@@ -423,10 +428,11 @@ export type solicitudes_activacionUpdateInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresUpdateOneWithoutSolicitudes_como_validadorNestedInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
 export type solicitudes_activacionUncheckedUpdateInput = {
@@ -446,6 +452,7 @@ export type solicitudes_activacionUncheckedUpdateInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
@@ -511,6 +518,11 @@ export type Solicitudes_activacionListRelationFilter = {
 
 export type solicitudes_activacionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type Solicitudes_activacionNullableScalarRelationFilter = {
+  is?: Prisma.solicitudes_activacionWhereInput | null
+  isNot?: Prisma.solicitudes_activacionWhereInput | null
 }
 
 export type solicitudes_activacionCountOrderByAggregateInput = {
@@ -659,46 +671,36 @@ export type solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validador
   deleteMany?: Prisma.solicitudes_activacionScalarWhereInput | Prisma.solicitudes_activacionScalarWhereInput[]
 }
 
-export type solicitudes_activacionCreateNestedManyWithoutCuentasInput = {
-  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput> | Prisma.solicitudes_activacionCreateWithoutCuentasInput[] | Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput[]
-  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput | Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput[]
-  createMany?: Prisma.solicitudes_activacionCreateManyCuentasInputEnvelope
-  connect?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
+export type solicitudes_activacionCreateNestedOneWithoutCuentasInput = {
+  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput>
+  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput
+  connect?: Prisma.solicitudes_activacionWhereUniqueInput
 }
 
-export type solicitudes_activacionUncheckedCreateNestedManyWithoutCuentasInput = {
-  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput> | Prisma.solicitudes_activacionCreateWithoutCuentasInput[] | Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput[]
-  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput | Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput[]
-  createMany?: Prisma.solicitudes_activacionCreateManyCuentasInputEnvelope
-  connect?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
+export type solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput = {
+  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput>
+  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput
+  connect?: Prisma.solicitudes_activacionWhereUniqueInput
 }
 
-export type solicitudes_activacionUpdateManyWithoutCuentasNestedInput = {
-  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput> | Prisma.solicitudes_activacionCreateWithoutCuentasInput[] | Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput[]
-  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput | Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput[]
-  upsert?: Prisma.solicitudes_activacionUpsertWithWhereUniqueWithoutCuentasInput | Prisma.solicitudes_activacionUpsertWithWhereUniqueWithoutCuentasInput[]
-  createMany?: Prisma.solicitudes_activacionCreateManyCuentasInputEnvelope
-  set?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  disconnect?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  delete?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  connect?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  update?: Prisma.solicitudes_activacionUpdateWithWhereUniqueWithoutCuentasInput | Prisma.solicitudes_activacionUpdateWithWhereUniqueWithoutCuentasInput[]
-  updateMany?: Prisma.solicitudes_activacionUpdateManyWithWhereWithoutCuentasInput | Prisma.solicitudes_activacionUpdateManyWithWhereWithoutCuentasInput[]
-  deleteMany?: Prisma.solicitudes_activacionScalarWhereInput | Prisma.solicitudes_activacionScalarWhereInput[]
+export type solicitudes_activacionUpdateOneWithoutCuentasNestedInput = {
+  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput>
+  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput
+  upsert?: Prisma.solicitudes_activacionUpsertWithoutCuentasInput
+  disconnect?: Prisma.solicitudes_activacionWhereInput | boolean
+  delete?: Prisma.solicitudes_activacionWhereInput | boolean
+  connect?: Prisma.solicitudes_activacionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.solicitudes_activacionUpdateToOneWithWhereWithoutCuentasInput, Prisma.solicitudes_activacionUpdateWithoutCuentasInput>, Prisma.solicitudes_activacionUncheckedUpdateWithoutCuentasInput>
 }
 
-export type solicitudes_activacionUncheckedUpdateManyWithoutCuentasNestedInput = {
-  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput> | Prisma.solicitudes_activacionCreateWithoutCuentasInput[] | Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput[]
-  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput | Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput[]
-  upsert?: Prisma.solicitudes_activacionUpsertWithWhereUniqueWithoutCuentasInput | Prisma.solicitudes_activacionUpsertWithWhereUniqueWithoutCuentasInput[]
-  createMany?: Prisma.solicitudes_activacionCreateManyCuentasInputEnvelope
-  set?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  disconnect?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  delete?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  connect?: Prisma.solicitudes_activacionWhereUniqueInput | Prisma.solicitudes_activacionWhereUniqueInput[]
-  update?: Prisma.solicitudes_activacionUpdateWithWhereUniqueWithoutCuentasInput | Prisma.solicitudes_activacionUpdateWithWhereUniqueWithoutCuentasInput[]
-  updateMany?: Prisma.solicitudes_activacionUpdateManyWithWhereWithoutCuentasInput | Prisma.solicitudes_activacionUpdateManyWithWhereWithoutCuentasInput[]
-  deleteMany?: Prisma.solicitudes_activacionScalarWhereInput | Prisma.solicitudes_activacionScalarWhereInput[]
+export type solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput = {
+  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput>
+  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutCuentasInput
+  upsert?: Prisma.solicitudes_activacionUpsertWithoutCuentasInput
+  disconnect?: Prisma.solicitudes_activacionWhereInput | boolean
+  delete?: Prisma.solicitudes_activacionWhereInput | boolean
+  connect?: Prisma.solicitudes_activacionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.solicitudes_activacionUpdateToOneWithWhereWithoutCuentasInput, Prisma.solicitudes_activacionUpdateWithoutCuentasInput>, Prisma.solicitudes_activacionUncheckedUpdateWithoutCuentasInput>
 }
 
 export type solicitudes_activacionCreateNestedOneWithoutComunicaciones_loteInput = {
@@ -715,6 +717,20 @@ export type solicitudes_activacionUpdateOneRequiredWithoutComunicaciones_loteNes
   update?: Prisma.XOR<Prisma.XOR<Prisma.solicitudes_activacionUpdateToOneWithWhereWithoutComunicaciones_loteInput, Prisma.solicitudes_activacionUpdateWithoutComunicaciones_loteInput>, Prisma.solicitudes_activacionUncheckedUpdateWithoutComunicaciones_loteInput>
 }
 
+export type solicitudes_activacionCreateNestedOneWithoutAvisos_activacion_administradorInput = {
+  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUncheckedCreateWithoutAvisos_activacion_administradorInput>
+  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutAvisos_activacion_administradorInput
+  connect?: Prisma.solicitudes_activacionWhereUniqueInput
+}
+
+export type solicitudes_activacionUpdateOneRequiredWithoutAvisos_activacion_administradorNestedInput = {
+  create?: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUncheckedCreateWithoutAvisos_activacion_administradorInput>
+  connectOrCreate?: Prisma.solicitudes_activacionCreateOrConnectWithoutAvisos_activacion_administradorInput
+  upsert?: Prisma.solicitudes_activacionUpsertWithoutAvisos_activacion_administradorInput
+  connect?: Prisma.solicitudes_activacionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.solicitudes_activacionUpdateToOneWithWhereWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUpdateWithoutAvisos_activacion_administradorInput>, Prisma.solicitudes_activacionUncheckedUpdateWithoutAvisos_activacion_administradorInput>
+}
+
 export type solicitudes_activacionCreateWithoutAsignacion_solicitanteInput = {
   id?: string
   mensaje_general?: string | null
@@ -729,9 +745,10 @@ export type solicitudes_activacionCreateWithoutAsignacion_solicitanteInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_validadorInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
 export type solicitudes_activacionUncheckedCreateWithoutAsignacion_solicitanteInput = {
@@ -750,6 +767,7 @@ export type solicitudes_activacionUncheckedCreateWithoutAsignacion_solicitanteIn
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
@@ -777,9 +795,10 @@ export type solicitudes_activacionCreateWithoutAsignacion_validadorInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
 export type solicitudes_activacionUncheckedCreateWithoutAsignacion_validadorInput = {
@@ -798,6 +817,7 @@ export type solicitudes_activacionUncheckedCreateWithoutAsignacion_validadorInpu
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
@@ -879,9 +899,10 @@ export type solicitudes_activacionCreateWithoutCuentasInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_validadorInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
 export type solicitudes_activacionUncheckedCreateWithoutCuentasInput = {
@@ -900,6 +921,7 @@ export type solicitudes_activacionUncheckedCreateWithoutCuentasInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
@@ -908,25 +930,55 @@ export type solicitudes_activacionCreateOrConnectWithoutCuentasInput = {
   create: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput>
 }
 
-export type solicitudes_activacionCreateManyCuentasInputEnvelope = {
-  data: Prisma.solicitudes_activacionCreateManyCuentasInput | Prisma.solicitudes_activacionCreateManyCuentasInput[]
-  skipDuplicates?: boolean
-}
-
-export type solicitudes_activacionUpsertWithWhereUniqueWithoutCuentasInput = {
-  where: Prisma.solicitudes_activacionWhereUniqueInput
+export type solicitudes_activacionUpsertWithoutCuentasInput = {
   update: Prisma.XOR<Prisma.solicitudes_activacionUpdateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedUpdateWithoutCuentasInput>
   create: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedCreateWithoutCuentasInput>
+  where?: Prisma.solicitudes_activacionWhereInput
 }
 
-export type solicitudes_activacionUpdateWithWhereUniqueWithoutCuentasInput = {
-  where: Prisma.solicitudes_activacionWhereUniqueInput
+export type solicitudes_activacionUpdateToOneWithWhereWithoutCuentasInput = {
+  where?: Prisma.solicitudes_activacionWhereInput
   data: Prisma.XOR<Prisma.solicitudes_activacionUpdateWithoutCuentasInput, Prisma.solicitudes_activacionUncheckedUpdateWithoutCuentasInput>
 }
 
-export type solicitudes_activacionUpdateManyWithWhereWithoutCuentasInput = {
-  where: Prisma.solicitudes_activacionScalarWhereInput
-  data: Prisma.XOR<Prisma.solicitudes_activacionUpdateManyMutationInput, Prisma.solicitudes_activacionUncheckedUpdateManyWithoutCuentasInput>
+export type solicitudes_activacionUpdateWithoutCuentasInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.StringFieldUpdateOperationsInput | string
+  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
+  asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
+  asignacion_validador?: Prisma.asignaciones_lanzadoresUpdateOneWithoutSolicitudes_como_validadorNestedInput
+}
+
+export type solicitudes_activacionUncheckedUpdateWithoutCuentasInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_solicitante_id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_validador_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.StringFieldUpdateOperationsInput | string
+  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
 export type solicitudes_activacionCreateWithoutComunicaciones_loteInput = {
@@ -943,6 +995,7 @@ export type solicitudes_activacionCreateWithoutComunicaciones_loteInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_validadorInput
@@ -965,6 +1018,7 @@ export type solicitudes_activacionUncheckedCreateWithoutComunicaciones_loteInput
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
 export type solicitudes_activacionCreateOrConnectWithoutComunicaciones_loteInput = {
@@ -997,6 +1051,7 @@ export type solicitudes_activacionUpdateWithoutComunicaciones_loteInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresUpdateOneWithoutSolicitudes_como_validadorNestedInput
@@ -1019,6 +1074,103 @@ export type solicitudes_activacionUncheckedUpdateWithoutComunicaciones_loteInput
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
+}
+
+export type solicitudes_activacionCreateWithoutAvisos_activacion_administradorInput = {
+  id?: string
+  mensaje_general?: string | null
+  informacion_ceremonia?: string | null
+  estado?: string
+  solicitada_en?: Date | string
+  validada_en?: Date | string | null
+  procesar_desde?: Date | string | null
+  procesamiento_iniciado_en?: Date | string | null
+  cancelada_en?: Date | string | null
+  cancelada_por_id?: string | null
+  cancelada_por_tipo?: string | null
+  motivo_cancelacion?: string | null
+  finalizada_en?: Date | string | null
+  comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
+  cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
+  asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
+  asignacion_validador?: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_validadorInput
+}
+
+export type solicitudes_activacionUncheckedCreateWithoutAvisos_activacion_administradorInput = {
+  id?: string
+  administrador_id: string
+  asignacion_solicitante_id: string
+  asignacion_validador_id?: string | null
+  mensaje_general?: string | null
+  informacion_ceremonia?: string | null
+  estado?: string
+  solicitada_en?: Date | string
+  validada_en?: Date | string | null
+  procesar_desde?: Date | string | null
+  procesamiento_iniciado_en?: Date | string | null
+  cancelada_en?: Date | string | null
+  cancelada_por_id?: string | null
+  cancelada_por_tipo?: string | null
+  motivo_cancelacion?: string | null
+  finalizada_en?: Date | string | null
+  comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
+}
+
+export type solicitudes_activacionCreateOrConnectWithoutAvisos_activacion_administradorInput = {
+  where: Prisma.solicitudes_activacionWhereUniqueInput
+  create: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUncheckedCreateWithoutAvisos_activacion_administradorInput>
+}
+
+export type solicitudes_activacionUpsertWithoutAvisos_activacion_administradorInput = {
+  update: Prisma.XOR<Prisma.solicitudes_activacionUpdateWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUncheckedUpdateWithoutAvisos_activacion_administradorInput>
+  create: Prisma.XOR<Prisma.solicitudes_activacionCreateWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUncheckedCreateWithoutAvisos_activacion_administradorInput>
+  where?: Prisma.solicitudes_activacionWhereInput
+}
+
+export type solicitudes_activacionUpdateToOneWithWhereWithoutAvisos_activacion_administradorInput = {
+  where?: Prisma.solicitudes_activacionWhereInput
+  data: Prisma.XOR<Prisma.solicitudes_activacionUpdateWithoutAvisos_activacion_administradorInput, Prisma.solicitudes_activacionUncheckedUpdateWithoutAvisos_activacion_administradorInput>
+}
+
+export type solicitudes_activacionUpdateWithoutAvisos_activacion_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.StringFieldUpdateOperationsInput | string
+  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
+  cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
+  asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
+  asignacion_validador?: Prisma.asignaciones_lanzadoresUpdateOneWithoutSolicitudes_como_validadorNestedInput
+}
+
+export type solicitudes_activacionUncheckedUpdateWithoutAvisos_activacion_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  administrador_id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_solicitante_id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_validador_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.StringFieldUpdateOperationsInput | string
+  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
 export type solicitudes_activacionCreateManyAsignacion_solicitanteInput = {
@@ -1071,9 +1223,10 @@ export type solicitudes_activacionUpdateWithoutAsignacion_solicitanteInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
   asignacion_validador?: Prisma.asignaciones_lanzadoresUpdateOneWithoutSolicitudes_como_validadorNestedInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
 export type solicitudes_activacionUncheckedUpdateWithoutAsignacion_solicitanteInput = {
@@ -1092,6 +1245,7 @@ export type solicitudes_activacionUncheckedUpdateWithoutAsignacion_solicitanteIn
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
@@ -1127,9 +1281,10 @@ export type solicitudes_activacionUpdateWithoutAsignacion_validadorInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
+  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
 export type solicitudes_activacionUncheckedUpdateWithoutAsignacion_validadorInput = {
@@ -1148,6 +1303,7 @@ export type solicitudes_activacionUncheckedUpdateWithoutAsignacion_validadorInpu
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
@@ -1169,90 +1325,18 @@ export type solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validador
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type solicitudes_activacionCreateManyCuentasInput = {
-  id?: string
-  asignacion_solicitante_id: string
-  asignacion_validador_id?: string | null
-  mensaje_general?: string | null
-  informacion_ceremonia?: string | null
-  estado?: string
-  solicitada_en?: Date | string
-  validada_en?: Date | string | null
-  procesar_desde?: Date | string | null
-  procesamiento_iniciado_en?: Date | string | null
-  cancelada_en?: Date | string | null
-  cancelada_por_id?: string | null
-  cancelada_por_tipo?: string | null
-  motivo_cancelacion?: string | null
-  finalizada_en?: Date | string | null
-}
-
-export type solicitudes_activacionUpdateWithoutCuentasInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  estado?: Prisma.StringFieldUpdateOperationsInput | string
-  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
-  asignacion_validador?: Prisma.asignaciones_lanzadoresUpdateOneWithoutSolicitudes_como_validadorNestedInput
-  comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
-}
-
-export type solicitudes_activacionUncheckedUpdateWithoutCuentasInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_solicitante_id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_validador_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  estado?: Prisma.StringFieldUpdateOperationsInput | string
-  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
-}
-
-export type solicitudes_activacionUncheckedUpdateManyWithoutCuentasInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_solicitante_id?: Prisma.StringFieldUpdateOperationsInput | string
-  asignacion_validador_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  mensaje_general?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  informacion_ceremonia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  estado?: Prisma.StringFieldUpdateOperationsInput | string
-  solicitada_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  validada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  procesar_desde?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  procesamiento_iniciado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelada_por_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
 
 /**
  * Count Type Solicitudes_activacionCountOutputType
  */
 
 export type Solicitudes_activacionCountOutputType = {
+  avisos_activacion_administrador: number
   comunicaciones_lote: number
 }
 
 export type Solicitudes_activacionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  avisos_activacion_administrador?: boolean | Solicitudes_activacionCountOutputTypeCountAvisos_activacion_administradorArgs
   comunicaciones_lote?: boolean | Solicitudes_activacionCountOutputTypeCountComunicaciones_loteArgs
 }
 
@@ -1264,6 +1348,13 @@ export type Solicitudes_activacionCountOutputTypeDefaultArgs<ExtArgs extends run
    * Select specific fields to fetch from the Solicitudes_activacionCountOutputType
    */
   select?: Prisma.Solicitudes_activacionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * Solicitudes_activacionCountOutputType without action
+ */
+export type Solicitudes_activacionCountOutputTypeCountAvisos_activacion_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.avisos_activacion_administradorWhereInput
 }
 
 /**
@@ -1291,10 +1382,11 @@ export type solicitudes_activacionSelect<ExtArgs extends runtime.Types.Extension
   cancelada_por_tipo?: boolean
   motivo_cancelacion?: boolean
   finalizada_en?: boolean
+  avisos_activacion_administrador?: boolean | Prisma.solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs>
+  comunicaciones_lote?: boolean | Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
   asignacion_solicitante?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
   asignacion_validador?: boolean | Prisma.solicitudes_activacion$asignacion_validadorArgs<ExtArgs>
-  comunicaciones_lote?: boolean | Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>
   _count?: boolean | Prisma.Solicitudes_activacionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["solicitudes_activacion"]>
 
@@ -1363,10 +1455,11 @@ export type solicitudes_activacionSelectScalar = {
 
 export type solicitudes_activacionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "administrador_id" | "asignacion_solicitante_id" | "asignacion_validador_id" | "mensaje_general" | "informacion_ceremonia" | "estado" | "solicitada_en" | "validada_en" | "procesar_desde" | "procesamiento_iniciado_en" | "cancelada_en" | "cancelada_por_id" | "cancelada_por_tipo" | "motivo_cancelacion" | "finalizada_en", ExtArgs["result"]["solicitudes_activacion"]>
 export type solicitudes_activacionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  avisos_activacion_administrador?: boolean | Prisma.solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs>
+  comunicaciones_lote?: boolean | Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
   asignacion_solicitante?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
   asignacion_validador?: boolean | Prisma.solicitudes_activacion$asignacion_validadorArgs<ExtArgs>
-  comunicaciones_lote?: boolean | Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>
   _count?: boolean | Prisma.Solicitudes_activacionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type solicitudes_activacionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1383,10 +1476,11 @@ export type solicitudes_activacionIncludeUpdateManyAndReturn<ExtArgs extends run
 export type $solicitudes_activacionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "solicitudes_activacion"
   objects: {
+    avisos_activacion_administrador: Prisma.$avisos_activacion_administradorPayload<ExtArgs>[]
+    comunicaciones_lote: Prisma.$comunicaciones_lotePayload<ExtArgs>[]
     cuentas: Prisma.$cuentasPayload<ExtArgs>
     asignacion_solicitante: Prisma.$asignaciones_lanzadoresPayload<ExtArgs>
     asignacion_validador: Prisma.$asignaciones_lanzadoresPayload<ExtArgs> | null
-    comunicaciones_lote: Prisma.$comunicaciones_lotePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1799,10 +1893,11 @@ readonly fields: solicitudes_activacionFieldRefs;
  */
 export interface Prisma__solicitudes_activacionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  avisos_activacion_administrador<T extends Prisma.solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$avisos_activacion_administradorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  comunicaciones_lote<T extends Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$comunicaciones_lotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cuentas<T extends Prisma.cuentasDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.cuentasDefaultArgs<ExtArgs>>): Prisma.Prisma__cuentasClient<runtime.Types.Result.GetResult<Prisma.$cuentasPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   asignacion_solicitante<T extends Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__asignaciones_lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$asignaciones_lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   asignacion_validador<T extends Prisma.solicitudes_activacion$asignacion_validadorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.solicitudes_activacion$asignacion_validadorArgs<ExtArgs>>): Prisma.Prisma__asignaciones_lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$asignaciones_lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  comunicaciones_lote<T extends Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$comunicaciones_lotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2249,22 +2344,27 @@ export type solicitudes_activacionDeleteManyArgs<ExtArgs extends runtime.Types.E
 }
 
 /**
- * solicitudes_activacion.asignacion_validador
+ * solicitudes_activacion.avisos_activacion_administrador
  */
-export type solicitudes_activacion$asignacion_validadorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the asignaciones_lanzadores
+   * Select specific fields to fetch from the avisos_activacion_administrador
    */
-  select?: Prisma.asignaciones_lanzadoresSelect<ExtArgs> | null
+  select?: Prisma.avisos_activacion_administradorSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the asignaciones_lanzadores
+   * Omit specific fields from the avisos_activacion_administrador
    */
-  omit?: Prisma.asignaciones_lanzadoresOmit<ExtArgs> | null
+  omit?: Prisma.avisos_activacion_administradorOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.asignaciones_lanzadoresInclude<ExtArgs> | null
-  where?: Prisma.asignaciones_lanzadoresWhereInput
+  include?: Prisma.avisos_activacion_administradorInclude<ExtArgs> | null
+  where?: Prisma.avisos_activacion_administradorWhereInput
+  orderBy?: Prisma.avisos_activacion_administradorOrderByWithRelationInput | Prisma.avisos_activacion_administradorOrderByWithRelationInput[]
+  cursor?: Prisma.avisos_activacion_administradorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Avisos_activacion_administradorScalarFieldEnum | Prisma.Avisos_activacion_administradorScalarFieldEnum[]
 }
 
 /**
@@ -2289,6 +2389,25 @@ export type solicitudes_activacion$comunicaciones_loteArgs<ExtArgs extends runti
   take?: number
   skip?: number
   distinct?: Prisma.Comunicaciones_loteScalarFieldEnum | Prisma.Comunicaciones_loteScalarFieldEnum[]
+}
+
+/**
+ * solicitudes_activacion.asignacion_validador
+ */
+export type solicitudes_activacion$asignacion_validadorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the asignaciones_lanzadores
+   */
+  select?: Prisma.asignaciones_lanzadoresSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the asignaciones_lanzadores
+   */
+  omit?: Prisma.asignaciones_lanzadoresOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.asignaciones_lanzadoresInclude<ExtArgs> | null
+  where?: Prisma.asignaciones_lanzadoresWhereInput
 }
 
 /**

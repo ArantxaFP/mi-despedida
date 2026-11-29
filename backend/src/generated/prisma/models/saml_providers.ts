@@ -35,6 +35,7 @@ export type Saml_providersMinAggregateOutputType = {
   created_at: Date | null
   updated_at: Date | null
   name_id_format: string | null
+  dedicated_scope: boolean | null
 }
 
 export type Saml_providersMaxAggregateOutputType = {
@@ -46,6 +47,7 @@ export type Saml_providersMaxAggregateOutputType = {
   created_at: Date | null
   updated_at: Date | null
   name_id_format: string | null
+  dedicated_scope: boolean | null
 }
 
 export type Saml_providersCountAggregateOutputType = {
@@ -58,6 +60,7 @@ export type Saml_providersCountAggregateOutputType = {
   created_at: number
   updated_at: number
   name_id_format: number
+  dedicated_scope: number
   _all: number
 }
 
@@ -71,6 +74,7 @@ export type Saml_providersMinAggregateInputType = {
   created_at?: true
   updated_at?: true
   name_id_format?: true
+  dedicated_scope?: true
 }
 
 export type Saml_providersMaxAggregateInputType = {
@@ -82,6 +86,7 @@ export type Saml_providersMaxAggregateInputType = {
   created_at?: true
   updated_at?: true
   name_id_format?: true
+  dedicated_scope?: true
 }
 
 export type Saml_providersCountAggregateInputType = {
@@ -94,6 +99,7 @@ export type Saml_providersCountAggregateInputType = {
   created_at?: true
   updated_at?: true
   name_id_format?: true
+  dedicated_scope?: true
   _all?: true
 }
 
@@ -179,6 +185,7 @@ export type Saml_providersGroupByOutputType = {
   created_at: Date | null
   updated_at: Date | null
   name_id_format: string | null
+  dedicated_scope: boolean | null
   _count: Saml_providersCountAggregateOutputType | null
   _min: Saml_providersMinAggregateOutputType | null
   _max: Saml_providersMaxAggregateOutputType | null
@@ -212,6 +219,7 @@ export type saml_providersWhereInput = {
   created_at?: Prisma.DateTimeNullableFilter<"saml_providers"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableFilter<"saml_providers"> | Date | string | null
   name_id_format?: Prisma.StringNullableFilter<"saml_providers"> | string | null
+  dedicated_scope?: Prisma.BoolNullableFilter<"saml_providers"> | boolean | null
   sso_providers?: Prisma.XOR<Prisma.Sso_providersScalarRelationFilter, Prisma.sso_providersWhereInput>
 }
 
@@ -225,6 +233,7 @@ export type saml_providersOrderByWithRelationInput = {
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_at?: Prisma.SortOrderInput | Prisma.SortOrder
   name_id_format?: Prisma.SortOrderInput | Prisma.SortOrder
+  dedicated_scope?: Prisma.SortOrderInput | Prisma.SortOrder
   sso_providers?: Prisma.sso_providersOrderByWithRelationInput
 }
 
@@ -241,6 +250,7 @@ export type saml_providersWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeNullableFilter<"saml_providers"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableFilter<"saml_providers"> | Date | string | null
   name_id_format?: Prisma.StringNullableFilter<"saml_providers"> | string | null
+  dedicated_scope?: Prisma.BoolNullableFilter<"saml_providers"> | boolean | null
   sso_providers?: Prisma.XOR<Prisma.Sso_providersScalarRelationFilter, Prisma.sso_providersWhereInput>
 }, "id" | "entity_id">
 
@@ -254,6 +264,7 @@ export type saml_providersOrderByWithAggregationInput = {
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_at?: Prisma.SortOrderInput | Prisma.SortOrder
   name_id_format?: Prisma.SortOrderInput | Prisma.SortOrder
+  dedicated_scope?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.saml_providersCountOrderByAggregateInput
   _max?: Prisma.saml_providersMaxOrderByAggregateInput
   _min?: Prisma.saml_providersMinOrderByAggregateInput
@@ -272,6 +283,7 @@ export type saml_providersScalarWhereWithAggregatesInput = {
   created_at?: Prisma.DateTimeNullableWithAggregatesFilter<"saml_providers"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableWithAggregatesFilter<"saml_providers"> | Date | string | null
   name_id_format?: Prisma.StringNullableWithAggregatesFilter<"saml_providers"> | string | null
+  dedicated_scope?: Prisma.BoolNullableWithAggregatesFilter<"saml_providers"> | boolean | null
 }
 
 export type saml_providersCreateInput = {
@@ -283,6 +295,7 @@ export type saml_providersCreateInput = {
   created_at?: Date | string | null
   updated_at?: Date | string | null
   name_id_format?: string | null
+  dedicated_scope?: boolean | null
   sso_providers: Prisma.sso_providersCreateNestedOneWithoutSaml_providersInput
 }
 
@@ -296,6 +309,7 @@ export type saml_providersUncheckedCreateInput = {
   created_at?: Date | string | null
   updated_at?: Date | string | null
   name_id_format?: string | null
+  dedicated_scope?: boolean | null
 }
 
 export type saml_providersUpdateInput = {
@@ -307,6 +321,7 @@ export type saml_providersUpdateInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sso_providers?: Prisma.sso_providersUpdateOneRequiredWithoutSaml_providersNestedInput
 }
 
@@ -320,6 +335,7 @@ export type saml_providersUncheckedUpdateInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type saml_providersCreateManyInput = {
@@ -332,6 +348,7 @@ export type saml_providersCreateManyInput = {
   created_at?: Date | string | null
   updated_at?: Date | string | null
   name_id_format?: string | null
+  dedicated_scope?: boolean | null
 }
 
 export type saml_providersUpdateManyMutationInput = {
@@ -343,6 +360,7 @@ export type saml_providersUpdateManyMutationInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type saml_providersUncheckedUpdateManyInput = {
@@ -355,6 +373,7 @@ export type saml_providersUncheckedUpdateManyInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type saml_providersCountOrderByAggregateInput = {
@@ -367,6 +386,7 @@ export type saml_providersCountOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   name_id_format?: Prisma.SortOrder
+  dedicated_scope?: Prisma.SortOrder
 }
 
 export type saml_providersMaxOrderByAggregateInput = {
@@ -378,6 +398,7 @@ export type saml_providersMaxOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   name_id_format?: Prisma.SortOrder
+  dedicated_scope?: Prisma.SortOrder
 }
 
 export type saml_providersMinOrderByAggregateInput = {
@@ -389,6 +410,7 @@ export type saml_providersMinOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   name_id_format?: Prisma.SortOrder
+  dedicated_scope?: Prisma.SortOrder
 }
 
 export type Saml_providersListRelationFilter = {
@@ -452,6 +474,7 @@ export type saml_providersCreateWithoutSso_providersInput = {
   created_at?: Date | string | null
   updated_at?: Date | string | null
   name_id_format?: string | null
+  dedicated_scope?: boolean | null
 }
 
 export type saml_providersUncheckedCreateWithoutSso_providersInput = {
@@ -463,6 +486,7 @@ export type saml_providersUncheckedCreateWithoutSso_providersInput = {
   created_at?: Date | string | null
   updated_at?: Date | string | null
   name_id_format?: string | null
+  dedicated_scope?: boolean | null
 }
 
 export type saml_providersCreateOrConnectWithoutSso_providersInput = {
@@ -504,6 +528,7 @@ export type saml_providersScalarWhereInput = {
   created_at?: Prisma.DateTimeNullableFilter<"saml_providers"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableFilter<"saml_providers"> | Date | string | null
   name_id_format?: Prisma.StringNullableFilter<"saml_providers"> | string | null
+  dedicated_scope?: Prisma.BoolNullableFilter<"saml_providers"> | boolean | null
 }
 
 export type saml_providersCreateManySso_providersInput = {
@@ -515,6 +540,7 @@ export type saml_providersCreateManySso_providersInput = {
   created_at?: Date | string | null
   updated_at?: Date | string | null
   name_id_format?: string | null
+  dedicated_scope?: boolean | null
 }
 
 export type saml_providersUpdateWithoutSso_providersInput = {
@@ -526,6 +552,7 @@ export type saml_providersUpdateWithoutSso_providersInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type saml_providersUncheckedUpdateWithoutSso_providersInput = {
@@ -537,6 +564,7 @@ export type saml_providersUncheckedUpdateWithoutSso_providersInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type saml_providersUncheckedUpdateManyWithoutSso_providersInput = {
@@ -548,6 +576,7 @@ export type saml_providersUncheckedUpdateManyWithoutSso_providersInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   name_id_format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedicated_scope?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 
@@ -562,6 +591,7 @@ export type saml_providersSelect<ExtArgs extends runtime.Types.Extensions.Intern
   created_at?: boolean
   updated_at?: boolean
   name_id_format?: boolean
+  dedicated_scope?: boolean
   sso_providers?: boolean | Prisma.sso_providersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["saml_providers"]>
 
@@ -575,6 +605,7 @@ export type saml_providersSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   created_at?: boolean
   updated_at?: boolean
   name_id_format?: boolean
+  dedicated_scope?: boolean
   sso_providers?: boolean | Prisma.sso_providersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["saml_providers"]>
 
@@ -588,6 +619,7 @@ export type saml_providersSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   created_at?: boolean
   updated_at?: boolean
   name_id_format?: boolean
+  dedicated_scope?: boolean
   sso_providers?: boolean | Prisma.sso_providersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["saml_providers"]>
 
@@ -601,9 +633,10 @@ export type saml_providersSelectScalar = {
   created_at?: boolean
   updated_at?: boolean
   name_id_format?: boolean
+  dedicated_scope?: boolean
 }
 
-export type saml_providersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sso_provider_id" | "entity_id" | "metadata_xml" | "metadata_url" | "attribute_mapping" | "created_at" | "updated_at" | "name_id_format", ExtArgs["result"]["saml_providers"]>
+export type saml_providersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sso_provider_id" | "entity_id" | "metadata_xml" | "metadata_url" | "attribute_mapping" | "created_at" | "updated_at" | "name_id_format" | "dedicated_scope", ExtArgs["result"]["saml_providers"]>
 export type saml_providersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sso_providers?: boolean | Prisma.sso_providersDefaultArgs<ExtArgs>
 }
@@ -629,6 +662,7 @@ export type $saml_providersPayload<ExtArgs extends runtime.Types.Extensions.Inte
     created_at: Date | null
     updated_at: Date | null
     name_id_format: string | null
+    dedicated_scope: boolean | null
   }, ExtArgs["result"]["saml_providers"]>
   composites: {}
 }
@@ -1062,6 +1096,7 @@ export interface saml_providersFieldRefs {
   readonly created_at: Prisma.FieldRef<"saml_providers", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"saml_providers", 'DateTime'>
   readonly name_id_format: Prisma.FieldRef<"saml_providers", 'String'>
+  readonly dedicated_scope: Prisma.FieldRef<"saml_providers", 'Boolean'>
 }
     
 

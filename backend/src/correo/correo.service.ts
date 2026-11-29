@@ -1,6 +1,66 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { BrevoClient } from '@getbrevo/brevo';
+import { BrevoClient, BrevoError, BrevoTimeoutError } from '@getbrevo/brevo';
+import { BREVO_TIMEOUT_ENVIO_SEGUNDOS, BREVO_TIMEOUT_CONSULTA_SEGUNDOS, BREVO_MAX_REINTENTOS_SDK, BREVO_TIEMPO_MINIMO_CONSULTA_MS } from '../configuracion/tiempos-brevo';
+import { CuotasBrevoService } from './cuotas-brevo.service';
+
+// Tipos de avisos de seguridad enviados al administrador
+export type TipoAvisoActivacion =
+    | 'solicitud_activacion'
+    | 'confirmacion_activacion'
+    | 'reactivacion_periodo_seguridad';
+
+// Clasificación de los errores producidos al solicitar el envío de un aviso de activación mediante Brevo
+export type TipoErrorEnvioAvisoActivacion =
+    | 'fallo_confirmado'
+    | 'resultado_incierto';
+
+
+// Error específico para comunicar al servicio de avisos el resultado de la petición realizada a Brevo.
+// No incluye respuestas completas del proveedor ni información personal del destinatario.
+export class ErrorEnvioAvisoActivacion extends Error {
+
+    constructor(
+        public readonly tipo: TipoErrorEnvioAvisoActivacion,
+        public readonly codigoError: string
+    ) {
+
+        super(codigoError);
+
+        this.name = 'ErrorEnvioAvisoActivacion';
+    }
+}
+
+// Resultado de la consulta de los eventos de un intento de envío de un aviso de activación mediante Brevo.
+// No incluye contenido del correo ni datos del destinatario.
+// Una consulta aplazada no equivale a una ausencia de confirmación de entrega.
+export type ResultadoConsultaAvisoBrevo =
+    | {
+        estado: 'entregado';
+        referenciaProveedor: string;
+        entregadoEn: Date;
+    }
+    | {
+        estado: 'fallo_confirmado';
+        referenciaProveedor: string;
+        codigoError: string;
+    }
+    | {
+        estado: 'sin_confirmar';
+    }
+    | {
+        estado: 'consulta_aplazada';
+
+        motivo:
+        | 'cuota_consultas_no_disponible'
+        | 'control_consumo_no_disponible'
+        | 'limite_frecuencia_brevo'
+        | 'periodo_consulta_caducado'
+        | 'consulta_tecnica_no_disponible'
+        | 'consulta_incompleta';
+
+        consultarDesde: Date | null;
+    };
 
 @Injectable()
 export class CorreoService {
@@ -10,11 +70,18 @@ export class CorreoService {
     private readonly remitenteEmail: string;
     private readonly remitenteNombre: string;
 
-    constructor(private readonly config: ConfigService) {
+    constructor(
+        private readonly config: ConfigService,
+
+        // Control persistente del consumo de Brevo
+        private readonly cuotasBrevoService: CuotasBrevoService
+    ) {
 
         this.brevo = new BrevoClient({
             apiKey: this.config.getOrThrow<string>('BREVO_API_KEY'),
-            maxRetries: 0
+
+            // Los reintentos son gestionados exclusivamente por el backend de Mi despedida
+            maxRetries: BREVO_MAX_REINTENTOS_SDK
         });
 
         this.remitenteEmail =
@@ -457,6 +524,396 @@ export class CorreoService {
     }
 
 
+    // --------------------------------------------------
+    // Clasificar los errores de envío de avisos de activación
+    // --------------------------------------------------
+
+    // Distinguir los rechazos confirmados por Brevo de los resultados cuya aceptación se desconoce
+    private clasificarErrorEnvioAvisoActivacion(
+        error: unknown
+    ): ErrorEnvioAvisoActivacion {
+
+        // Si se supera el tiempo de espera, Brevo podría haber recibido y aceptado la petición
+        if (error instanceof BrevoTimeoutError) {
+
+            return new ErrorEnvioAvisoActivacion(
+                'resultado_incierto',
+                'BREVO_TIMEOUT'
+            );
+        }
+
+
+        // Comprobar los errores devueltos por la API de Brevo
+        if (error instanceof BrevoError) {
+
+            const estadoHttp = error.statusCode;
+
+
+            // Respuestas que indican un rechazo de la petición.
+            // Se utiliza una lista explícita para evitar interpretar como fallo confirmado cualquier error.
+            if (
+                typeof estadoHttp === 'number' &&
+                [
+                    400,
+                    401,
+                    402,
+                    403,
+                    404,
+                    405,
+                    413,
+                    415,
+                    422,
+                    429
+                ].includes(estadoHttp)
+            ) {
+
+                return new ErrorEnvioAvisoActivacion(
+                    'fallo_confirmado',
+                    `BREVO_HTTP_${estadoHttp}`
+                );
+            }
+
+
+            // Los errores internos, tiempos de espera y respuestas no clasificadas 
+            // no garantizan que Brevo no haya aceptado el envío.
+            return new ErrorEnvioAvisoActivacion(
+                'resultado_incierto',
+
+                typeof estadoHttp === 'number'
+                    ? `BREVO_HTTP_${estadoHttp}`
+                    : 'BREVO_RESULTADO_INCIERTO'
+            );
+        }
+
+
+        // Conservar errores específicos ya clasificados
+        if (error instanceof ErrorEnvioAvisoActivacion) {
+
+            return error;
+        }
+
+
+        // Errores de conexión, interrupciones u otros resultados que no permitan confirmar el rechazo
+        return new ErrorEnvioAvisoActivacion(
+            'resultado_incierto',
+            'BREVO_ERROR_NO_CLASIFICADO'
+        );
+    }
+
+    // Enviar avisos de seguridad al administrador durante el proceso de activación de su despedida.
+    // Este método solicita el envío a Brevo.
+    // La gestión de estados, intentos y reintentos se realiza desde el servicio de avisos de activación.
+    // La aceptación de Brevo no implica la entrega efectiva del correo.
+    async enviarAvisoActivacionAdministrador(
+        correo: string,
+        nombre: string,
+        tipoAviso: TipoAvisoActivacion,
+        enlace: string,
+        intentoId: string
+    ): Promise<string> {
+
+        // Comprobar que el identificador corresponde a un UUID.
+        // Se utilizará para correlacionar los eventos de Brevo con el intento registrado previamente en Postgre.
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(intentoId)
+        ) {
+            throw new InternalServerErrorException(
+                'El identificador del intento de envío no es válido.'
+            );
+        }
+
+        const nombreSeguro = this.escaparHtml(nombre);
+        const enlaceSeguro = this.escaparHtml(enlace);
+
+        let asunto: string;
+        let titulo: string;
+        let contenido: string;
+        let instrucciones: string;
+
+        // Preparar el contenido según el tipo de aviso
+        switch (tipoAviso) {
+
+            case 'solicitud_activacion':
+
+                asunto =
+                    'Mi despedida - Solicitud de activación de tu despedida';
+
+                titulo =
+                    'Se ha solicitado la activación de tu despedida';
+
+                contenido =
+                    'Uno de tus contactos lanzadores ha solicitado ' +
+                    'la activación de tu despedida.';
+
+                instrucciones =
+                    'La solicitud todavía está pendiente de confirmación ' +
+                    'por otro contacto lanzador autorizado. ' +
+                    'Si esta activación no es correcta, accede a tu cuenta ' +
+                    'para cancelarla.';
+
+                break;
+
+
+            case 'confirmacion_activacion':
+
+                asunto =
+                    'Mi despedida - Confirmación de activación de tu despedida';
+
+                titulo =
+                    'Se ha confirmado la activación de tu despedida';
+
+                contenido =
+                    'Un segundo contacto lanzador autorizado ha confirmado ' +
+                    'la solicitud de activación de tu despedida.';
+
+                instrucciones =
+                    'Desde el momento en que el segundo contacto lanzador ' +
+                    'ha confirmado la activación, se ha iniciado un periodo ' +
+                    'de seguridad de 24 horas. ' +
+                    'Si esta activación no es correcta, accede a tu cuenta ' +
+                    'lo antes posible para cancelarla antes de que se inicie ' +
+                    'el envío de tus comunicaciones de despedida.';
+
+                break;
+
+
+            case 'reactivacion_periodo_seguridad':
+
+                asunto =
+                    'Mi despedida - Reinicio del periodo de seguridad';
+
+                titulo =
+                    'Se ha reiniciado el periodo de seguridad';
+
+                contenido =
+                    'Tu cuenta ha sido reactivada después de haber estado ' +
+                    'suspendida durante el periodo de seguridad de una ' +
+                    'activación de tu despedida.';
+
+                instrucciones =
+                    'Se ha reiniciado el periodo de seguridad de la activación. ' +
+                    'Si esta activación no es correcta, accede a tu cuenta ' +
+                    'lo antes posible para cancelarla antes de que se inicie ' +
+                    'el envío de tus comunicaciones de despedida.';
+                break;
+
+
+            default:
+
+                throw new InternalServerErrorException(
+                    'El tipo de aviso de activación no es válido.'
+                );
+        }
+
+
+        // Escapar el contenido que se incorpora al mail
+        const tituloSeguro = this.escaparHtml(titulo);
+        const contenidoSeguro = this.escaparHtml(contenido);
+        const instruccionesSeguras = this.escaparHtml(instrucciones);
+
+
+        // No se incluyen contactos destinatarios ni mensajes privados
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
+            <title>${tituloSeguro}</title>
+        </head>
+
+        <body style="
+            margin:0;
+            padding:24px 12px;
+            background-color:#f5f7fa;
+            font-family:Arial,Helvetica,sans-serif;
+            color:#273244;
+            font-size:15px;
+            line-height:1.7;
+        ">
+
+            <div style="
+                max-width:600px;
+                margin:0 auto;
+                padding:32px 28px;
+                background-color:#ffffff;
+                border:1px solid #e5e7eb;
+                border-radius:12px;
+            ">
+
+                <h1 style="
+                    margin:0 0 24px;
+                    color:#071d49;
+                    font-size:24px;
+                ">
+                    Mi despedida
+                </h1>
+
+                <h2 style="
+                    color:#071d49;
+                    font-size:20px;
+                ">
+                    ${tituloSeguro}
+                </h2>
+
+                <p>Hola, ${nombreSeguro}.</p>
+
+                <p>${contenidoSeguro}</p>
+
+                <p>${instruccionesSeguras}</p>
+
+                <table role="presentation"
+                       cellspacing="0"
+                       cellpadding="0"
+                       align="center"
+                       style="margin:28px auto;">
+
+                    <tr>
+                        <td bgcolor="#071d49"
+                            style="border-radius:6px;">
+
+                            <a href="${enlaceSeguro}"
+                               target="_blank"
+                               style="
+                                   display:inline-block;
+                                   padding:14px 26px;
+                                   color:#ffffff;
+                                   text-decoration:none;
+                                   font-weight:bold;
+                               ">
+                                Acceder a mi cuenta
+                            </a>
+
+                        </td>
+                    </tr>
+
+                </table>
+
+                <p>
+                    <strong>
+                    Si esta activación no es correcta,
+                    accede a tu cuenta para cancelarla
+                    mientras todavía esté permitido.
+                    </strong>
+                </p>
+
+                <p>
+                    Este aviso es una medida de seguridad
+                    de Mi despedida.
+                </p>
+
+                <hr style="
+                    border:0;
+                    border-top:1px solid #e5e7eb;
+                    margin:28px 0 20px;
+                ">
+
+                <p style="
+                    color:#667085;
+                    font-size:13px;
+                ">
+                    No respondas a este correo ni compartas
+                    tus credenciales de acceso.
+                </p>
+
+            </div>
+
+        </body>
+        </html>
+    `;
+
+
+        // Solicitar el envío a Brevo
+        try {
+
+            const resultado =
+                await this.brevo.transactionalEmails.sendTransacEmail({
+                    sender: {
+                        name: this.remitenteNombre,
+                        email: this.remitenteEmail
+                    },
+                    to: [{
+                        email: correo,
+                        name: nombre
+                    }],
+                    subject: asunto,
+                    htmlContent,
+
+                    // Identificar el tipo de comunicación y el intento registrado previamente en Postgre.
+                    // Con esto se pueden correlacionar los eventos de Brevo aunque no se reciba la respuesta original de la API.
+                    tags: [
+                        'aviso-activacion',
+                        `intento-${intentoId}`
+                    ],
+
+                    // Versión alternativa en texto plano
+                    textContent:
+                        `Hola, ${nombre}.\n\n` +
+                        `${titulo}\n\n` +
+                        `${contenido}\n\n` +
+                        `${instrucciones}\n\n` +
+                        `Accede a tu cuenta:\n${enlace}\n\n` +
+                        'Si esta activación no es correcta, accede a tu ' +
+                        'cuenta para cancelarla mientras todavía ' +
+                        'esté disponible la opción.\n\n' +
+                        'Este aviso es una medida de seguridad ' +
+                        'de Mi despedida.\n\n' +
+                        'No respondas a este correo ni compartas ' +
+                        'tus credenciales de acceso.'
+                }, {
+
+                    // Limitar el tiempo de espera de la petición a Brevo mediante la configuración centralizada
+                    timeoutInSeconds: BREVO_TIMEOUT_ENVIO_SEGUNDOS,
+
+                    // Los reintentos son gestionados exclusivamente por el servicio de avisos de Mi despedida
+                    maxRetries: BREVO_MAX_REINTENTOS_SDK
+                });
+
+            // Si Brevo no devuelve una referencia válida, no podemos confirmar el resultado de la petición
+            if (
+                typeof resultado.messageId !== 'string' ||
+                resultado.messageId.trim().length === 0
+            ) {
+
+                throw new ErrorEnvioAvisoActivacion(
+                    'resultado_incierto',
+                    'BREVO_SIN_REFERENCIA'
+                );
+            }
+
+
+            // Devolver el identificador asignado por Brevo al mensaje.
+            // Se almacenará como referencia del proveedor.
+            // El UUID incluido en las etiquetas permite correlacionar los eventos incluso si esta respuesta no llega al backend.
+            return resultado.messageId;
+
+        } catch (error) {
+
+            // Clasificar el resultado de la petición realizada a Brevo
+            const errorClasificado =
+                this.clasificarErrorEnvioAvisoActivacion(
+                    error
+                );
+
+
+            // Registrar solo información operativa.
+            // No guardar datos personales, contenido del correo, credenciales ni respuestas completas del proveedor.
+            this.logger.warn(
+                `Aviso de activación: ${tipoAviso}. ` +
+                `Resultado: ${errorClasificado.tipo}. ` +
+                `Código: ${errorClasificado.codigoError}.`
+            );
+
+
+            // Comunicar el resultado al servicio que gestiona los estados, intentos y reintentos
+            throw errorClasificado;
+        }
+
+    }
+
+
     // OJO: método del anterior sistema de acceso mediante enlace.
     // El nuevo acceso unificado utiliza exclusivamente códigos de ocho dígitos.
     // Pendiente de eliminar cuando se comprueben las referencias del proyecto.
@@ -509,6 +966,430 @@ export class CorreoService {
         }
     }
 
-}
 
+    // --------------------------------------------------
+    // Consultar los eventos de un aviso de activación
+    // --------------------------------------------------
+    // Consultar la información de Brevo antes de realizar un nuevo intento de envío de un aviso de seguridad.
+    // La ausencia de eventos no demuestra que un correo no haya sido entregado.
+    async consultarResultadoAvisoActivacion(
+        intentoId: string,
+        referenciaProveedor: string | null,
+        correoDestinatario: string
+    ): Promise<ResultadoConsultaAvisoBrevo> {
+
+        // Comprobar el identificador interno del intento
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(intentoId)
+        ) {
+            return {
+                estado: 'sin_confirmar'
+            };
+        }
+
+
+        const etiquetaIntento =
+            `intento-${intentoId}`;
+
+
+        // Mantener una referencia común para todos los eventos correspondientes al mismo mensaje
+        const referenciasEncontradas =
+            new Set<string>();
+
+
+        let entregaConfirmada: Date | null = null;
+
+        let codigoFalloConfirmado: string | null = null;
+
+
+        // Limitar el número de eventos recuperados en cada petición a Brevo
+        const limite = 100;
+
+
+        // Comprobar si la etiqueta de un evento corresponde al intento que estamos consultando
+        const contieneEtiquetaIntento = (
+            etiqueta: unknown
+        ): boolean => {
+
+            if (typeof etiqueta !== 'string') {
+                return false;
+            }
+
+            if (etiqueta === etiquetaIntento) {
+                return true;
+            }
+
+            try {
+
+                const etiquetas: unknown =
+                    JSON.parse(etiqueta);
+
+                return (
+                    Array.isArray(etiquetas) &&
+                    etiquetas.includes(etiquetaIntento)
+                );
+
+            } catch {
+
+                return false;
+            }
+        };
+
+
+        try {
+
+            // Limitar la consulta a diez páginas.
+            // Una consulta incompleta no podrá acreditar un fallo definitivo de entrega
+            for (
+                let pagina = 0;
+                pagina < 10;
+                pagina++
+            ) {
+
+                // Reservar una unidad de cuota antes de cada petición.
+                // No realizar consultas a Brevo si Postgre no puede confirmar que existe cuota disponible.
+                // Comprobar si Brevo ha establecido anteriormente una restricción temporal para las consultas.
+                // No consumir cuota mientras exista un bloqueo activo.
+                const bloqueoConsulta =
+                    await this.cuotasBrevoService
+                        .obtenerBloqueoActivo(
+                            'bloqueo_consultas_eventos'
+                        );
+
+
+                if (bloqueoConsulta !== null) {
+
+                    return {
+                        estado: 'consulta_aplazada',
+                        motivo: 'limite_frecuencia_brevo',
+                        consultarDesde: bloqueoConsulta
+                    };
+                }
+
+                const reservaConsulta =
+                    await this.cuotasBrevoService
+                        .reservarConsultaEventos()
+                        .catch(() => null);
+
+
+                // Si no se puede comprobar la cuota, aplazar la consulta sin contactar con Brevo
+                if (reservaConsulta === null) {
+
+                    this.logger.warn(
+                        'No se ha podido verificar la cuota ' +
+                        'de consultas de Brevo.'
+                    );
+
+                    return {
+                        estado: 'consulta_aplazada',
+                        motivo: 'control_consumo_no_disponible',
+                        consultarDesde: null
+                    };
+                }
+
+
+                // Si no existe cuota disponible, interrumpir la consulta sin interpretar la falta de información como un fallo de entrega
+
+                if (!reservaConsulta.autorizada) {
+
+                    return {
+                        estado: 'consulta_aplazada',
+                        motivo: 'cuota_consultas_no_disponible',
+                        consultarDesde: reservaConsulta.periodoFin
+                    };
+                }
+
+                // Comprobar nuevamente el bloqueo después de reservar la cuota, porque otra instancia podría haber registrado una restricción mientras tanto
+                const bloqueoActual =
+                    await this.cuotasBrevoService
+                        .obtenerBloqueoActivo(
+                            'bloqueo_consultas_eventos'
+                        );
+
+
+                if (bloqueoActual !== null) {
+
+                    return {
+                        estado: 'consulta_aplazada',
+                        motivo: 'limite_frecuencia_brevo',
+                        consultarDesde: bloqueoActual
+                    };
+                }
+
+
+                // Comprobar que la cuota reservada todavía pertenece a un periodo válido.
+                // Las consultas tienen siempre un límite horario, tanto en modo MVP como en el modo COMPLETO.
+                if (
+                    reservaConsulta.periodoFin === null ||
+
+                    !await this.cuotasBrevoService
+                        .comprobarVigenciaReserva(
+                            reservaConsulta.periodoFin,
+                            BREVO_TIEMPO_MINIMO_CONSULTA_MS
+                        )
+                ) {
+
+                    return {
+                        estado: 'consulta_aplazada',
+                        motivo: 'periodo_consulta_caducado',
+                        consultarDesde: reservaConsulta.periodoFin
+                    };
+                }
+
+                const resultado =
+                    await this.brevo.transactionalEmails
+                        .getEmailEventReport({
+
+                            // Consultar exclusivamente el destinatario asociado al intento registrado
+                            email: correoDestinatario,
+
+                            // Buscar por la referencia del proveedor cuando exista. En caso contrario, utilizar la etiqueta propia del intento
+                            ...(referenciaProveedor
+                                ? {
+                                    messageId: referenciaProveedor
+                                }
+                                : {
+                                    tags: JSON.stringify([
+                                        etiquetaIntento
+                                    ])
+                                }),
+
+                            days: 30,
+
+                            limit: limite,
+
+                            offset: pagina * limite,
+
+                            sort: 'desc'
+
+                        }, {
+
+                            // Aplicar el tiempo máximo de espera configurado para las consultas de eventos de Brevo
+                            timeoutInSeconds: BREVO_TIMEOUT_CONSULTA_SEGUNDOS,
+
+                            // No realizar reintentos automáticos desde el SDK.
+                            maxRetries: BREVO_MAX_REINTENTOS_SDK
+                        });
+
+
+
+
+                const eventos =
+                    resultado.events ?? [];
+
+
+                for (const evento of eventos) {
+
+                    // Comprobar la correspondencia del destinatario
+                    if (
+                        typeof evento.email !== 'string' ||
+                        evento.email.trim().toLowerCase() !==
+                        correoDestinatario.trim().toLowerCase()
+                    ) {
+                        continue;
+                    }
+
+
+                    // No utilizar eventos sin una referencia válida.
+                    if (
+                        typeof evento.messageId !== 'string' ||
+                        evento.messageId.trim().length === 0
+                    ) {
+                        continue;
+                    }
+
+
+                    // Comprobar la referencia del mensaje si ya estaba registrada en Postgre
+                    if (
+                        referenciaProveedor &&
+                        evento.messageId !== referenciaProveedor
+                    ) {
+                        continue;
+                    }
+
+
+                    // Si no se conoce la referencia del proveedor, comprobar expresamente la etiqueta del intento
+                    if (
+                        !referenciaProveedor &&
+                        !contieneEtiquetaIntento(evento.tag)
+                    ) {
+                        continue;
+                    }
+
+
+                    referenciasEncontradas.add(
+                        evento.messageId
+                    );
+
+
+                    // Una correlación ambigua no permite confirmar el resultado del intento
+                    if (referenciasEncontradas.size > 1) {
+
+                        return {
+                            estado: 'sin_confirmar'
+                        };
+                    }
+
+
+                    // Normalizar el nombre del evento
+                    const tipoEvento =
+                        String(evento.event)
+                            .toLowerCase();
+
+
+                    // Registrar la entrega efectiva.
+                    // Si existen varios eventos de entrega, conservar la primera fecha válida.
+                    if (tipoEvento === 'delivered') {
+
+                        const fechaEntrega =
+                            new Date(evento.date);
+
+                        if (
+                            Number.isFinite(
+                                fechaEntrega.getTime()
+                            ) &&
+                            (
+                                entregaConfirmada === null ||
+                                fechaEntrega.getTime() <
+                                entregaConfirmada.getTime()
+                            )
+                        ) {
+
+                            entregaConfirmada =
+                                fechaEntrega;
+                        }
+
+                        continue;
+                    }
+
+
+                    // Identificar exclusivamente eventos que indiquen un fallo permanente o un rechazo explícito del envío
+                    if (
+                        tipoEvento === 'hardbounce' ||
+                        tipoEvento === 'blocked' ||
+                        tipoEvento === 'invalid'
+                    ) {
+
+                        codigoFalloConfirmado =
+                            `BREVO_${tipoEvento.toUpperCase()}`;
+                    }
+                }
+
+
+                // Si se ha recuperado la última página, resolver el resultado de la consulta
+                if (eventos.length < limite) {
+
+                    const referenciaEncontrada =
+                        Array.from(
+                            referenciasEncontradas
+                        )[0];
+
+
+                    if (!referenciaEncontrada) {
+
+                        return {
+                            estado: 'sin_confirmar'
+                        };
+                    }
+
+
+                    // La constancia de entrega tiene prioridad sobre los eventos de fallo anteriores
+                    if (entregaConfirmada !== null) {
+
+                        return {
+                            estado: 'entregado',
+                            referenciaProveedor:
+                                referenciaEncontrada,
+                            entregadoEn:
+                                entregaConfirmada
+                        };
+                    }
+
+
+                    if (codigoFalloConfirmado !== null) {
+
+                        return {
+                            estado: 'fallo_confirmado',
+                            referenciaProveedor:
+                                referenciaEncontrada,
+                            codigoError:
+                                codigoFalloConfirmado
+                        };
+                    }
+
+
+                    return {
+                        estado: 'sin_confirmar'
+                    };
+                }
+            }
+
+        } catch (error) {
+
+            // Brevo ha indicado que se ha alcanzado un límite de frecuencia de la API
+            if (
+                error instanceof BrevoError &&
+                error.statusCode === 429
+            ) {
+
+                this.logger.warn(
+                    'Brevo ha limitado temporalmente ' +
+                    'las consultas de eventos de entrega.'
+                );
+
+
+                let bloqueadoHasta: Date | null = null;
+
+
+                // Registrar el bloqueo en Postgre para que las demás instancias del backend también respeten la restricción
+                try {
+
+                    bloqueadoHasta =
+                        await this.cuotasBrevoService
+                            .registrarBloqueoTemporal(
+                                'bloqueo_consultas_eventos'
+                            );
+
+                } catch {
+
+                    this.logger.error(
+                        'No se ha podido registrar el ' +
+                        'bloqueo de consultas de Brevo.'
+                    );
+                }
+
+
+                return {
+                    estado: 'consulta_aplazada',
+                    motivo: 'limite_frecuencia_brevo',
+                    consultarDesde: bloqueadoHasta
+                };
+            }
+
+
+            // Una consulta que ha fallado por un problema técnico no equivale a una consulta completada sin encontrar confirmación de entrega
+            this.logger.warn(
+                'No se ha podido completar la consulta ' +
+                'del resultado de un aviso de activación.'
+            );
+
+
+            return {
+                estado: 'consulta_aplazada',
+                motivo: 'consulta_tecnica_no_disponible',
+                consultarDesde: null
+            };
+        }
+
+
+        // Se ha alcanzado el máximo de páginas permitido sin completar la consulta de eventos.
+        // No utilizar información incompleta para programar automáticamente otro envío.
+        return {
+            estado: 'consulta_aplazada',
+            motivo: 'consulta_incompleta',
+            consultarDesde: null
+        };
+    }
+}
 

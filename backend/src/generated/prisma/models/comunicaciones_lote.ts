@@ -45,9 +45,9 @@ export type Comunicaciones_loteMinAggregateOutputType = {
   proximo_intento_en: Date | null
   aceptado_por_brevo_en: Date | null
   entregado_en: Date | null
-  referencia_proveedor: string | null
   creado_en: Date | null
   actualizado_en: Date | null
+  referencia_proveedor: string | null
 }
 
 export type Comunicaciones_loteMaxAggregateOutputType = {
@@ -61,9 +61,9 @@ export type Comunicaciones_loteMaxAggregateOutputType = {
   proximo_intento_en: Date | null
   aceptado_por_brevo_en: Date | null
   entregado_en: Date | null
-  referencia_proveedor: string | null
   creado_en: Date | null
   actualizado_en: Date | null
+  referencia_proveedor: string | null
 }
 
 export type Comunicaciones_loteCountAggregateOutputType = {
@@ -77,9 +77,9 @@ export type Comunicaciones_loteCountAggregateOutputType = {
   proximo_intento_en: number
   aceptado_por_brevo_en: number
   entregado_en: number
-  referencia_proveedor: number
   creado_en: number
   actualizado_en: number
+  referencia_proveedor: number
   _all: number
 }
 
@@ -103,9 +103,9 @@ export type Comunicaciones_loteMinAggregateInputType = {
   proximo_intento_en?: true
   aceptado_por_brevo_en?: true
   entregado_en?: true
-  referencia_proveedor?: true
   creado_en?: true
   actualizado_en?: true
+  referencia_proveedor?: true
 }
 
 export type Comunicaciones_loteMaxAggregateInputType = {
@@ -119,9 +119,9 @@ export type Comunicaciones_loteMaxAggregateInputType = {
   proximo_intento_en?: true
   aceptado_por_brevo_en?: true
   entregado_en?: true
-  referencia_proveedor?: true
   creado_en?: true
   actualizado_en?: true
+  referencia_proveedor?: true
 }
 
 export type Comunicaciones_loteCountAggregateInputType = {
@@ -135,9 +135,9 @@ export type Comunicaciones_loteCountAggregateInputType = {
   proximo_intento_en?: true
   aceptado_por_brevo_en?: true
   entregado_en?: true
-  referencia_proveedor?: true
   creado_en?: true
   actualizado_en?: true
+  referencia_proveedor?: true
   _all?: true
 }
 
@@ -238,9 +238,9 @@ export type Comunicaciones_loteGroupByOutputType = {
   proximo_intento_en: Date | null
   aceptado_por_brevo_en: Date | null
   entregado_en: Date | null
-  referencia_proveedor: string | null
   creado_en: Date
   actualizado_en: Date
+  referencia_proveedor: string | null
   _count: Comunicaciones_loteCountAggregateOutputType | null
   _avg: Comunicaciones_loteAvgAggregateOutputType | null
   _sum: Comunicaciones_loteSumAggregateOutputType | null
@@ -277,9 +277,9 @@ export type comunicaciones_loteWhereInput = {
   proximo_intento_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
   aceptado_por_brevo_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
   entregado_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
-  referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   creado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
   actualizado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
+  referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   solicitudes_activacion?: Prisma.XOR<Prisma.Solicitudes_activacionScalarRelationFilter, Prisma.solicitudes_activacionWhereInput>
 }
 
@@ -294,9 +294,9 @@ export type comunicaciones_loteOrderByWithRelationInput = {
   proximo_intento_en?: Prisma.SortOrderInput | Prisma.SortOrder
   aceptado_por_brevo_en?: Prisma.SortOrderInput | Prisma.SortOrder
   entregado_en?: Prisma.SortOrderInput | Prisma.SortOrder
-  referencia_proveedor?: Prisma.SortOrderInput | Prisma.SortOrder
   creado_en?: Prisma.SortOrder
   actualizado_en?: Prisma.SortOrder
+  referencia_proveedor?: Prisma.SortOrderInput | Prisma.SortOrder
   solicitudes_activacion?: Prisma.solicitudes_activacionOrderByWithRelationInput
 }
 
@@ -314,9 +314,9 @@ export type comunicaciones_loteWhereUniqueInput = Prisma.AtLeast<{
   proximo_intento_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
   aceptado_por_brevo_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
   entregado_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
-  referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   creado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
   actualizado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
+  referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   solicitudes_activacion?: Prisma.XOR<Prisma.Solicitudes_activacionScalarRelationFilter, Prisma.solicitudes_activacionWhereInput>
 }, "id">
 
@@ -331,9 +331,9 @@ export type comunicaciones_loteOrderByWithAggregationInput = {
   proximo_intento_en?: Prisma.SortOrderInput | Prisma.SortOrder
   aceptado_por_brevo_en?: Prisma.SortOrderInput | Prisma.SortOrder
   entregado_en?: Prisma.SortOrderInput | Prisma.SortOrder
-  referencia_proveedor?: Prisma.SortOrderInput | Prisma.SortOrder
   creado_en?: Prisma.SortOrder
   actualizado_en?: Prisma.SortOrder
+  referencia_proveedor?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.comunicaciones_loteCountOrderByAggregateInput
   _avg?: Prisma.comunicaciones_loteAvgOrderByAggregateInput
   _max?: Prisma.comunicaciones_loteMaxOrderByAggregateInput
@@ -355,9 +355,9 @@ export type comunicaciones_loteScalarWhereWithAggregatesInput = {
   proximo_intento_en?: Prisma.DateTimeNullableWithAggregatesFilter<"comunicaciones_lote"> | Date | string | null
   aceptado_por_brevo_en?: Prisma.DateTimeNullableWithAggregatesFilter<"comunicaciones_lote"> | Date | string | null
   entregado_en?: Prisma.DateTimeNullableWithAggregatesFilter<"comunicaciones_lote"> | Date | string | null
-  referencia_proveedor?: Prisma.StringNullableWithAggregatesFilter<"comunicaciones_lote"> | string | null
   creado_en?: Prisma.DateTimeWithAggregatesFilter<"comunicaciones_lote"> | Date | string
   actualizado_en?: Prisma.DateTimeWithAggregatesFilter<"comunicaciones_lote"> | Date | string
+  referencia_proveedor?: Prisma.StringNullableWithAggregatesFilter<"comunicaciones_lote"> | string | null
 }
 
 export type comunicaciones_loteCreateInput = {
@@ -370,9 +370,9 @@ export type comunicaciones_loteCreateInput = {
   proximo_intento_en?: Date | string | null
   aceptado_por_brevo_en?: Date | string | null
   entregado_en?: Date | string | null
-  referencia_proveedor?: string | null
   creado_en?: Date | string
   actualizado_en?: Date | string
+  referencia_proveedor?: string | null
   solicitudes_activacion: Prisma.solicitudes_activacionCreateNestedOneWithoutComunicaciones_loteInput
 }
 
@@ -387,9 +387,9 @@ export type comunicaciones_loteUncheckedCreateInput = {
   proximo_intento_en?: Date | string | null
   aceptado_por_brevo_en?: Date | string | null
   entregado_en?: Date | string | null
-  referencia_proveedor?: string | null
   creado_en?: Date | string
   actualizado_en?: Date | string
+  referencia_proveedor?: string | null
 }
 
 export type comunicaciones_loteUpdateInput = {
@@ -402,9 +402,9 @@ export type comunicaciones_loteUpdateInput = {
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneRequiredWithoutComunicaciones_loteNestedInput
 }
 
@@ -419,9 +419,9 @@ export type comunicaciones_loteUncheckedUpdateInput = {
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type comunicaciones_loteCreateManyInput = {
@@ -435,9 +435,9 @@ export type comunicaciones_loteCreateManyInput = {
   proximo_intento_en?: Date | string | null
   aceptado_por_brevo_en?: Date | string | null
   entregado_en?: Date | string | null
-  referencia_proveedor?: string | null
   creado_en?: Date | string
   actualizado_en?: Date | string
+  referencia_proveedor?: string | null
 }
 
 export type comunicaciones_loteUpdateManyMutationInput = {
@@ -450,9 +450,9 @@ export type comunicaciones_loteUpdateManyMutationInput = {
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type comunicaciones_loteUncheckedUpdateManyInput = {
@@ -466,9 +466,9 @@ export type comunicaciones_loteUncheckedUpdateManyInput = {
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type Comunicaciones_loteListRelationFilter = {
@@ -492,9 +492,9 @@ export type comunicaciones_loteCountOrderByAggregateInput = {
   proximo_intento_en?: Prisma.SortOrder
   aceptado_por_brevo_en?: Prisma.SortOrder
   entregado_en?: Prisma.SortOrder
-  referencia_proveedor?: Prisma.SortOrder
   creado_en?: Prisma.SortOrder
   actualizado_en?: Prisma.SortOrder
+  referencia_proveedor?: Prisma.SortOrder
 }
 
 export type comunicaciones_loteAvgOrderByAggregateInput = {
@@ -512,9 +512,9 @@ export type comunicaciones_loteMaxOrderByAggregateInput = {
   proximo_intento_en?: Prisma.SortOrder
   aceptado_por_brevo_en?: Prisma.SortOrder
   entregado_en?: Prisma.SortOrder
-  referencia_proveedor?: Prisma.SortOrder
   creado_en?: Prisma.SortOrder
   actualizado_en?: Prisma.SortOrder
+  referencia_proveedor?: Prisma.SortOrder
 }
 
 export type comunicaciones_loteMinOrderByAggregateInput = {
@@ -528,9 +528,9 @@ export type comunicaciones_loteMinOrderByAggregateInput = {
   proximo_intento_en?: Prisma.SortOrder
   aceptado_por_brevo_en?: Prisma.SortOrder
   entregado_en?: Prisma.SortOrder
-  referencia_proveedor?: Prisma.SortOrder
   creado_en?: Prisma.SortOrder
   actualizado_en?: Prisma.SortOrder
+  referencia_proveedor?: Prisma.SortOrder
 }
 
 export type comunicaciones_loteSumOrderByAggregateInput = {
@@ -589,9 +589,9 @@ export type comunicaciones_loteCreateWithoutSolicitudes_activacionInput = {
   proximo_intento_en?: Date | string | null
   aceptado_por_brevo_en?: Date | string | null
   entregado_en?: Date | string | null
-  referencia_proveedor?: string | null
   creado_en?: Date | string
   actualizado_en?: Date | string
+  referencia_proveedor?: string | null
 }
 
 export type comunicaciones_loteUncheckedCreateWithoutSolicitudes_activacionInput = {
@@ -604,9 +604,9 @@ export type comunicaciones_loteUncheckedCreateWithoutSolicitudes_activacionInput
   proximo_intento_en?: Date | string | null
   aceptado_por_brevo_en?: Date | string | null
   entregado_en?: Date | string | null
-  referencia_proveedor?: string | null
   creado_en?: Date | string
   actualizado_en?: Date | string
+  referencia_proveedor?: string | null
 }
 
 export type comunicaciones_loteCreateOrConnectWithoutSolicitudes_activacionInput = {
@@ -649,9 +649,9 @@ export type comunicaciones_loteScalarWhereInput = {
   proximo_intento_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
   aceptado_por_brevo_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
   entregado_en?: Prisma.DateTimeNullableFilter<"comunicaciones_lote"> | Date | string | null
-  referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   creado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
   actualizado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
+  referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
 }
 
 export type comunicaciones_loteCreateManySolicitudes_activacionInput = {
@@ -664,9 +664,9 @@ export type comunicaciones_loteCreateManySolicitudes_activacionInput = {
   proximo_intento_en?: Date | string | null
   aceptado_por_brevo_en?: Date | string | null
   entregado_en?: Date | string | null
-  referencia_proveedor?: string | null
   creado_en?: Date | string
   actualizado_en?: Date | string
+  referencia_proveedor?: string | null
 }
 
 export type comunicaciones_loteUpdateWithoutSolicitudes_activacionInput = {
@@ -679,9 +679,9 @@ export type comunicaciones_loteUpdateWithoutSolicitudes_activacionInput = {
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type comunicaciones_loteUncheckedUpdateWithoutSolicitudes_activacionInput = {
@@ -694,9 +694,9 @@ export type comunicaciones_loteUncheckedUpdateWithoutSolicitudes_activacionInput
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionInput = {
@@ -709,9 +709,9 @@ export type comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionI
   proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -727,9 +727,9 @@ export type comunicaciones_loteSelect<ExtArgs extends runtime.Types.Extensions.I
   proximo_intento_en?: boolean
   aceptado_por_brevo_en?: boolean
   entregado_en?: boolean
-  referencia_proveedor?: boolean
   creado_en?: boolean
   actualizado_en?: boolean
+  referencia_proveedor?: boolean
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["comunicaciones_lote"]>
 
@@ -744,9 +744,9 @@ export type comunicaciones_loteSelectCreateManyAndReturn<ExtArgs extends runtime
   proximo_intento_en?: boolean
   aceptado_por_brevo_en?: boolean
   entregado_en?: boolean
-  referencia_proveedor?: boolean
   creado_en?: boolean
   actualizado_en?: boolean
+  referencia_proveedor?: boolean
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["comunicaciones_lote"]>
 
@@ -761,9 +761,9 @@ export type comunicaciones_loteSelectUpdateManyAndReturn<ExtArgs extends runtime
   proximo_intento_en?: boolean
   aceptado_por_brevo_en?: boolean
   entregado_en?: boolean
-  referencia_proveedor?: boolean
   creado_en?: boolean
   actualizado_en?: boolean
+  referencia_proveedor?: boolean
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["comunicaciones_lote"]>
 
@@ -778,12 +778,12 @@ export type comunicaciones_loteSelectScalar = {
   proximo_intento_en?: boolean
   aceptado_por_brevo_en?: boolean
   entregado_en?: boolean
-  referencia_proveedor?: boolean
   creado_en?: boolean
   actualizado_en?: boolean
+  referencia_proveedor?: boolean
 }
 
-export type comunicaciones_loteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "solicitud_id" | "destinatario_nombre" | "destinatario_correo" | "mensaje_privado" | "estado_envio" | "numero_intentos" | "proximo_intento_en" | "aceptado_por_brevo_en" | "entregado_en" | "referencia_proveedor" | "creado_en" | "actualizado_en", ExtArgs["result"]["comunicaciones_lote"]>
+export type comunicaciones_loteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "solicitud_id" | "destinatario_nombre" | "destinatario_correo" | "mensaje_privado" | "estado_envio" | "numero_intentos" | "proximo_intento_en" | "aceptado_por_brevo_en" | "entregado_en" | "creado_en" | "actualizado_en" | "referencia_proveedor", ExtArgs["result"]["comunicaciones_lote"]>
 export type comunicaciones_loteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
 }
@@ -810,9 +810,9 @@ export type $comunicaciones_lotePayload<ExtArgs extends runtime.Types.Extensions
     proximo_intento_en: Date | null
     aceptado_por_brevo_en: Date | null
     entregado_en: Date | null
-    referencia_proveedor: string | null
     creado_en: Date
     actualizado_en: Date
+    referencia_proveedor: string | null
   }, ExtArgs["result"]["comunicaciones_lote"]>
   composites: {}
 }
@@ -1247,9 +1247,9 @@ export interface comunicaciones_loteFieldRefs {
   readonly proximo_intento_en: Prisma.FieldRef<"comunicaciones_lote", 'DateTime'>
   readonly aceptado_por_brevo_en: Prisma.FieldRef<"comunicaciones_lote", 'DateTime'>
   readonly entregado_en: Prisma.FieldRef<"comunicaciones_lote", 'DateTime'>
-  readonly referencia_proveedor: Prisma.FieldRef<"comunicaciones_lote", 'String'>
   readonly creado_en: Prisma.FieldRef<"comunicaciones_lote", 'DateTime'>
   readonly actualizado_en: Prisma.FieldRef<"comunicaciones_lote", 'DateTime'>
+  readonly referencia_proveedor: Prisma.FieldRef<"comunicaciones_lote", 'String'>
 }
     
 

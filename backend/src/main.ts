@@ -6,6 +6,10 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule);
 
+  // Permitir la finalización ordenada de los servicios cuando se detiene el backend
+  app.enableShutdownHooks();
+
+
   // Permitir peticiones desde el backoffice en desarrollo y en prod
   app.enableCors({
     origin: [

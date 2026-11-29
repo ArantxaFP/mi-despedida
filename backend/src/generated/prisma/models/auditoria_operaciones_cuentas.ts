@@ -40,8 +40,6 @@ export type Auditoria_operaciones_cuentasMinAggregateOutputType = {
   id: string | null
   cuenta_afectada_id: string | null
   actor_id: string | null
-  correo_cuenta_eliminada: string | null
-  correo_actor: string | null
   rol_actor: string | null
   accion: string | null
   resultado: string | null
@@ -49,14 +47,14 @@ export type Auditoria_operaciones_cuentasMinAggregateOutputType = {
   version_anterior: number | null
   version_nueva: number | null
   fecha_evento: Date | null
+  correo_cuenta_eliminada: string | null
+  correo_actor: string | null
 }
 
 export type Auditoria_operaciones_cuentasMaxAggregateOutputType = {
   id: string | null
   cuenta_afectada_id: string | null
   actor_id: string | null
-  correo_cuenta_eliminada: string | null
-  correo_actor: string | null
   rol_actor: string | null
   accion: string | null
   resultado: string | null
@@ -64,14 +62,14 @@ export type Auditoria_operaciones_cuentasMaxAggregateOutputType = {
   version_anterior: number | null
   version_nueva: number | null
   fecha_evento: Date | null
+  correo_cuenta_eliminada: string | null
+  correo_actor: string | null
 }
 
 export type Auditoria_operaciones_cuentasCountAggregateOutputType = {
   id: number
   cuenta_afectada_id: number
   actor_id: number
-  correo_cuenta_eliminada: number
-  correo_actor: number
   rol_actor: number
   accion: number
   resultado: number
@@ -80,6 +78,8 @@ export type Auditoria_operaciones_cuentasCountAggregateOutputType = {
   version_anterior: number
   version_nueva: number
   fecha_evento: number
+  correo_cuenta_eliminada: number
+  correo_actor: number
   _all: number
 }
 
@@ -98,8 +98,6 @@ export type Auditoria_operaciones_cuentasMinAggregateInputType = {
   id?: true
   cuenta_afectada_id?: true
   actor_id?: true
-  correo_cuenta_eliminada?: true
-  correo_actor?: true
   rol_actor?: true
   accion?: true
   resultado?: true
@@ -107,14 +105,14 @@ export type Auditoria_operaciones_cuentasMinAggregateInputType = {
   version_anterior?: true
   version_nueva?: true
   fecha_evento?: true
+  correo_cuenta_eliminada?: true
+  correo_actor?: true
 }
 
 export type Auditoria_operaciones_cuentasMaxAggregateInputType = {
   id?: true
   cuenta_afectada_id?: true
   actor_id?: true
-  correo_cuenta_eliminada?: true
-  correo_actor?: true
   rol_actor?: true
   accion?: true
   resultado?: true
@@ -122,14 +120,14 @@ export type Auditoria_operaciones_cuentasMaxAggregateInputType = {
   version_anterior?: true
   version_nueva?: true
   fecha_evento?: true
+  correo_cuenta_eliminada?: true
+  correo_actor?: true
 }
 
 export type Auditoria_operaciones_cuentasCountAggregateInputType = {
   id?: true
   cuenta_afectada_id?: true
   actor_id?: true
-  correo_cuenta_eliminada?: true
-  correo_actor?: true
   rol_actor?: true
   accion?: true
   resultado?: true
@@ -138,6 +136,8 @@ export type Auditoria_operaciones_cuentasCountAggregateInputType = {
   version_anterior?: true
   version_nueva?: true
   fecha_evento?: true
+  correo_cuenta_eliminada?: true
+  correo_actor?: true
   _all?: true
 }
 
@@ -231,8 +231,6 @@ export type Auditoria_operaciones_cuentasGroupByOutputType = {
   id: string
   cuenta_afectada_id: string
   actor_id: string | null
-  correo_cuenta_eliminada: string | null
-  correo_actor: string | null
   rol_actor: string
   accion: string
   resultado: string
@@ -241,6 +239,8 @@ export type Auditoria_operaciones_cuentasGroupByOutputType = {
   version_anterior: number | null
   version_nueva: number | null
   fecha_evento: Date
+  correo_cuenta_eliminada: string | null
+  correo_actor: string | null
   _count: Auditoria_operaciones_cuentasCountAggregateOutputType | null
   _avg: Auditoria_operaciones_cuentasAvgAggregateOutputType | null
   _sum: Auditoria_operaciones_cuentasSumAggregateOutputType | null
@@ -270,8 +270,6 @@ export type auditoria_operaciones_cuentasWhereInput = {
   id?: Prisma.UuidFilter<"auditoria_operaciones_cuentas"> | string
   cuenta_afectada_id?: Prisma.UuidFilter<"auditoria_operaciones_cuentas"> | string
   actor_id?: Prisma.UuidNullableFilter<"auditoria_operaciones_cuentas"> | string | null
-  correo_cuenta_eliminada?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
-  correo_actor?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
   rol_actor?: Prisma.StringFilter<"auditoria_operaciones_cuentas"> | string
   accion?: Prisma.StringFilter<"auditoria_operaciones_cuentas"> | string
   resultado?: Prisma.StringFilter<"auditoria_operaciones_cuentas"> | string
@@ -280,14 +278,14 @@ export type auditoria_operaciones_cuentasWhereInput = {
   version_anterior?: Prisma.IntNullableFilter<"auditoria_operaciones_cuentas"> | number | null
   version_nueva?: Prisma.IntNullableFilter<"auditoria_operaciones_cuentas"> | number | null
   fecha_evento?: Prisma.DateTimeFilter<"auditoria_operaciones_cuentas"> | Date | string
+  correo_cuenta_eliminada?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
+  correo_actor?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
 }
 
 export type auditoria_operaciones_cuentasOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   cuenta_afectada_id?: Prisma.SortOrder
   actor_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  correo_cuenta_eliminada?: Prisma.SortOrderInput | Prisma.SortOrder
-  correo_actor?: Prisma.SortOrderInput | Prisma.SortOrder
   rol_actor?: Prisma.SortOrder
   accion?: Prisma.SortOrder
   resultado?: Prisma.SortOrder
@@ -296,6 +294,8 @@ export type auditoria_operaciones_cuentasOrderByWithRelationInput = {
   version_anterior?: Prisma.SortOrderInput | Prisma.SortOrder
   version_nueva?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha_evento?: Prisma.SortOrder
+  correo_cuenta_eliminada?: Prisma.SortOrderInput | Prisma.SortOrder
+  correo_actor?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type auditoria_operaciones_cuentasWhereUniqueInput = Prisma.AtLeast<{
@@ -305,8 +305,6 @@ export type auditoria_operaciones_cuentasWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.auditoria_operaciones_cuentasWhereInput | Prisma.auditoria_operaciones_cuentasWhereInput[]
   cuenta_afectada_id?: Prisma.UuidFilter<"auditoria_operaciones_cuentas"> | string
   actor_id?: Prisma.UuidNullableFilter<"auditoria_operaciones_cuentas"> | string | null
-  correo_cuenta_eliminada?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
-  correo_actor?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
   rol_actor?: Prisma.StringFilter<"auditoria_operaciones_cuentas"> | string
   accion?: Prisma.StringFilter<"auditoria_operaciones_cuentas"> | string
   resultado?: Prisma.StringFilter<"auditoria_operaciones_cuentas"> | string
@@ -315,14 +313,14 @@ export type auditoria_operaciones_cuentasWhereUniqueInput = Prisma.AtLeast<{
   version_anterior?: Prisma.IntNullableFilter<"auditoria_operaciones_cuentas"> | number | null
   version_nueva?: Prisma.IntNullableFilter<"auditoria_operaciones_cuentas"> | number | null
   fecha_evento?: Prisma.DateTimeFilter<"auditoria_operaciones_cuentas"> | Date | string
+  correo_cuenta_eliminada?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
+  correo_actor?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
 }, "id">
 
 export type auditoria_operaciones_cuentasOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   cuenta_afectada_id?: Prisma.SortOrder
   actor_id?: Prisma.SortOrderInput | Prisma.SortOrder
-  correo_cuenta_eliminada?: Prisma.SortOrderInput | Prisma.SortOrder
-  correo_actor?: Prisma.SortOrderInput | Prisma.SortOrder
   rol_actor?: Prisma.SortOrder
   accion?: Prisma.SortOrder
   resultado?: Prisma.SortOrder
@@ -331,6 +329,8 @@ export type auditoria_operaciones_cuentasOrderByWithAggregationInput = {
   version_anterior?: Prisma.SortOrderInput | Prisma.SortOrder
   version_nueva?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha_evento?: Prisma.SortOrder
+  correo_cuenta_eliminada?: Prisma.SortOrderInput | Prisma.SortOrder
+  correo_actor?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.auditoria_operaciones_cuentasCountOrderByAggregateInput
   _avg?: Prisma.auditoria_operaciones_cuentasAvgOrderByAggregateInput
   _max?: Prisma.auditoria_operaciones_cuentasMaxOrderByAggregateInput
@@ -345,8 +345,6 @@ export type auditoria_operaciones_cuentasScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string
   cuenta_afectada_id?: Prisma.UuidWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string
   actor_id?: Prisma.UuidNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string | null
-  correo_cuenta_eliminada?: Prisma.StringNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string | null
-  correo_actor?: Prisma.StringNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string | null
   rol_actor?: Prisma.StringWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string
   accion?: Prisma.StringWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string
   resultado?: Prisma.StringWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string
@@ -355,14 +353,14 @@ export type auditoria_operaciones_cuentasScalarWhereWithAggregatesInput = {
   version_anterior?: Prisma.IntNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | number | null
   version_nueva?: Prisma.IntNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | number | null
   fecha_evento?: Prisma.DateTimeWithAggregatesFilter<"auditoria_operaciones_cuentas"> | Date | string
+  correo_cuenta_eliminada?: Prisma.StringNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string | null
+  correo_actor?: Prisma.StringNullableWithAggregatesFilter<"auditoria_operaciones_cuentas"> | string | null
 }
 
 export type auditoria_operaciones_cuentasCreateInput = {
   id?: string
   cuenta_afectada_id: string
   actor_id?: string | null
-  correo_cuenta_eliminada?: string | null
-  correo_actor?: string | null
   rol_actor: string
   accion: string
   resultado: string
@@ -371,14 +369,14 @@ export type auditoria_operaciones_cuentasCreateInput = {
   version_anterior?: number | null
   version_nueva?: number | null
   fecha_evento?: Date | string
+  correo_cuenta_eliminada?: string | null
+  correo_actor?: string | null
 }
 
 export type auditoria_operaciones_cuentasUncheckedCreateInput = {
   id?: string
   cuenta_afectada_id: string
   actor_id?: string | null
-  correo_cuenta_eliminada?: string | null
-  correo_actor?: string | null
   rol_actor: string
   accion: string
   resultado: string
@@ -387,14 +385,14 @@ export type auditoria_operaciones_cuentasUncheckedCreateInput = {
   version_anterior?: number | null
   version_nueva?: number | null
   fecha_evento?: Date | string
+  correo_cuenta_eliminada?: string | null
+  correo_actor?: string | null
 }
 
 export type auditoria_operaciones_cuentasUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cuenta_afectada_id?: Prisma.StringFieldUpdateOperationsInput | string
   actor_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rol_actor?: Prisma.StringFieldUpdateOperationsInput | string
   accion?: Prisma.StringFieldUpdateOperationsInput | string
   resultado?: Prisma.StringFieldUpdateOperationsInput | string
@@ -403,14 +401,14 @@ export type auditoria_operaciones_cuentasUpdateInput = {
   version_anterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   version_nueva?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type auditoria_operaciones_cuentasUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cuenta_afectada_id?: Prisma.StringFieldUpdateOperationsInput | string
   actor_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rol_actor?: Prisma.StringFieldUpdateOperationsInput | string
   accion?: Prisma.StringFieldUpdateOperationsInput | string
   resultado?: Prisma.StringFieldUpdateOperationsInput | string
@@ -419,14 +417,14 @@ export type auditoria_operaciones_cuentasUncheckedUpdateInput = {
   version_anterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   version_nueva?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type auditoria_operaciones_cuentasCreateManyInput = {
   id?: string
   cuenta_afectada_id: string
   actor_id?: string | null
-  correo_cuenta_eliminada?: string | null
-  correo_actor?: string | null
   rol_actor: string
   accion: string
   resultado: string
@@ -435,14 +433,14 @@ export type auditoria_operaciones_cuentasCreateManyInput = {
   version_anterior?: number | null
   version_nueva?: number | null
   fecha_evento?: Date | string
+  correo_cuenta_eliminada?: string | null
+  correo_actor?: string | null
 }
 
 export type auditoria_operaciones_cuentasUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cuenta_afectada_id?: Prisma.StringFieldUpdateOperationsInput | string
   actor_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rol_actor?: Prisma.StringFieldUpdateOperationsInput | string
   accion?: Prisma.StringFieldUpdateOperationsInput | string
   resultado?: Prisma.StringFieldUpdateOperationsInput | string
@@ -451,14 +449,14 @@ export type auditoria_operaciones_cuentasUpdateManyMutationInput = {
   version_anterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   version_nueva?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type auditoria_operaciones_cuentasUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cuenta_afectada_id?: Prisma.StringFieldUpdateOperationsInput | string
   actor_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rol_actor?: Prisma.StringFieldUpdateOperationsInput | string
   accion?: Prisma.StringFieldUpdateOperationsInput | string
   resultado?: Prisma.StringFieldUpdateOperationsInput | string
@@ -467,14 +465,14 @@ export type auditoria_operaciones_cuentasUncheckedUpdateManyInput = {
   version_anterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   version_nueva?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type auditoria_operaciones_cuentasCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cuenta_afectada_id?: Prisma.SortOrder
   actor_id?: Prisma.SortOrder
-  correo_cuenta_eliminada?: Prisma.SortOrder
-  correo_actor?: Prisma.SortOrder
   rol_actor?: Prisma.SortOrder
   accion?: Prisma.SortOrder
   resultado?: Prisma.SortOrder
@@ -483,6 +481,8 @@ export type auditoria_operaciones_cuentasCountOrderByAggregateInput = {
   version_anterior?: Prisma.SortOrder
   version_nueva?: Prisma.SortOrder
   fecha_evento?: Prisma.SortOrder
+  correo_cuenta_eliminada?: Prisma.SortOrder
+  correo_actor?: Prisma.SortOrder
 }
 
 export type auditoria_operaciones_cuentasAvgOrderByAggregateInput = {
@@ -494,8 +494,6 @@ export type auditoria_operaciones_cuentasMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cuenta_afectada_id?: Prisma.SortOrder
   actor_id?: Prisma.SortOrder
-  correo_cuenta_eliminada?: Prisma.SortOrder
-  correo_actor?: Prisma.SortOrder
   rol_actor?: Prisma.SortOrder
   accion?: Prisma.SortOrder
   resultado?: Prisma.SortOrder
@@ -503,14 +501,14 @@ export type auditoria_operaciones_cuentasMaxOrderByAggregateInput = {
   version_anterior?: Prisma.SortOrder
   version_nueva?: Prisma.SortOrder
   fecha_evento?: Prisma.SortOrder
+  correo_cuenta_eliminada?: Prisma.SortOrder
+  correo_actor?: Prisma.SortOrder
 }
 
 export type auditoria_operaciones_cuentasMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cuenta_afectada_id?: Prisma.SortOrder
   actor_id?: Prisma.SortOrder
-  correo_cuenta_eliminada?: Prisma.SortOrder
-  correo_actor?: Prisma.SortOrder
   rol_actor?: Prisma.SortOrder
   accion?: Prisma.SortOrder
   resultado?: Prisma.SortOrder
@@ -518,6 +516,8 @@ export type auditoria_operaciones_cuentasMinOrderByAggregateInput = {
   version_anterior?: Prisma.SortOrder
   version_nueva?: Prisma.SortOrder
   fecha_evento?: Prisma.SortOrder
+  correo_cuenta_eliminada?: Prisma.SortOrder
+  correo_actor?: Prisma.SortOrder
 }
 
 export type auditoria_operaciones_cuentasSumOrderByAggregateInput = {
@@ -540,8 +540,6 @@ export type auditoria_operaciones_cuentasSelect<ExtArgs extends runtime.Types.Ex
   id?: boolean
   cuenta_afectada_id?: boolean
   actor_id?: boolean
-  correo_cuenta_eliminada?: boolean
-  correo_actor?: boolean
   rol_actor?: boolean
   accion?: boolean
   resultado?: boolean
@@ -550,14 +548,14 @@ export type auditoria_operaciones_cuentasSelect<ExtArgs extends runtime.Types.Ex
   version_anterior?: boolean
   version_nueva?: boolean
   fecha_evento?: boolean
+  correo_cuenta_eliminada?: boolean
+  correo_actor?: boolean
 }, ExtArgs["result"]["auditoria_operaciones_cuentas"]>
 
 export type auditoria_operaciones_cuentasSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   cuenta_afectada_id?: boolean
   actor_id?: boolean
-  correo_cuenta_eliminada?: boolean
-  correo_actor?: boolean
   rol_actor?: boolean
   accion?: boolean
   resultado?: boolean
@@ -566,14 +564,14 @@ export type auditoria_operaciones_cuentasSelectCreateManyAndReturn<ExtArgs exten
   version_anterior?: boolean
   version_nueva?: boolean
   fecha_evento?: boolean
+  correo_cuenta_eliminada?: boolean
+  correo_actor?: boolean
 }, ExtArgs["result"]["auditoria_operaciones_cuentas"]>
 
 export type auditoria_operaciones_cuentasSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   cuenta_afectada_id?: boolean
   actor_id?: boolean
-  correo_cuenta_eliminada?: boolean
-  correo_actor?: boolean
   rol_actor?: boolean
   accion?: boolean
   resultado?: boolean
@@ -582,14 +580,14 @@ export type auditoria_operaciones_cuentasSelectUpdateManyAndReturn<ExtArgs exten
   version_anterior?: boolean
   version_nueva?: boolean
   fecha_evento?: boolean
+  correo_cuenta_eliminada?: boolean
+  correo_actor?: boolean
 }, ExtArgs["result"]["auditoria_operaciones_cuentas"]>
 
 export type auditoria_operaciones_cuentasSelectScalar = {
   id?: boolean
   cuenta_afectada_id?: boolean
   actor_id?: boolean
-  correo_cuenta_eliminada?: boolean
-  correo_actor?: boolean
   rol_actor?: boolean
   accion?: boolean
   resultado?: boolean
@@ -598,9 +596,11 @@ export type auditoria_operaciones_cuentasSelectScalar = {
   version_anterior?: boolean
   version_nueva?: boolean
   fecha_evento?: boolean
+  correo_cuenta_eliminada?: boolean
+  correo_actor?: boolean
 }
 
-export type auditoria_operaciones_cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cuenta_afectada_id" | "actor_id" | "correo_cuenta_eliminada" | "correo_actor" | "rol_actor" | "accion" | "resultado" | "campos_modificados" | "motivo_codigo" | "version_anterior" | "version_nueva" | "fecha_evento", ExtArgs["result"]["auditoria_operaciones_cuentas"]>
+export type auditoria_operaciones_cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cuenta_afectada_id" | "actor_id" | "rol_actor" | "accion" | "resultado" | "campos_modificados" | "motivo_codigo" | "version_anterior" | "version_nueva" | "fecha_evento" | "correo_cuenta_eliminada" | "correo_actor", ExtArgs["result"]["auditoria_operaciones_cuentas"]>
 
 export type $auditoria_operaciones_cuentasPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "auditoria_operaciones_cuentas"
@@ -609,8 +609,6 @@ export type $auditoria_operaciones_cuentasPayload<ExtArgs extends runtime.Types.
     id: string
     cuenta_afectada_id: string
     actor_id: string | null
-    correo_cuenta_eliminada: string | null
-    correo_actor: string | null
     rol_actor: string
     accion: string
     resultado: string
@@ -619,6 +617,8 @@ export type $auditoria_operaciones_cuentasPayload<ExtArgs extends runtime.Types.
     version_anterior: number | null
     version_nueva: number | null
     fecha_evento: Date
+    correo_cuenta_eliminada: string | null
+    correo_actor: string | null
   }, ExtArgs["result"]["auditoria_operaciones_cuentas"]>
   composites: {}
 }
@@ -1045,8 +1045,6 @@ export interface auditoria_operaciones_cuentasFieldRefs {
   readonly id: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
   readonly cuenta_afectada_id: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
   readonly actor_id: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
-  readonly correo_cuenta_eliminada: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
-  readonly correo_actor: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
   readonly rol_actor: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
   readonly accion: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
   readonly resultado: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
@@ -1055,6 +1053,8 @@ export interface auditoria_operaciones_cuentasFieldRefs {
   readonly version_anterior: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'Int'>
   readonly version_nueva: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'Int'>
   readonly fecha_evento: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'DateTime'>
+  readonly correo_cuenta_eliminada: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
+  readonly correo_actor: Prisma.FieldRef<"auditoria_operaciones_cuentas", 'String'>
 }
     
 

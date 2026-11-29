@@ -34,6 +34,7 @@ export type One_time_tokensMinAggregateOutputType = {
   created_at: Date | null
   updated_at: Date | null
   expires_at: Date | null
+  link_token_hash: string | null
 }
 
 export type One_time_tokensMaxAggregateOutputType = {
@@ -45,6 +46,7 @@ export type One_time_tokensMaxAggregateOutputType = {
   created_at: Date | null
   updated_at: Date | null
   expires_at: Date | null
+  link_token_hash: string | null
 }
 
 export type One_time_tokensCountAggregateOutputType = {
@@ -56,6 +58,7 @@ export type One_time_tokensCountAggregateOutputType = {
   created_at: number
   updated_at: number
   expires_at: number
+  link_token_hash: number
   _all: number
 }
 
@@ -69,6 +72,7 @@ export type One_time_tokensMinAggregateInputType = {
   created_at?: true
   updated_at?: true
   expires_at?: true
+  link_token_hash?: true
 }
 
 export type One_time_tokensMaxAggregateInputType = {
@@ -80,6 +84,7 @@ export type One_time_tokensMaxAggregateInputType = {
   created_at?: true
   updated_at?: true
   expires_at?: true
+  link_token_hash?: true
 }
 
 export type One_time_tokensCountAggregateInputType = {
@@ -91,6 +96,7 @@ export type One_time_tokensCountAggregateInputType = {
   created_at?: true
   updated_at?: true
   expires_at?: true
+  link_token_hash?: true
   _all?: true
 }
 
@@ -175,6 +181,7 @@ export type One_time_tokensGroupByOutputType = {
   created_at: Date
   updated_at: Date
   expires_at: Date | null
+  link_token_hash: string | null
   _count: One_time_tokensCountAggregateOutputType | null
   _min: One_time_tokensMinAggregateOutputType | null
   _max: One_time_tokensMaxAggregateOutputType | null
@@ -207,6 +214,7 @@ export type one_time_tokensWhereInput = {
   created_at?: Prisma.DateTimeFilter<"one_time_tokens"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"one_time_tokens"> | Date | string
   expires_at?: Prisma.DateTimeNullableFilter<"one_time_tokens"> | Date | string | null
+  link_token_hash?: Prisma.StringNullableFilter<"one_time_tokens"> | string | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }
 
@@ -219,6 +227,7 @@ export type one_time_tokensOrderByWithRelationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   expires_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  link_token_hash?: Prisma.SortOrderInput | Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
 }
 
@@ -235,6 +244,7 @@ export type one_time_tokensWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeFilter<"one_time_tokens"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"one_time_tokens"> | Date | string
   expires_at?: Prisma.DateTimeNullableFilter<"one_time_tokens"> | Date | string | null
+  link_token_hash?: Prisma.StringNullableFilter<"one_time_tokens"> | string | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }, "id" | "user_id_token_type">
 
@@ -247,6 +257,7 @@ export type one_time_tokensOrderByWithAggregationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   expires_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  link_token_hash?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.one_time_tokensCountOrderByAggregateInput
   _max?: Prisma.one_time_tokensMaxOrderByAggregateInput
   _min?: Prisma.one_time_tokensMinOrderByAggregateInput
@@ -264,6 +275,7 @@ export type one_time_tokensScalarWhereWithAggregatesInput = {
   created_at?: Prisma.DateTimeWithAggregatesFilter<"one_time_tokens"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"one_time_tokens"> | Date | string
   expires_at?: Prisma.DateTimeNullableWithAggregatesFilter<"one_time_tokens"> | Date | string | null
+  link_token_hash?: Prisma.StringNullableWithAggregatesFilter<"one_time_tokens"> | string | null
 }
 
 export type one_time_tokensCreateInput = {
@@ -274,6 +286,7 @@ export type one_time_tokensCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   expires_at?: Date | string | null
+  link_token_hash?: string | null
   users: Prisma.usersCreateNestedOneWithoutOne_time_tokensInput
 }
 
@@ -286,6 +299,7 @@ export type one_time_tokensUncheckedCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   expires_at?: Date | string | null
+  link_token_hash?: string | null
 }
 
 export type one_time_tokensUpdateInput = {
@@ -296,6 +310,7 @@ export type one_time_tokensUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   users?: Prisma.usersUpdateOneRequiredWithoutOne_time_tokensNestedInput
 }
 
@@ -308,6 +323,7 @@ export type one_time_tokensUncheckedUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type one_time_tokensCreateManyInput = {
@@ -319,6 +335,7 @@ export type one_time_tokensCreateManyInput = {
   created_at?: Date | string
   updated_at?: Date | string
   expires_at?: Date | string | null
+  link_token_hash?: string | null
 }
 
 export type one_time_tokensUpdateManyMutationInput = {
@@ -329,6 +346,7 @@ export type one_time_tokensUpdateManyMutationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type one_time_tokensUncheckedUpdateManyInput = {
@@ -340,6 +358,7 @@ export type one_time_tokensUncheckedUpdateManyInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type one_time_tokensUser_idToken_typeCompoundUniqueInput = {
@@ -356,6 +375,7 @@ export type one_time_tokensCountOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   expires_at?: Prisma.SortOrder
+  link_token_hash?: Prisma.SortOrder
 }
 
 export type one_time_tokensMaxOrderByAggregateInput = {
@@ -367,6 +387,7 @@ export type one_time_tokensMaxOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   expires_at?: Prisma.SortOrder
+  link_token_hash?: Prisma.SortOrder
 }
 
 export type one_time_tokensMinOrderByAggregateInput = {
@@ -378,6 +399,7 @@ export type one_time_tokensMinOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   expires_at?: Prisma.SortOrder
+  link_token_hash?: Prisma.SortOrder
 }
 
 export type One_time_tokensListRelationFilter = {
@@ -444,6 +466,7 @@ export type one_time_tokensCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   expires_at?: Date | string | null
+  link_token_hash?: string | null
 }
 
 export type one_time_tokensUncheckedCreateWithoutUsersInput = {
@@ -454,6 +477,7 @@ export type one_time_tokensUncheckedCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   expires_at?: Date | string | null
+  link_token_hash?: string | null
 }
 
 export type one_time_tokensCreateOrConnectWithoutUsersInput = {
@@ -494,6 +518,7 @@ export type one_time_tokensScalarWhereInput = {
   created_at?: Prisma.DateTimeFilter<"one_time_tokens"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"one_time_tokens"> | Date | string
   expires_at?: Prisma.DateTimeNullableFilter<"one_time_tokens"> | Date | string | null
+  link_token_hash?: Prisma.StringNullableFilter<"one_time_tokens"> | string | null
 }
 
 export type one_time_tokensCreateManyUsersInput = {
@@ -504,6 +529,7 @@ export type one_time_tokensCreateManyUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   expires_at?: Date | string | null
+  link_token_hash?: string | null
 }
 
 export type one_time_tokensUpdateWithoutUsersInput = {
@@ -514,6 +540,7 @@ export type one_time_tokensUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type one_time_tokensUncheckedUpdateWithoutUsersInput = {
@@ -524,6 +551,7 @@ export type one_time_tokensUncheckedUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type one_time_tokensUncheckedUpdateManyWithoutUsersInput = {
@@ -534,6 +562,7 @@ export type one_time_tokensUncheckedUpdateManyWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  link_token_hash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -547,6 +576,7 @@ export type one_time_tokensSelect<ExtArgs extends runtime.Types.Extensions.Inter
   created_at?: boolean
   updated_at?: boolean
   expires_at?: boolean
+  link_token_hash?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["one_time_tokens"]>
 
@@ -559,6 +589,7 @@ export type one_time_tokensSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   created_at?: boolean
   updated_at?: boolean
   expires_at?: boolean
+  link_token_hash?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["one_time_tokens"]>
 
@@ -571,6 +602,7 @@ export type one_time_tokensSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   created_at?: boolean
   updated_at?: boolean
   expires_at?: boolean
+  link_token_hash?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["one_time_tokens"]>
 
@@ -583,9 +615,10 @@ export type one_time_tokensSelectScalar = {
   created_at?: boolean
   updated_at?: boolean
   expires_at?: boolean
+  link_token_hash?: boolean
 }
 
-export type one_time_tokensOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "token_type" | "token_hash" | "relates_to" | "created_at" | "updated_at" | "expires_at", ExtArgs["result"]["one_time_tokens"]>
+export type one_time_tokensOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "token_type" | "token_hash" | "relates_to" | "created_at" | "updated_at" | "expires_at" | "link_token_hash", ExtArgs["result"]["one_time_tokens"]>
 export type one_time_tokensInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
@@ -610,6 +643,7 @@ export type $one_time_tokensPayload<ExtArgs extends runtime.Types.Extensions.Int
     created_at: Date
     updated_at: Date
     expires_at: Date | null
+    link_token_hash: string | null
   }, ExtArgs["result"]["one_time_tokens"]>
   composites: {}
 }
@@ -1042,6 +1076,7 @@ export interface one_time_tokensFieldRefs {
   readonly created_at: Prisma.FieldRef<"one_time_tokens", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"one_time_tokens", 'DateTime'>
   readonly expires_at: Prisma.FieldRef<"one_time_tokens", 'DateTime'>
+  readonly link_token_hash: Prisma.FieldRef<"one_time_tokens", 'String'>
 }
     
 

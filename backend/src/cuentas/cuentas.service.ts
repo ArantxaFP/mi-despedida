@@ -9,6 +9,7 @@ import { BloqueosEdicionCuentasService } from './bloqueos-edicion-cuentas.servic
 import { bloquearFilasCuentas } from './bloqueo-cuentas';
 
 import { CorreoService } from '../correo/correo.service';
+import { AvisosActivacionDespedidaService } from '../avisos-activacion-despedida/avisos-activacion-despedida.service';
 
 import { CrearSuperadministradorDto } from './dto/crear-superadministrador.dto';
 import { ActivarSuperadministradorDto } from './dto/activar-superadministrador.dto';
@@ -33,7 +34,8 @@ export class CuentasService {
         private readonly supabaseService: SupabaseService,
         private readonly configService: ConfigService,
         private readonly bloqueosEdicion: BloqueosEdicionCuentasService,
-        private readonly correoService: CorreoService
+        private readonly correoService: CorreoService,
+        private readonly avisosActivacionDespedidaService: AvisosActivacionDespedidaService
     ) { }
 
     // Consulta el rol y el estado de la cuenta autenticada.
@@ -158,6 +160,93 @@ export class CuentasService {
         return usuario.id;
     }
 
+
+
+    // --------------------------------------------------
+    // Gestión de avisos de seguridad desde superadministración
+    // --------------------------------------------------
+    // Consultar los avisos de seguridad de los administradores
+    async listarAvisosSuperadministrador(
+        autorizacion: string | undefined,
+        pagina = 1,
+        estado?: string,
+        administradorId?: string
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+        return this.avisosActivacionDespedidaService
+            .listarAvisosSuperadministrador(
+                actorId,
+                pagina,
+                estado,
+                administradorId
+            );
+    }
+
+
+    // Consultar los intentos de envío asociados a un aviso de seguridad
+    async listarIntentosAvisoSuperadministrador(
+        autorizacion: string | undefined,
+        avisoId: string,
+        pagina = 1
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+        return this.avisosActivacionDespedidaService
+            .listarIntentosAvisoSuperadministrador(
+                actorId,
+                avisoId,
+                pagina
+            );
+    }
+
+
+    // Consultar los eventos de Brevo asociados a un intento de envío
+    async listarEventosIntentoAvisoSuperadministrador(
+        autorizacion: string | undefined,
+        intentoId: string,
+        pagina = 1
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+        return this.avisosActivacionDespedidaService
+            .listarEventosIntentoAvisoSuperadministrador(
+                actorId,
+                intentoId,
+                pagina
+            );
+    }
+
+
+    // Pedir un reintento manual de envío de un aviso de seguridad
+    async solicitarReintentoManualAvisoSuperadministrador(
+        autorizacion: string | undefined,
+        avisoId: string
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+        return this.avisosActivacionDespedidaService
+            .solicitarReintentoManualSuperadministrador(
+                actorId,
+                avisoId
+            );
+    }
 
     // Consultar la auditoría individual de una cuenta desde el listado de cuentas del panel
     async listarAuditoriaCuentaSuperadministrador(
@@ -658,7 +747,7 @@ export class CuentasService {
             ]
         });
     }
-    
+
 
     // Resumen estadístico del panel de superadministración
     async obtenerResumenSuperadministracion(

@@ -1,7 +1,7 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal, effect } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
-import type { RespuestaEstadoActivacion } from '../acceso-lanzador/acceso-lanzador';
+import type { RespuestaEstadoActivacion, DatosSolicitudActivacion } from '../acceso-lanzador/acceso-lanzador';
 
 // Datos que Nest ha autorizado para la sesión actual
 export interface SesionEspacioLanzador {
@@ -34,6 +34,150 @@ export class EspacioLanzador {
 
     // Solicitar al componente de acceso una actualización manual
     readonly actualizarEstado = output<void>();
+
+    // Estados de las operaciones de activación proporcionados por el componente de acceso
+    readonly procesandoActivacion = input(false);
+    readonly mensajeActivacion = input('');
+    readonly errorActivacion = input('');
+
+    // Operaciones que se trasladan al componente responsable de las peticiones al backend
+    readonly solicitarActivacion = output<DatosSolicitudActivacion>();
+    readonly confirmarActivacion = output<string>();
+
+    // Datos introducidos en los formularios de activación
+    readonly mensajeGeneral = signal('');
+    readonly informacionCeremonia = signal('');
+
+    readonly confirmaSolicitud = signal(false);
+    readonly confirmaValidacion = signal(false);
+
+    // Identificar el contexto del formulario para no reutilizar confirmaciones de otra solicitud
+    private readonly contextoFormulario = computed(() => {
+
+        const datos = this.estadoActivacion();
+
+        return [
+            this.sesion().administradorId,
+            datos?.accionOrientativa ?? '',
+            datos?.solicitud?.id ?? ''
+        ].join('|');
+    });
+
+    // Comprobar si se puede mostrar el formulario del primer lanzador
+    readonly puedeSolicitar = computed(() => {
+
+        const datos = this.estadoActivacion();
+
+        return (
+            datos?.accionOrientativa === 'solicitar' &&
+            datos.estado === 'sin_activacion' &&
+            datos.activacionEnCurso === false &&
+            datos.disponeLanzadoresNecesarios === true
+        );
+    });
+
+    // Comprobar si se puede mostrar el formulario del segundo lanzador
+    readonly puedeConfirmar = computed(() => {
+
+        const datos = this.estadoActivacion();
+
+        return (
+            datos?.accionOrientativa === 'confirmar' &&
+            datos.estado === 'pendiente_validacion' &&
+            datos.activacionEnCurso === true &&
+            datos.esSolicitante === false &&
+            datos.solicitud !== null &&
+            datos.revisionConfirmacion !== null &&
+            datos.revisionConfirmacion !== undefined &&
+            datos.revisionConfirmacion.solicitudId === datos.solicitud.id
+        );
+    });
+
+    // Deshabilitar las operaciones mientras no se disponga de información actualizada
+    readonly accionesBloqueadas = computed(() =>
+
+        this.cargandoEstado() ||
+        this.procesandoActivacion() ||
+        !!this.errorEstado()
+    );
+
+    // Validar los datos del formulario de solicitud
+    readonly solicitudValida = computed(() =>
+
+        this.puedeSolicitar() &&
+        !this.accionesBloqueadas() &&
+        this.mensajeGeneral().trim().length > 0 &&
+        this.mensajeGeneral().length <= 5000 &&
+        this.informacionCeremonia().length <= 5000 &&
+        this.confirmaSolicitud()
+    );
+
+    // Validar la confirmación expresa del segundo lanzador
+    readonly confirmacionValida = computed(() =>
+
+        this.puedeConfirmar() &&
+        !this.accionesBloqueadas() &&
+        this.confirmaValidacion()
+    );
+
+    constructor() {
+
+        // Limpiar los formularios cuando cambia el administrador, la solicitud o la acción disponible
+        effect(() => {
+
+            this.contextoFormulario();
+
+            this.mensajeGeneral.set('');
+            this.informacionCeremonia.set('');
+
+            this.confirmaSolicitud.set(false);
+            this.confirmaValidacion.set(false);
+        });
+    }
+
+    // Trasladar la solicitud al componente que administra la sesión
+    enviarSolicitud(): void {
+
+        if (!this.solicitudValida()) {
+
+            return;
+        }
+
+        const datos: DatosSolicitudActivacion = {
+
+            mensajeGeneral: this.mensajeGeneral().trim(),
+
+            informacionCeremonia:
+                this.informacionCeremonia().trim(),
+
+            confirmaSolicitud: true
+        };
+
+        // Exigir una nueva confirmación expresa si es necesario repetir la operación
+        this.confirmaSolicitud.set(false);
+
+        this.solicitarActivacion.emit(datos);
+    }
+
+    // Trasladar la confirmación al componente que administra la sesión
+    enviarConfirmacion(): void {
+
+        const solicitudId =
+            this.estadoActivacion()?.solicitud?.id;
+
+        if (
+            !this.confirmacionValida() ||
+            !solicitudId
+        ) {
+
+            return;
+        }
+
+        // Exigir una nueva confirmación expresa si es necesario repetir la operación
+        this.confirmaValidacion.set(false);
+
+        this.confirmarActivacion.emit(solicitudId);
+    }
 
     // Nombre del estado de activación que se mostrará al lanzador
     readonly tituloEstado = computed(() => {
@@ -97,10 +241,11 @@ export class EspacioLanzador {
                 return 'Otro contacto lanzador ha solicitado la activación. ' +
                     'La solicitud está pendiente de confirmación.';
 
+            // En caso de estar en modo MVP, el período de 24 horas podría ampliarse en función de cuándo tocase hacer el envio, por ello se habla de mínimo de 24 horas
             case 'periodo_seguridad':
 
-                return 'La activación ha sido confirmada y se encuentra ' +
-                    'en el periodo de seguridad de 24 horas previas al envío de las comunicaciones de esta despedida.';
+                return 'La activación ha sido confirmada. ' +
+                    'El procesamiento de las comunicaciones de esta despedida no podrá iniciarse hasta que haya transcurrido el periodo mínimo de seguridad de 24 horas.';
 
             case 'en_procesamiento':
 

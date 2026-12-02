@@ -1810,6 +1810,8 @@ export class ContactosLanzadoresService {
                 solicitada_en: true,
                 validada_en: true,
                 procesar_desde: true,
+                mensaje_general: true,
+                informacion_ceremonia: true,
                 asignacion_solicitante: {
                     select: {
                         lanzador_id: true
@@ -1962,6 +1964,20 @@ export class ContactosLanzadoresService {
             // Información sobre los requisitos de activación
             numeroLanzadoresHabilitados,
             disponeLanzadoresNecesarios,
+
+            // Facilitar la revisión de la comunicación general solo al lanzador habilitado para confirmar la solicitud
+            revisionConfirmacion:
+                accionOrientativa === 'confirmar' &&
+                    solicitud !== null &&
+                    solicitud.estado === 'pendiente_validacion' &&
+                    typeof solicitud.mensaje_general === 'string' &&
+                    solicitud.mensaje_general.trim().length > 0
+                    ? {
+                        solicitudId: solicitud.id,
+                        mensajeGeneral: solicitud.mensaje_general,
+                        informacionCeremonia: solicitud.informacion_ceremonia
+                    }
+                    : null,
 
             accionOrientativa
         };

@@ -65,6 +65,28 @@ export interface UltimaSolicitudActivacionLanzador {
   finalizadaEn: string | null;
 }
 
+// Información que puede revisar el segundo lanzador antes de confirmar la activación
+export interface RevisionConfirmacionActivacion {
+  solicitudId: string;
+  mensajeGeneral: string;
+  informacionCeremonia: string | null;
+}
+
+// Datos introducidos por el primer lanzador
+// Se define que el mensaje general lo introduzca el primer lanzador y no se pueda modificar porque es la forma de hacer que ese mensaje esté validado por los dos lanzadores ejecutantes
+export interface DatosSolicitudActivacion {
+  mensajeGeneral: string;
+  informacionCeremonia?: string;
+  confirmaSolicitud: boolean;
+}
+
+// Resultado de una operación de solicitud o confirmación
+interface ResultadoOperacionActivacion {
+  solicitudId: string;
+  estado: string;
+  mensaje: string;
+}
+
 // Respuesta de Nest al consultar el estado de activación.
 // No contiene destinatarios ni mensajes privados.
 export interface RespuestaEstadoActivacion {
@@ -75,6 +97,9 @@ export interface RespuestaEstadoActivacion {
   solicitud: SolicitudActivacionLanzador | null;
   ultimaSolicitud: UltimaSolicitudActivacionLanzador | null;
   esSolicitante: boolean;
+  numeroLanzadoresHabilitados: number;
+  disponeLanzadoresNecesarios: boolean;
+  revisionConfirmacion: RevisionConfirmacionActivacion | null;
   accionOrientativa: 'solicitar' | 'confirmar' | 'ninguna';
 }
 
@@ -136,6 +161,11 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   readonly errorEstadoActivacion = signal('');
   readonly ultimaActualizacionEstado = signal<Date | null>(null);
 
+  // Estados de las operaciones de solicitud y confirmación de activaciones
+  readonly procesandoActivacion = signal(false);
+  readonly mensajeActivacion = signal('');
+  readonly errorActivacion = signal('');
+
   // Actualización automática del estado de activación cada 30 segundos
   private readonly intervaloEstadoActivacionMs = 30_000;
 
@@ -147,6 +177,15 @@ export class AccesoLanzador implements OnInit, OnDestroy {
 
   // Impedir iniciar nuevas consultas cuando el componente ya se ha eliminado
   private componenteDestruido = false;
+
+  // Actualizar el estado de activación cuando el lanzador vuelve a la pestaña
+  private readonly alCambiarVisibilidad = (): void => {
+
+    if (document.visibilityState === 'visible') {
+
+      void this.consultarEstadoActivacion();
+    }
+  };
 
   formularioCorreo;
   formularioCodigo;
@@ -258,6 +297,14 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       if (respuesta.status === 429) {
         throw new Error(
           'Has excedido el límite de intentos. Vuelve a intentarlo más tarde.'
+        );
+      }
+
+      if (respuesta.status === 409) {
+
+        throw new ErrorPeticionLanzador(
+          'El estado de la activación o las autorizaciones han cambiado. Consulta la información actualizada antes de continuar.',
+          respuesta.status
         );
       }
 
@@ -473,6 +520,11 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       return;
     }
 
+    document.addEventListener(
+      'visibilitychange',
+      this.alCambiarVisibilidad
+    );
+
     void this.recuperarSesion();
   }
 
@@ -532,11 +584,10 @@ export class AccesoLanzador implements OnInit, OnDestroy {
     void this.consultarEstadoActivacion();
 
     this.temporizadorEstadoActivacion = setInterval(
-      () => {
-        void this.consultarEstadoActivacion();
-      },
+      this.alCambiarVisibilidad,
       this.intervaloEstadoActivacionMs
     );
+
   }
 
 
@@ -552,8 +603,9 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       !token ||
       !sesionActual ||
       this.cargandoEstadoActivacion() ||
+      this.procesandoActivacion() ||
       this.cerrandoSesion() ||
-      this.componenteDestruido 
+      this.componenteDestruido
     ) {
       return;
     }
@@ -657,6 +709,196 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   }
 
 
+  // -------------------------------------------------------------
+  // Solicitud y confirmación de la activación de una despedida
+  // -------------------------------------------------------------
+
+  // Solicitar expresamente la activación como primer contacto lanzador
+  async solicitarActivacion(
+    datos: DatosSolicitudActivacion
+  ): Promise<void> {
+
+    const estado = this.estadoActivacion();
+
+    const mensajeGeneral = datos.mensajeGeneral.trim();
+
+    const informacionCeremonia =
+      datos.informacionCeremonia?.trim() || '';
+
+    if (
+      estado?.accionOrientativa !== 'solicitar' ||
+      estado.estado !== 'sin_activacion' ||
+      estado.activacionEnCurso ||
+      estado.disponeLanzadoresNecesarios !== true ||
+      datos.confirmaSolicitud !== true ||
+      !mensajeGeneral ||
+      mensajeGeneral.length > 5000 ||
+      informacionCeremonia.length > 5000
+    ) {
+
+      return;
+    }
+
+    await this.ejecutarOperacionActivacion(
+      'acceso/activacion/solicitar',
+      {
+        mensajeGeneral,
+        ...(informacionCeremonia
+          ? { informacionCeremonia }
+          : {}),
+        confirmaSolicitud: true
+      },
+      'pendiente_validacion'
+    );
+  }
+
+
+  // Confirmar expresamente la solicitud registrada por otro contacto lanzador
+  async confirmarActivacion(
+    solicitudId: string
+  ): Promise<void> {
+
+    const estado = this.estadoActivacion();
+
+    if (
+      estado?.accionOrientativa !== 'confirmar' ||
+      estado.estado !== 'pendiente_validacion' ||
+      estado.activacionEnCurso !== true ||
+      estado.esSolicitante ||
+      estado.solicitud?.id !== solicitudId ||
+      estado.revisionConfirmacion?.solicitudId !== solicitudId
+    ) {
+
+      return;
+    }
+
+    await this.ejecutarOperacionActivacion(
+      'acceso/activacion/confirmar',
+      {
+        solicitudId,
+        confirmaValidacion: true
+      },
+      'periodo_seguridad',
+      solicitudId
+    );
+  }
+
+
+  // Ejecutar una operación de activación utilizando la sesión temporal del lanzador.
+  // No se envían identificadores de administradores ni de lanzadores para determinar la autorización.
+  // Nest identifica al lanzador y al administrador mediante el token de sesión.
+  private async ejecutarOperacionActivacion(
+
+    ruta: string,
+
+    cuerpo: Record<string, unknown>,
+
+    estadoEsperado:
+      'pendiente_validacion' |
+      'periodo_seguridad',
+
+    solicitudEsperada?: string
+
+  ): Promise<void> {
+
+    const token = this.tokenSesion();
+
+    if (
+      !token ||
+      !this.sesion() ||
+      this.pantalla() !== 'sesion' ||
+      this.componenteDestruido ||
+      this.procesandoActivacion() ||
+      this.cargandoEstadoActivacion() ||
+      this.cerrandoSesion() ||
+      this.cargando() ||
+      this.errorEstadoActivacion()
+    ) {
+
+      return;
+    }
+
+    this.procesandoActivacion.set(true);
+    this.mensajeActivacion.set('');
+    this.errorActivacion.set('');
+
+    try {
+
+      const resultado =
+        await this.peticion<ResultadoOperacionActivacion>(
+          ruta,
+          'POST',
+          cuerpo,
+          token
+        );
+
+      // No aplicar respuestas de sesiones anteriores
+      if (
+        this.componenteDestruido ||
+        this.tokenSesion() !== token ||
+        this.pantalla() !== 'sesion'
+      ) {
+
+        return;
+      }
+
+      if (
+        !resultado ||
+        typeof resultado.solicitudId !== 'string' ||
+        resultado.estado !== estadoEsperado ||
+        (
+          solicitudEsperada !== undefined &&
+          resultado.solicitudId !== solicitudEsperada
+        )
+      ) {
+
+        throw new Error(
+          'No se ha podido confirmar el resultado de la operación.'
+        );
+      }
+
+      this.mensajeActivacion.set(
+
+        estadoEsperado === 'pendiente_validacion'
+
+          ? 'La solicitud se ha registrado correctamente y está pendiente de una segunda validación.'
+
+          : 'La activación se ha confirmado correctamente y ha comenzado el periodo de seguridad.'
+      );
+
+    } catch (error) {
+
+      if (
+        this.componenteDestruido ||
+        this.tokenSesion() !== token
+      ) {
+
+        return;
+      }
+
+      this.errorActivacion.set(
+        error instanceof Error
+          ? error.message
+          : 'No se ha podido confirmar el resultado de la operación.'
+      );
+
+    } finally {
+
+      this.procesandoActivacion.set(false);
+    }
+
+    // Consultar siempre el estado real después de la operación.
+    // Una petición puede haberse completado aunque el navegador no haya recibido su respuesta.
+    if (
+      !this.componenteDestruido &&
+      this.tokenSesion() === token &&
+      this.pantalla() === 'sesion'
+    ) {
+
+      await this.consultarEstadoActivacion();
+    }
+  }
+
   // Detener las consultas automáticas y limpiar el estado local
   private detenerActualizacionEstadoActivacion(): void {
 
@@ -674,13 +916,20 @@ export class AccesoLanzador implements OnInit, OnDestroy {
     this.cargandoEstadoActivacion.set(false);
     this.errorEstadoActivacion.set('');
     this.ultimaActualizacionEstado.set(null);
+
+    this.mensajeActivacion.set('');
+    this.errorActivacion.set('');
+
   }
 
 
   // Cerrar la sesión de lanzador
   async cerrarSesion(): Promise<void> {
 
-    if (this.cargando()) return;
+    if (
+        this.cargando() ||
+        this.procesandoActivacion()
+    ) return;
 
     const token = this.tokenSesion();
     if (!token) return;
@@ -725,7 +974,10 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   // Volver al formulario inicial
   volverAlCorreo(): void {
 
-    if (this.cargando()) return;
+    if (
+      this.cargando() ||
+      this.procesandoActivacion()
+    ) return;
 
     this.errorAcceso.set('');
     this.administradores.set([]);
@@ -779,6 +1031,11 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   ngOnDestroy(): void {
 
     this.componenteDestruido = true;
+
+    document.removeEventListener(
+      'visibilitychange',
+      this.alCambiarVisibilidad
+    );
 
     this.detenerActualizacionEstadoActivacion();
 

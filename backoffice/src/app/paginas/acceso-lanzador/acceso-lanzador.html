@@ -99,7 +99,6 @@
       </div>
 
 
-
       <!-- Formulario de verificación del código de acceso -->
       <div id="seccion-codigo-lanzador">
         <form id="formulario-codigo-lanzador" class="formulario-acceso" [formGroup]="formularioCodigo"
@@ -137,8 +136,6 @@
 
           </button>
 
-
-
         </form>
       </div>
 
@@ -169,7 +166,6 @@
         Has verificado tu correo electrónico.
         Selecciona la persona para la que quieres actuar como contacto lanzador.
       </p>
-
 
       <div class="acceso-lanzador__opciones">
 
@@ -215,23 +211,21 @@
         </p>
       </div>
 
-
       <app-espacio-lanzador [sesion]="datosSesion" [estadoActivacion]="estadoActivacion()"
         [cargandoEstado]="cargandoEstadoActivacion() || cerrandoSesion()" [errorEstado]="errorEstadoActivacion()"
-        [ultimaActualizacion]="ultimaActualizacionEstado()" (actualizarEstado)="consultarEstadoActivacion()" />
+        [ultimaActualizacion]="ultimaActualizacionEstado()" [procesandoActivacion]="procesandoActivacion()"
+        [mensajeActivacion]="mensajeActivacion()" [errorActivacion]="errorActivacion()"
+        (actualizarEstado)="consultarEstadoActivacion()" (solicitarActivacion)="solicitarActivacion($event)"
+        (confirmarActivacion)="confirmarActivacion($event)" />
 
-      }
-
-
-
-      <button class="boton-principal" type="button" (click)="cerrarSesion()" [disabled]="cargando()">
-
+      <button class="boton-principal" type="button" (click)="cerrarSesion()"
+        [disabled]="cargando() || procesandoActivacion()">
         {{ cargando()
         ? 'Cerrando sesión...'
         : 'Cerrar sesión de lanzador' }}
-
       </button>
 
+      }
       }
 
       <div class="enlaces-acceso">

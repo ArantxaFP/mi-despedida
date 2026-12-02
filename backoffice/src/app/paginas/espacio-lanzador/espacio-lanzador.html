@@ -26,7 +26,7 @@
             </h3>
 
             <button id="boton-actualizar-estado-activacion" class="espacio-lanzador__actualizar" type="button"
-                (click)="actualizarEstado.emit()" [disabled]="cargandoEstado()">
+                (click)="actualizarEstado.emit()" [disabled]="cargandoEstado() || procesandoActivacion()">
 
                 {{ cargandoEstado()
                 ? 'Actualizando...'
@@ -88,7 +88,7 @@
             ) {
 
             <p>
-                <strong>Fin del periodo de seguridad:</strong>
+                <strong>Fin del periodo mínimo de seguridad:</strong>
                 {{ solicitud.procesarDesde | date:'dd/MM/yyyy HH:mm' }}
             </p>
 
@@ -123,48 +123,207 @@
 
     </section>
 
-    <!-- OJO las acciones dependerán del estado real de activación que proporciona Nest -->
-    <!-- Pendiente implementar las operaciones de solicitud y confirmación en el backend -->
+    <!-- Las acciones disponibles dependen del estado y de las autorizaciones comprobadas por Nest -->
+
     <div class="espacio-lanzador__acciones">
 
+        <!-- SOLICITUD DEL PRIMER CONTACTO LANZADOR -->
         <article class="espacio-lanzador__accion">
 
             <h3>Solicitar una activación</h3>
 
             <p>
-                El primer lanzador podrá redactar una comunicación
-                general e introducir la información de la despedida.
-                La solicitud necesitará la confirmación expresa de otro lanzador autorizado por <strong>{{
-                    sesion().administradorNombre }}</strong>.
+                El primer lanzador deberá redactar una comunicación general e introducir, si dispone de ella, la
+                información sobre el velatorio o la ceremonia.
             </p>
 
-            <!-- OJO Pendiente del servicio de activaciones -->
+            @if (puedeSolicitar()) {
+
+            <form class="espacio-lanzador__formulario" (submit)="$event.preventDefault(); enviarSolicitud()">
+
+                <fieldset [disabled]="accionesBloqueadas()">
+
+                    <legend>Información de la despedida</legend>
+
+                    <label for="mensaje-general-activacion">
+                        Comunicación general (obligatoria)
+                    </label>
+
+                    <textarea id="mensaje-general-activacion" rows="8" maxlength="5000" required
+                        [value]="mensajeGeneral()" (input)="mensajeGeneral.set(campoMensaje.value)"
+                        #campoMensaje></textarea>
+
+                    <small>
+                        {{ mensajeGeneral().length }} de 5000 caracteres
+                    </small>
+
+                    <label for="informacion-ceremonia">
+                        Información del velatorio o ceremonia (opcional)
+                    </label>
+
+                    <textarea id="informacion-ceremonia" rows="5" maxlength="5000" [value]="informacionCeremonia()"
+                        (input)="informacionCeremonia.set(campoCeremonia.value)" #campoCeremonia></textarea>
+
+                    <small>
+                        {{ informacionCeremonia().length }} de 5000 caracteres
+                    </small>
+
+                    <p class="espacio-lanzador__aviso">
+
+                        La solicitud restringirá el acceso del administrador a sus datos privados y necesitará la
+                        confirmación de otro lanzador autorizado.
+
+                        <!-- En caso de estar en modo MVP, el período de 24 horas podría ampliarse en función de cuándo tocase hacer el envio, por ello se habla de mínimo de 24 horas -->
+                        No se iniciará el envío de las comunicaciones hasta que otro contacto lanzador confirme la
+                        activación y haya transcurrido el periodo mínimo de seguridad de 24 horas.
+
+                    </p>
+
+                    <label class="espacio-lanzador__confirmacion" for="confirmar-solicitud-activacion">
+
+                        <input type="checkbox" id="confirmar-solicitud-activacion" [checked]="confirmaSolicitud()"
+                            (change)="confirmaSolicitud.set(campoConfirmacionSolicitud.checked)"
+                            #campoConfirmacionSolicitud>
+
+                        <span>
+                            Confirmo que {{ sesion().administradorNombre }} ha fallecido y solicito expresamente la
+                            activación de su despedida como era su deseo.
+                        </span>
+
+                    </label>
+
+                    <button type="submit" [disabled]="!solicitudValida()">
+
+                        {{ procesandoActivacion()
+                        ? 'Registrando solicitud...'
+                        : 'Solicitar activación' }}
+
+                    </button>
+
+                </fieldset>
+
+            </form>
+
+            } @else {
+
+            <p class="espacio-lanzador__aviso">
+                Esta operación no está disponible en el estado actual.
+            </p>
+
             <button type="button" disabled>
                 Solicitar activación
             </button>
 
+            }
+
         </article>
 
+
+        <!-- CONFIRMACIÓN DEL SEGUNDO CONTACTO LANZADOR -->
         <article class="espacio-lanzador__accion">
 
             <h3>Confirmar una activación</h3>
 
             <p>
-                El segundo contacto lanzador podrá revisar la comunicación general y
-                confirmarla si existe una solicitud pendiente presentada por otro lanzador autorizado distinto de él.
+                El segundo contacto lanzador deberá revisar la comunicación general y confirmar expresamente la
+                solicitud realizada por el anterior lanzador autorizado.
             </p>
 
-            <!-- OJO Pendiente del servicio de activaciones -->
+            @if (puedeConfirmar()) {
+
+            @if (estadoActivacion()?.revisionConfirmacion; as revision) {
+
+            <div class="espacio-lanzador__revision">
+
+                <h4>Comunicación general</h4>
+
+                <p class="espacio-lanzador__texto-revision">
+                    {{ revision.mensajeGeneral }}
+                </p>
+
+                <h4>Información del velatorio o ceremonia en caso de haberla</h4>
+
+                <p class="espacio-lanzador__texto-revision">
+
+                    {{ revision.informacionCeremonia
+                    || 'No se ha facilitado información adicional.' }}
+
+                </p>
+
+            </div>
+
+            <form class="espacio-lanzador__formulario" (submit)="$event.preventDefault(); enviarConfirmacion()">
+
+                <fieldset [disabled]="accionesBloqueadas()">
+
+                    <legend>Confirmación de la activación</legend>
+
+                    <!-- En caso de estar en modo MVP, el período de 24 horas podría ampliarse en función de cuándo tocase hacer el envio, por ello se habla de mínimo de 24 horas -->
+                    <p>
+                        Una vez confirmada la activación, comenzará el periodo mínimo de seguridad de 24 horas.
+                    </p>
+
+                    <label class="espacio-lanzador__confirmacion" for="confirmar-segunda-validacion">
+
+                        <input type="checkbox" id="confirmar-segunda-validacion" [checked]="confirmaValidacion()"
+                            (change)="confirmaValidacion.set(campoConfirmacionValidacion.checked)"
+                            #campoConfirmacionValidacion>
+
+                        <span>
+                            Confirmo que {{ sesion().administradorNombre }} ha fallecido, que he revisado la
+                            comunicación
+                            general y que deseo confirmar expresamente la activación de su despedida como era su deseo.
+                        </span>
+
+                    </label>
+
+                    <button type="submit" [disabled]="!confirmacionValida()">
+
+                        {{ procesandoActivacion()
+                        ? 'Confirmando activación...'
+                        : 'Confirmar activación' }}
+
+                    </button>
+
+                </fieldset>
+
+            </form>
+
+            }
+
+            } @else {
+
+            <p class="espacio-lanzador__aviso">
+                Esta operación no está disponible en el estado actual.
+            </p>
+
             <button type="button" disabled>
                 Confirmar activación
             </button>
+
+            }
 
         </article>
 
     </div>
 
+
+    <!-- RESULTADO DE LAS OPERACIONES DE ACTIVACIÓN -->
+
+    @if (mensajeActivacion()) {
+
     <p class="espacio-lanzador__aviso" role="status">
-        Las operaciones de solicitud y confirmación de activación todavía no están habilitadas.
+        {{ mensajeActivacion() }}
     </p>
+
+    }
+
+    @if (errorActivacion()) {
+
+    <p class="espacio-lanzador__estado-error" role="alert">
+        {{ errorActivacion() }}
+    </p>
+
+    }
 
 </section>

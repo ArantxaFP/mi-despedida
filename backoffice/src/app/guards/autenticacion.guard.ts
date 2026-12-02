@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Autenticacion } from '../servicios/autenticacion';
 import { configuracionBackend } from '../configuracion/backend';
 
-export const autenticacionGuard: CanActivateFn = async () => {
+export const autenticacionGuard: CanActivateFn = async (ruta) => {
 
     const autenticacion = inject(Autenticacion);
     const router = inject(Router);
@@ -53,12 +53,50 @@ export const autenticacionGuard: CanActivateFn = async () => {
             const datos: {
                 rol: string;
                 estado: string;
+                accesoRestringido: boolean;
+                estadoActivacion: string | null;
+                permiteCancelarActivacion: boolean;
             } = await respuesta.json();
+
+            // No permitir el acceso si el backend no devuelve la información necesaria para determinar las restricciones
+            if (
+                typeof datos.rol !== 'string' ||
+                typeof datos.estado !== 'string' ||
+                typeof datos.accesoRestringido !== 'boolean'
+            ) {
+
+                throw new Error(
+                    'El servidor no ha devuelto información de acceso válida.'
+                );
+            }
 
             return datos;
         };
 
         const acceso = await consultarAcceso();
+
+        // Determinar si la ruta solicitada pertenece al espacio de acceso restringido
+        const solicitaEspacioRestringido =
+            ruta.data['soloAccesoRestringido'] === true;
+
+
+        // Redirigir al administrador según las restricciones confirmadas por NestJS
+        const resolverAccesoAdministrador = (
+            accesoRestringido: boolean
+        ) => {
+
+            if (accesoRestringido) {
+
+                return solicitaEspacioRestringido
+                    ? true
+                    : router.createUrlTree(['/estado-despedida']);
+            }
+
+            return solicitaEspacioRestringido
+                ? router.createUrlTree(['/panel/dashboard'])
+                : true;
+        };
+
 
         // Los superadministradores no pueden acceder a las páginas del administrador.
         // Tampoco deben ejecutar la sincronización ordinaria para no machacar datos.
@@ -75,12 +113,15 @@ export const autenticacionGuard: CanActivateFn = async () => {
             return router.createUrlTree(['/acceso']);
         }
 
-        // Administrador con cuenta activa
+        // Administrador con cuenta activa.
+        // El estado activo no implica acceso ordinario al panel.
         if (
             acceso?.rol === 'administrador' &&
             acceso.estado === 'activa'
         ) {
-            return true;
+            return resolverAccesoAdministrador(
+                acceso.accesoRestringido
+            );
         }
 
         // No reactivar cuentas suspendidas, de baja o finalizadas
@@ -106,7 +147,9 @@ export const autenticacionGuard: CanActivateFn = async () => {
             accesoFinal?.rol === 'administrador' &&
             accesoFinal.estado === 'activa'
         ) {
-            return true;
+            return resolverAccesoAdministrador(
+                accesoFinal.accesoRestringido
+            );
         }
 
 

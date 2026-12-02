@@ -8,6 +8,9 @@ import { configuracionBackend } from '../../configuracion/backend';
 interface DatosAcceso {
   rol: string;
   estado: string;
+  accesoRestringido: boolean;
+  estadoActivacion: string | null;
+  permiteCancelarActivacion: boolean;
 }
 
 @Component({
@@ -41,18 +44,36 @@ export class Acceso {
     contrasena: ['', [Validators.required]]
   });
 
-  
+
   constructor() {
     const estado = this.ruta.snapshot.queryParamMap.get('estadoCuenta');
-  
+
     if (estado === 'suspendida') {
+
       this.mensajeAcceso.set('Tu cuenta está suspendida.');
+
     } else if (estado === 'baja') {
+
       this.mensajeAcceso.set('Tu cuenta está dada de baja.');
+
+    } else if (
+      estado === 'finalizada' ||
+      estado === 'finalizada_con_incidencias'
+    ) {
+
+      this.mensajeAcceso.set(
+        'Tu cuenta ha finalizado y ya no permite acceder al espacio privado.'
+      );
+
+    } else if (estado === 'verificacion_no_disponible') {
+
+      this.mensajeAcceso.set(
+        'No se ha podido verificar el acceso a tu cuenta. Inténtalo de nuevo.'
+      );
     }
   }
-  
-  
+
+
   cambiarVisibilidadContrasena(): void {
     this.contrasenaVisible = !this.contrasenaVisible;
   }
@@ -90,7 +111,8 @@ export class Acceso {
 
     if (
       typeof datos.rol !== 'string' ||
-      typeof datos.estado !== 'string'
+      typeof datos.estado !== 'string' ||
+      typeof datos.accesoRestringido !== 'boolean'
     ) {
       throw new Error('La respuesta de acceso no es válida.');
     }
@@ -134,7 +156,16 @@ export class Acceso {
       try {
         const accesoInicial = await this.consultarAccesoActual();
 
-        if (accesoInicial?.rol === 'superadministrador') {
+        // Una cuenta activa con restricciones debe acceder directamente al espacio de estado de la despedida
+        if (
+          accesoInicial?.rol === 'administrador' &&
+          accesoInicial.estado === 'activa' &&
+          accesoInicial.accesoRestringido === true
+        ) {
+
+          destinoPanel = '/estado-despedida';
+
+        } else if (accesoInicial?.rol === 'superadministrador') {
 
           // Los superadministradores tienen un procedimiento propio de activación mediante invitación.
           // No ejecutar sincronizarCuenta() para estas cuentas.
@@ -193,7 +224,9 @@ export class Acceso {
             return;
           }
 
-          destinoPanel = '/panel/dashboard';
+          destinoPanel = accesoFinal.accesoRestringido
+            ? '/estado-despedida'
+            : '/panel/dashboard';
         }
 
       } catch {

@@ -5,6 +5,21 @@ import { AvisosActivacionDespedidaService } from '../avisos-activacion-despedida
 import { ComunicacionesDespedidaService } from '../comunicaciones-despedida/comunicaciones-despedida.service';
 import { RetencionDatosService } from '../retencion-datos-historico/retencion-datos.service';
 
+// -------------------------------------------------------------
+// Programación externa y optimización de recursos del MVP
+// -------------------------------------------------------------
+// Supabase Cron realiza las comprobaciones periódicas directamente sobre Postgre para evitar peticiones innecesarias al backend.
+// El backend solo recibe peticiones programadas cuando existen operaciones pendientes cuyo plazo de ejecución se ha alcanzado.
+// En el MVP, las comprobaciones ordinarias se realizan cada minuto entre las 07:00 am y las 02:00 am del día siguiente, utilizando la zona horaria de Barcelona.
+// Durante la pausa nocturna se realiza una comprobación extraordinaria a las 03:30 am para reducir el retraso de las operaciones pendientes.
+// La retención de datos se comprueba diariamente a las 03:00 am y solo genera peticiones al backend cuando existen registros vencidos.
+// La limpieza del historial técnico de Cron se ejecuta directamente en Postgre a las 03:30 am y no requiere la intervención del backend.
+// Estas restricciones horarias se aplican para optimizar el consumo de recursos de los planes gratuitos de Supabase y Render.
+// La programación externa no modifica los periodos mínimos de seguridad ni los intervalos mínimos entre reintentos.
+// El horario de procesamiento programado no restringe el acceso a la aplicación ni la recepción de webhooks de Brevo.
+// La configuración horaria reside en Supabase Cron y no en este controlador.
+// En el modo completo se podría eliminar la pausa nocturna para permitir el procesamiento continuo durante las 24 horas del día.
+
 @Controller('tareas-programadas')
 export class TareasProgramadasController {
 
@@ -104,7 +119,6 @@ export class TareasProgramadasController {
     ) {
 
         this.comprobarAutorizacion(secreto);
-
 
         const avisosHabilitados =
 

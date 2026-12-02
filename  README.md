@@ -200,6 +200,39 @@ mi-despedida/
 
 **AVISO IMPORTANTE:** De todos los servicios externos se está usando la versión gratuita por lo que hay limitaciones y se requiere precaución en su uso así como paciencia si en el inicio de la prueba se requiere de un leve tiempo de espera.
 
+Por esta limitación de los servicios gratuitos, se ha implementado una versión MVP con una serie de limitaciones:
+
+## Tareas programadas y limitaciones del MVP
+El backend utiliza Supabase Cron como mecanismo externo de programación de tareas, evitando depender de temporizadores internos de NestJS o de la disponibilidad permanente de una instancia de Render.
+
+### Programación
+| Tarea                                  | Horario                                     |
+|----------------------------------------|---------------------------------------------|
+| Comprobación ordinaria de despedidas   | Cada minuto de 07:00 a 02:00, Europe/Madrid |
+| Pausa nocturna                         | De 02:00 a 07:00, Europe/Madrid             |
+| Comprobación extraordinaria            | 03:30 GMT                                   |
+| Retención de datos                     | 03:00 GMT                                   |
+| Limpieza del historial técnico de Cron | 03:30 GMT                                   |
+
+Supabase solo realiza peticiones al backend cuando existen operaciones pendientes que deben procesarse.
+
+Las peticiones se realizan mediante `pg_net` y se autentican mediante un secreto almacenado en Supabase Vault y en las variables de entorno del backend.
+
+### Endpoints
+- `POST /tareas-programadas/procesar-despedidas`
+- `POST /tareas-programadas/procesar-retencion`
+
+### Variables de habilitación
+- `AVISOS_ACTIVACION_AUTOMATICOS`
+- `COMUNICACIONES_DESPEDIDA_AUTOMATICAS`
+- `PURGA_DATOS_AUTOMATICA`
+
+La programación horaria del MVP responde a las limitaciones de los planes gratuitos de Supabase y Render. 
+No reduce los plazos mínimos de seguridad ni los intervalos entre reintentos, aunque puede retrasar su ejecución.
+
+La versión completa contempla el procesamiento continuo durante las 24 horas del día.
+
+
 © Aránzazu Fernández Pérez
 Reservados todos los derechos. Está prohibido la reproducción total o parcial de esta obra por cualquier medio o procedimiento, comprendidos la impresión, la reprografía, el microfilme, el tratamiento informático o cualquier otro sistema, así como la distribución de ejemplares mediante alquiler y préstamo, sin la autorización escrita del autor o de los límites que autorice la Ley de Propiedad Intelectual.
 

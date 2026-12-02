@@ -13,6 +13,51 @@ export interface BloqueoEdicionCuenta {
     };
 }
 
+// Estados operativos de la activación de una despedida
+export type EstadoActivacionAdministrador =
+    | 'sin_activacion'
+    | 'pendiente_validacion'
+    | 'periodo_seguridad'
+    | 'en_procesamiento'
+    | 'con_incidencias';
+
+// Información operativa de la solicitud de activación
+export interface SolicitudActivacionAdministrador {
+    id: string;
+    estado: string;
+    solicitada_en: string;
+    validada_en: string | null;
+    procesar_desde: string | null;
+    procesamiento_iniciado_en: string | null;
+}
+
+// Información de la última solicitud de activación
+export interface UltimaSolicitudActivacionAdministrador {
+    id: string;
+    estado: string;
+    solicitada_en: string;
+    validada_en: string | null;
+    cancelada_en: string | null;
+    finalizada_en: string | null;
+}
+
+// Respuesta del backend al consultar el estado de la propia despedida
+export interface EstadoDespedidaAdministrador {
+    activacionEnCurso: boolean;
+    estado: EstadoActivacionAdministrador;
+    solicitud: SolicitudActivacionAdministrador | null;
+    ultimaSolicitud: UltimaSolicitudActivacionAdministrador | null;
+    permiteCancelar: boolean;
+}
+
+// Resultado de la cancelación expresa de una activación
+export interface ResultadoCancelacionActivacion {
+    solicitudId: string;
+    estado: 'cancelada';
+    canceladaEn: string;
+    mensaje: string;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -652,6 +697,89 @@ export class Autenticacion {
                 conflicto: false
             };
         }
+    }
+
+    // -------------------------------------------------------------
+    // Consulta y cancelación de la activación de la propia despedida
+    // -------------------------------------------------------------
+
+    // Consultar exclusivamente la información operativa autorizada de la despedida
+    async consultarEstadoMiDespedida(): Promise<EstadoDespedidaAdministrador> {
+
+        const token = await this.obtenerTokenAcceso();
+
+        if (!token) {
+            throw new Error('No existe una sesión válida.');
+        }
+
+        const respuesta = await fetch(
+            `${configuracionBackend.url}/cuentas/perfil/activacion`,
+            {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: 'no-store'
+            }
+        );
+
+        if (!respuesta.ok) {
+            throw new Error(
+                'No se ha podido consultar el estado de tu despedida.'
+            );
+        }
+
+        return await respuesta.json();
+    }
+
+
+    // Solicitar la cancelación expresa de la activación al backend.
+    // Nest comprueba la identidad del titular y el estado de la solicitud dentro de una transacción.
+    async cancelarMiDespedida(
+        solicitudId: string
+    ): Promise<ResultadoCancelacionActivacion> {
+
+        const token = await this.obtenerTokenAcceso();
+
+        if (!token) {
+            throw new Error('No existe una sesión válida.');
+        }
+
+        const respuesta = await fetch(
+            `${configuracionBackend.url}/cuentas/perfil/activacion/cancelar`,
+            {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    solicitudId,
+                    confirmaCancelacion: true
+                }),
+                cache: 'no-store'
+            }
+        );
+
+        if (respuesta.status === 409) {
+            throw new Error(
+                'Esta activación ya no puede cancelarse en su estado actual.'
+            );
+        }
+
+        if (respuesta.status === 401 || respuesta.status === 403) {
+            throw new Error(
+                'Tu sesión o el estado de tu cuenta no permiten cancelar esta activación.'
+            );
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(
+                'No se ha podido confirmar la cancelación. Actualiza el estado antes de volver a intentarlo.'
+            );
+        }
+
+        return await respuesta.json();
     }
 
     // Cambiar el correo únicamente cuando el backend permite el acceso ordinario a la cuenta

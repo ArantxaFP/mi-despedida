@@ -58,8 +58,9 @@ export class EstructuraPanel implements OnInit, OnDestroy {
       });
 
 
-    // El panel comprueba si la cuenta está suspendida cada 30 segundos.
-    // Útil también para mantener el servidor despierto mientras esté el panel visible.  
+    // Comprobar periódicamente el estado y las restricciones de acceso de la cuenta.
+    // Las consultas solo se realizan mientras el panel permanece visible para evitar peticiones innecesarias al backend.
+    // Esta comprobación responde a necesidades de seguridad y no tiene como finalidad mantener Render activo.
     if (!this.esSuperadmin) {
       void this.comprobarEstadoCuenta();
 
@@ -75,33 +76,103 @@ export class EstructuraPanel implements OnInit, OnDestroy {
   }
 
   private async comprobarEstadoCuenta(): Promise<void> {
-    if (this.destruido || this.comprobandoEstado) {
+
+    if (
+      this.destruido ||
+      this.comprobandoEstado
+    ) {
       return;
     }
 
     this.comprobandoEstado = true;
 
     try {
-      const acceso = await this.autenticacion.obtenerMiAcceso();
 
-      if (
-        this.destruido ||
-        (acceso?.estado !== 'suspendida' && acceso?.estado !== 'baja')
-      ) {
+      const acceso =
+        await this.autenticacion.obtenerMiAcceso();
+
+      if (this.destruido) {
         return;
       }
 
-      try {
-        await this.autenticacion.cerrarSesion();
-      } finally {
-        if (!this.destruido) {
-          await this.router.navigate(['/acceso'], {
-            queryParams: { estadoCuenta: acceso.estado },
+
+      // Si no se puede verificar el acceso, no mantener visible el espacio privado
+      if (!acceso) {
+
+        await this.router.navigate(
+          ['/acceso'],
+          {
+            queryParams: {
+              estadoCuenta: 'verificacion_no_disponible'
+            },
             replaceUrl: true
-          });
-        }
+          }
+        );
+
+        return;
       }
+
+
+      // Impedir que una cuenta que ya no está activa conserve abierto el panel ordinario
+      if (
+        acceso.estado !== 'activa' ||
+        acceso.rol !== 'administrador'
+      ) {
+
+        try {
+
+          await this.autenticacion.cerrarSesion();
+
+        } finally {
+
+          if (!this.destruido) {
+
+            await this.router.navigate(
+              ['/acceso'],
+              {
+                queryParams: {
+                  estadoCuenta: acceso.estado
+                },
+                replaceUrl: true
+              }
+            );
+          }
+        }
+
+        return;
+      }
+
+
+      // Abandonar el panel ordinario cuando se detecta una activación en curso
+      if (acceso.accesoRestringido === true) {
+
+        await this.router.navigateByUrl(
+          '/estado-despedida',
+          {
+            replaceUrl: true
+          }
+        );
+
+        return;
+      }
+
+
+      // Rechazar respuestas que no permitan determinar las restricciones reales de la cuenta
+      if (acceso.accesoRestringido !== false) {
+
+        await this.router.navigate(
+          ['/acceso'],
+          {
+            queryParams: {
+              estadoCuenta: 'verificacion_no_disponible'
+            },
+            replaceUrl: true
+          }
+        );
+      }
+
     } finally {
+
       this.comprobandoEstado = false;
     }
   }

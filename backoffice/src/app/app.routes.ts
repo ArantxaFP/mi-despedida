@@ -50,6 +50,21 @@ export const routes: Routes = [
         .then(m => m.ActivarSuperadmin)
   },
 
+
+  // Espacio restringido para la activación de la despedida.
+  // No utiliza la estructura ordinaria del panel ni carga los componentes que consultan datos privados.
+  {
+    path: 'estado-despedida',
+    canActivate: [autenticacionGuard],
+    data: {
+      soloAccesoRestringido: true
+    },
+    loadComponent: () =>
+      import('./paginas/estado-despedida/estado-despedida')
+        .then(m => m.EstadoDespedida)
+  },
+
+
   {
     path: 'panel',
     component: EstructuraPanel,

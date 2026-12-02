@@ -1,0 +1,243 @@
+<div class="estado-despedida">
+
+    <!-- CABECERA DEL ESPACIO RESTRINGIDO -->
+    <header class="estado-despedida__cabecera">
+
+        <span class="estado-despedida__marca">
+            MI DESPEDIDA
+        </span>
+
+        <button type="button" class="panel__boton" (click)="cerrarSesion()"
+            [disabled]="cerrandoSesion() || cancelando()">
+
+            {{ cerrandoSesion()
+            ? 'Cerrando sesión...'
+            : 'Cerrar sesión' }}
+
+        </button>
+
+    </header>
+
+
+    <main class="panel-pagina estado-despedida__contenido">
+
+        <!-- INFORMACIÓN SOBRE LA RESTRICCIÓN DE ACCESO -->
+        <section class="panel-pagina__bloque panel-pagina__cabecera" aria-labelledby="titulo-estado-despedida">
+
+            <h1 id="titulo-estado-despedida">
+                Estado de tu despedida
+            </h1>
+
+            <p>
+                Se ha solicitado la activación de tu despedida. <br>
+                Por motivos de privacidad y seguridad, el acceso a los datos de tu cuenta está restringido.
+            </p>
+
+            <p>
+                Desde este espacio puedes consultar el estado de la activación y cancelarla mientras no se haya iniciado
+                el procesamiento de las comunicaciones.
+            </p>
+
+        </section>
+
+
+        <!-- INFORMACIÓN OPERATIVA DE LA ACTIVACIÓN -->
+        <section class="panel-pagina__bloque" aria-labelledby="titulo-activacion-actual">
+
+            <h2 id="titulo-activacion-actual">
+                Activación actual
+            </h2>
+
+            @if (cargando() && !estadoDespedida()) {
+
+            <p role="status">
+                Consultando el estado de tu despedida...
+            </p>
+
+            }
+
+            @if (estadoDespedida(); as datos) {
+
+            <p class="panel-pagina__mensaje" role="status">
+                {{ etiquetaEstado() }}
+            </p>
+
+            @switch (datos.estado) {
+
+            @case ('pendiente_validacion') {
+
+            <p>
+                Un contacto lanzador ha solicitado la activación. <br>
+                Todavía es necesaria la confirmación de otro lanzador autorizado.
+            </p>
+
+            }
+
+            @case ('periodo_seguridad') {
+
+            <p>
+                La activación ha sido confirmada. <br>
+                Antes de iniciar el procesamiento debe transcurrir el periodo de seguridad.
+            </p>
+
+            }
+
+            @case ('en_procesamiento') {
+
+            <p>
+                Se ha iniciado el procesamiento de las comunicaciones de esta despedida. La activación ya no puede
+                cancelarse.
+            </p>
+
+            }
+
+            @case ('con_incidencias') {
+
+            <p>
+                El procesamiento presenta incidencias.
+                El sistema continuará gestionando las operaciones pendientes conforme a las condiciones de envío
+                establecidas.
+            </p>
+
+            }
+            }
+
+
+            @if (datos.solicitud; as solicitud) {
+
+            <dl class="estado-despedida__fechas">
+
+                <div>
+                    <dt>Solicitud de activación</dt>
+                    <dd>
+                        {{ solicitud.solicitada_en
+                        | date:'dd/MM/yyyy HH:mm' }}
+                    </dd>
+                </div>
+
+                @if (solicitud.validada_en) {
+
+                <div>
+                    <dt>Segunda validación</dt>
+                    <dd>
+                        {{ solicitud.validada_en
+                        | date:'dd/MM/yyyy HH:mm' }}
+                    </dd>
+                </div>
+
+                }
+
+                @if (solicitud.procesar_desde) {
+
+                <div>
+                    <dt>Fin del periodo mínimo de seguridad</dt>
+                    <dd>
+                        {{ solicitud.procesar_desde
+                        | date:'dd/MM/yyyy HH:mm' }}
+                    </dd>
+                </div>
+
+                }
+
+                @if (solicitud.procesamiento_iniciado_en) {
+
+                <div>
+                    <dt>Inicio del procesamiento</dt>
+                    <dd>
+                        {{ solicitud.procesamiento_iniciado_en
+                        | date:'dd/MM/yyyy HH:mm' }}
+                    </dd>
+                </div>
+
+                }
+
+            </dl>
+
+            }
+
+            }
+
+
+            @if (ultimaActualizacion() && estadoDespedida()) {
+
+            <p class="panel-pagina__texto-secundario">
+                Última actualización:
+                {{ ultimaActualizacion() | date:'HH:mm:ss' }}
+            </p>
+
+            }
+
+            <button type="button" class="panel__boton" (click)="actualizarEstado()"
+                [disabled]="cargando() || cancelando() || cerrandoSesion()">
+
+                {{ cargando()
+                ? 'Actualizando...'
+                : 'Actualizar estado' }}
+
+            </button>
+
+        </section>
+
+
+        <!-- CANCELACIÓN EXPRESA POR EL ADMINISTRADOR TITULAR -->
+        @if (permiteCancelar()) {
+
+        <section class="panel-pagina__bloque" aria-labelledby="titulo-cancelar-activacion">
+
+            <h2 id="titulo-cancelar-activacion">
+                Cancelar la activación
+            </h2>
+
+            <p>
+                Si esta activación no procede, puedes cancelarla.
+                Una vez confirmada la cancelación por el sistema, recuperarás el acceso habitual a tu espacio.
+            </p>
+
+            <label class="estado-despedida__confirmacion" for="confirmar-cancelacion-activacion">
+
+                <input type="checkbox" id="confirmar-cancelacion-activacion" [checked]="confirmaCancelacion()"
+                    [disabled]="cancelando() || cargando() || cerrandoSesion()"
+                    (change)="confirmaCancelacion.set(confirmacion.checked)" #confirmacion>
+
+                <span>
+                    Confirmo expresamente que deseo cancelar la activación de mi despedida.
+                </span>
+
+            </label>
+
+            <button type="button" class="panel__boton" (click)="cancelarActivacion()" [disabled]="!confirmaCancelacion()
+                        || cancelando()
+                        || cargando()
+                        || cerrandoSesion()">
+
+                {{ cancelando()
+                ? 'Cancelando activación...'
+                : 'Cancelar activación' }}
+
+            </button>
+
+        </section>
+
+        }
+
+
+        <!-- MENSAJES DE RESULTADO -->
+        @if (mensajeError()) {
+
+        <p class="panel__aviso-error" role="alert">
+            {{ mensajeError() }}
+        </p>
+
+        }
+
+        @if (mensajeOperacion()) {
+
+        <p class="panel-pagina__mensaje" role="status">
+            {{ mensajeOperacion() }}
+        </p>
+
+        }
+
+    </main>
+
+</div>

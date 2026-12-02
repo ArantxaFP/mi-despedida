@@ -96,7 +96,8 @@ export const ModelName = {
   avisos_activacion_administrador: 'avisos_activacion_administrador',
   intentos_envio_avisos_activacion: 'intentos_envio_avisos_activacion',
   cuotas_consumo_brevo: 'cuotas_consumo_brevo',
-  eventos_brevo: 'eventos_brevo'
+  eventos_brevo: 'eventos_brevo',
+  intentos_envio: 'intentos_envio'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -669,7 +670,9 @@ export const CuentasScalarFieldEnum = {
   fecha_suspension: 'fecha_suspension',
   motivo_suspension: 'motivo_suspension',
   fecha_cierre: 'fecha_cierre',
-  version: 'version'
+  version: 'version',
+  retencion_legal: 'retencion_legal',
+  fecha_baja: 'fecha_baja'
 } as const
 
 export type CuentasScalarFieldEnum = (typeof CuentasScalarFieldEnum)[keyof typeof CuentasScalarFieldEnum]
@@ -718,7 +721,8 @@ export const Historico_cierre_cuentasScalarFieldEnum = {
   correo_lanzador_validador: 'correo_lanzador_validador',
   estado_final: 'estado_final',
   fecha_cierre: 'fecha_cierre',
-  fecha_eliminacion_datos: 'fecha_eliminacion_datos'
+  fecha_eliminacion_datos: 'fecha_eliminacion_datos',
+  retencion_legal: 'retencion_legal'
 } as const
 
 export type Historico_cierre_cuentasScalarFieldEnum = (typeof Historico_cierre_cuentasScalarFieldEnum)[keyof typeof Historico_cierre_cuentasScalarFieldEnum]
@@ -763,7 +767,9 @@ export const Solicitudes_activacionScalarFieldEnum = {
   cancelada_por_id: 'cancelada_por_id',
   cancelada_por_tipo: 'cancelada_por_tipo',
   motivo_cancelacion: 'motivo_cancelacion',
-  finalizada_en: 'finalizada_en'
+  finalizada_en: 'finalizada_en',
+  administrador_nombre_congelado: 'administrador_nombre_congelado',
+  datos_historico_cierre: 'datos_historico_cierre'
 } as const
 
 export type Solicitudes_activacionScalarFieldEnum = (typeof Solicitudes_activacionScalarFieldEnum)[keyof typeof Solicitudes_activacionScalarFieldEnum]
@@ -852,6 +858,23 @@ export const Eventos_brevoScalarFieldEnum = {
 } as const
 
 export type Eventos_brevoScalarFieldEnum = (typeof Eventos_brevoScalarFieldEnum)[keyof typeof Eventos_brevoScalarFieldEnum]
+
+
+export const Intentos_envioScalarFieldEnum = {
+  id: 'id',
+  comunicacion_id: 'comunicacion_id',
+  numero_intento: 'numero_intento',
+  estado: 'estado',
+  referencia_proveedor: 'referencia_proveedor',
+  iniciado_en: 'iniciado_en',
+  aceptado_por_brevo_en: 'aceptado_por_brevo_en',
+  entregado_en: 'entregado_en',
+  finalizado_en: 'finalizado_en',
+  codigo_error: 'codigo_error',
+  proxima_consulta_en: 'proxima_consulta_en'
+} as const
+
+export type Intentos_envioScalarFieldEnum = (typeof Intentos_envioScalarFieldEnum)[keyof typeof Intentos_envioScalarFieldEnum]
 
 
 export const SortOrder = {

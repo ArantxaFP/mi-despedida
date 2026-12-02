@@ -8,6 +8,8 @@ import { ActualizarDatosPerfilBloqueoDto } from './dto/actualizar-datos-perfil-b
 import { SuspenderCuentaDto } from './dto/suspender-cuenta.dto';
 import { CrearSuperadministradorDto } from './dto/crear-superadministrador.dto';
 import { ActivarSuperadministradorDto } from './dto/activar-superadministrador.dto';
+import { CancelarActivacionDto } from './dto/cancelar-activacion.dto';
+import { CancelarActivacionSuperadminDto } from './dto/cancelar-activacion-superadmin.dto';
 
 @Controller('cuentas')
 export class CuentasController {
@@ -574,5 +576,70 @@ export class CuentasController {
         );
     }
 
+    // --------------------------------------------------
+    // Gestión de la activación por el administrador titular
+    // --------------------------------------------------
+    // Consultar el estado de activación de la propia despedida
+    @Get('perfil/activacion')
+    async consultarEstadoMiActivacion(
+
+        @Headers('authorization')
+        autorizacion?: string
+
+    ) {
+
+        return this.cuentasService.consultarEstadoMiActivacion(
+            autorizacion
+        );
+    }
+
+
+    // Cancelar la activación de la propia despedida
+    @Post('perfil/activacion/cancelar')
+    async cancelarMiActivacion(
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: CancelarActivacionDto
+
+    ) {
+
+        return this.cuentasService.cancelarMiActivacion(
+            autorizacion,
+            datos
+        );
+    }
+
+    // Cancelar expresamente una activación desde el panel de superadministración
+    @Post('superadmin/cuentas/:id/activacion/cancelar')
+    async cancelarActivacionSuperadministrador(
+
+        @Param('id', new ParseUUIDPipe({ version: 'all' }))
+        cuentaId: string,
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: CancelarActivacionSuperadminDto
+
+    ) {
+
+        return this.cuentasService.cancelarActivacionSuperadministrador(
+            autorizacion,
+            cuentaId,
+            datos
+        );
+    }
 
 }

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model comunicaciones_lote
- * 
+ * This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
  */
 export type comunicaciones_loteModel = runtime.Types.Result.DefaultSelection<Prisma.$comunicaciones_lotePayload>
 
@@ -281,6 +281,7 @@ export type comunicaciones_loteWhereInput = {
   actualizado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
   referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   solicitudes_activacion?: Prisma.XOR<Prisma.Solicitudes_activacionScalarRelationFilter, Prisma.solicitudes_activacionWhereInput>
+  intentos_envio?: Prisma.XOR<Prisma.Intentos_envioNullableScalarRelationFilter, Prisma.intentos_envioWhereInput> | null
 }
 
 export type comunicaciones_loteOrderByWithRelationInput = {
@@ -298,6 +299,7 @@ export type comunicaciones_loteOrderByWithRelationInput = {
   actualizado_en?: Prisma.SortOrder
   referencia_proveedor?: Prisma.SortOrderInput | Prisma.SortOrder
   solicitudes_activacion?: Prisma.solicitudes_activacionOrderByWithRelationInput
+  intentos_envio?: Prisma.intentos_envioOrderByWithRelationInput
 }
 
 export type comunicaciones_loteWhereUniqueInput = Prisma.AtLeast<{
@@ -318,6 +320,7 @@ export type comunicaciones_loteWhereUniqueInput = Prisma.AtLeast<{
   actualizado_en?: Prisma.DateTimeFilter<"comunicaciones_lote"> | Date | string
   referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
   solicitudes_activacion?: Prisma.XOR<Prisma.Solicitudes_activacionScalarRelationFilter, Prisma.solicitudes_activacionWhereInput>
+  intentos_envio?: Prisma.XOR<Prisma.Intentos_envioNullableScalarRelationFilter, Prisma.intentos_envioWhereInput> | null
 }, "id">
 
 export type comunicaciones_loteOrderByWithAggregationInput = {
@@ -374,6 +377,7 @@ export type comunicaciones_loteCreateInput = {
   actualizado_en?: Date | string
   referencia_proveedor?: string | null
   solicitudes_activacion: Prisma.solicitudes_activacionCreateNestedOneWithoutComunicaciones_loteInput
+  intentos_envio?: Prisma.intentos_envioCreateNestedOneWithoutComunicaciones_loteInput
 }
 
 export type comunicaciones_loteUncheckedCreateInput = {
@@ -390,6 +394,7 @@ export type comunicaciones_loteUncheckedCreateInput = {
   creado_en?: Date | string
   actualizado_en?: Date | string
   referencia_proveedor?: string | null
+  intentos_envio?: Prisma.intentos_envioUncheckedCreateNestedOneWithoutComunicaciones_loteInput
 }
 
 export type comunicaciones_loteUpdateInput = {
@@ -406,6 +411,7 @@ export type comunicaciones_loteUpdateInput = {
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneRequiredWithoutComunicaciones_loteNestedInput
+  intentos_envio?: Prisma.intentos_envioUpdateOneWithoutComunicaciones_loteNestedInput
 }
 
 export type comunicaciones_loteUncheckedUpdateInput = {
@@ -422,6 +428,7 @@ export type comunicaciones_loteUncheckedUpdateInput = {
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intentos_envio?: Prisma.intentos_envioUncheckedUpdateOneWithoutComunicaciones_loteNestedInput
 }
 
 export type comunicaciones_loteCreateManyInput = {
@@ -537,6 +544,11 @@ export type comunicaciones_loteSumOrderByAggregateInput = {
   numero_intentos?: Prisma.SortOrder
 }
 
+export type Comunicaciones_loteScalarRelationFilter = {
+  is?: Prisma.comunicaciones_loteWhereInput
+  isNot?: Prisma.comunicaciones_loteWhereInput
+}
+
 export type comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput = {
   create?: Prisma.XOR<Prisma.comunicaciones_loteCreateWithoutSolicitudes_activacionInput, Prisma.comunicaciones_loteUncheckedCreateWithoutSolicitudes_activacionInput> | Prisma.comunicaciones_loteCreateWithoutSolicitudes_activacionInput[] | Prisma.comunicaciones_loteUncheckedCreateWithoutSolicitudes_activacionInput[]
   connectOrCreate?: Prisma.comunicaciones_loteCreateOrConnectWithoutSolicitudes_activacionInput | Prisma.comunicaciones_loteCreateOrConnectWithoutSolicitudes_activacionInput[]
@@ -579,6 +591,20 @@ export type comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionN
   deleteMany?: Prisma.comunicaciones_loteScalarWhereInput | Prisma.comunicaciones_loteScalarWhereInput[]
 }
 
+export type comunicaciones_loteCreateNestedOneWithoutIntentos_envioInput = {
+  create?: Prisma.XOR<Prisma.comunicaciones_loteCreateWithoutIntentos_envioInput, Prisma.comunicaciones_loteUncheckedCreateWithoutIntentos_envioInput>
+  connectOrCreate?: Prisma.comunicaciones_loteCreateOrConnectWithoutIntentos_envioInput
+  connect?: Prisma.comunicaciones_loteWhereUniqueInput
+}
+
+export type comunicaciones_loteUpdateOneRequiredWithoutIntentos_envioNestedInput = {
+  create?: Prisma.XOR<Prisma.comunicaciones_loteCreateWithoutIntentos_envioInput, Prisma.comunicaciones_loteUncheckedCreateWithoutIntentos_envioInput>
+  connectOrCreate?: Prisma.comunicaciones_loteCreateOrConnectWithoutIntentos_envioInput
+  upsert?: Prisma.comunicaciones_loteUpsertWithoutIntentos_envioInput
+  connect?: Prisma.comunicaciones_loteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.comunicaciones_loteUpdateToOneWithWhereWithoutIntentos_envioInput, Prisma.comunicaciones_loteUpdateWithoutIntentos_envioInput>, Prisma.comunicaciones_loteUncheckedUpdateWithoutIntentos_envioInput>
+}
+
 export type comunicaciones_loteCreateWithoutSolicitudes_activacionInput = {
   id?: string
   destinatario_nombre: string
@@ -592,6 +618,7 @@ export type comunicaciones_loteCreateWithoutSolicitudes_activacionInput = {
   creado_en?: Date | string
   actualizado_en?: Date | string
   referencia_proveedor?: string | null
+  intentos_envio?: Prisma.intentos_envioCreateNestedOneWithoutComunicaciones_loteInput
 }
 
 export type comunicaciones_loteUncheckedCreateWithoutSolicitudes_activacionInput = {
@@ -607,6 +634,7 @@ export type comunicaciones_loteUncheckedCreateWithoutSolicitudes_activacionInput
   creado_en?: Date | string
   actualizado_en?: Date | string
   referencia_proveedor?: string | null
+  intentos_envio?: Prisma.intentos_envioUncheckedCreateNestedOneWithoutComunicaciones_loteInput
 }
 
 export type comunicaciones_loteCreateOrConnectWithoutSolicitudes_activacionInput = {
@@ -654,6 +682,86 @@ export type comunicaciones_loteScalarWhereInput = {
   referencia_proveedor?: Prisma.StringNullableFilter<"comunicaciones_lote"> | string | null
 }
 
+export type comunicaciones_loteCreateWithoutIntentos_envioInput = {
+  id?: string
+  destinatario_nombre: string
+  destinatario_correo: string
+  mensaje_privado?: string | null
+  estado_envio?: string
+  numero_intentos?: number
+  proximo_intento_en?: Date | string | null
+  aceptado_por_brevo_en?: Date | string | null
+  entregado_en?: Date | string | null
+  creado_en?: Date | string
+  actualizado_en?: Date | string
+  referencia_proveedor?: string | null
+  solicitudes_activacion: Prisma.solicitudes_activacionCreateNestedOneWithoutComunicaciones_loteInput
+}
+
+export type comunicaciones_loteUncheckedCreateWithoutIntentos_envioInput = {
+  id?: string
+  solicitud_id: string
+  destinatario_nombre: string
+  destinatario_correo: string
+  mensaje_privado?: string | null
+  estado_envio?: string
+  numero_intentos?: number
+  proximo_intento_en?: Date | string | null
+  aceptado_por_brevo_en?: Date | string | null
+  entregado_en?: Date | string | null
+  creado_en?: Date | string
+  actualizado_en?: Date | string
+  referencia_proveedor?: string | null
+}
+
+export type comunicaciones_loteCreateOrConnectWithoutIntentos_envioInput = {
+  where: Prisma.comunicaciones_loteWhereUniqueInput
+  create: Prisma.XOR<Prisma.comunicaciones_loteCreateWithoutIntentos_envioInput, Prisma.comunicaciones_loteUncheckedCreateWithoutIntentos_envioInput>
+}
+
+export type comunicaciones_loteUpsertWithoutIntentos_envioInput = {
+  update: Prisma.XOR<Prisma.comunicaciones_loteUpdateWithoutIntentos_envioInput, Prisma.comunicaciones_loteUncheckedUpdateWithoutIntentos_envioInput>
+  create: Prisma.XOR<Prisma.comunicaciones_loteCreateWithoutIntentos_envioInput, Prisma.comunicaciones_loteUncheckedCreateWithoutIntentos_envioInput>
+  where?: Prisma.comunicaciones_loteWhereInput
+}
+
+export type comunicaciones_loteUpdateToOneWithWhereWithoutIntentos_envioInput = {
+  where?: Prisma.comunicaciones_loteWhereInput
+  data: Prisma.XOR<Prisma.comunicaciones_loteUpdateWithoutIntentos_envioInput, Prisma.comunicaciones_loteUncheckedUpdateWithoutIntentos_envioInput>
+}
+
+export type comunicaciones_loteUpdateWithoutIntentos_envioInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  destinatario_nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  destinatario_correo?: Prisma.StringFieldUpdateOperationsInput | string
+  mensaje_privado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado_envio?: Prisma.StringFieldUpdateOperationsInput | string
+  numero_intentos?: Prisma.IntFieldUpdateOperationsInput | number
+  proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneRequiredWithoutComunicaciones_loteNestedInput
+}
+
+export type comunicaciones_loteUncheckedUpdateWithoutIntentos_envioInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  solicitud_id?: Prisma.StringFieldUpdateOperationsInput | string
+  destinatario_nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  destinatario_correo?: Prisma.StringFieldUpdateOperationsInput | string
+  mensaje_privado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado_envio?: Prisma.StringFieldUpdateOperationsInput | string
+  numero_intentos?: Prisma.IntFieldUpdateOperationsInput | number
+  proximo_intento_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aceptado_por_brevo_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  entregado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type comunicaciones_loteCreateManySolicitudes_activacionInput = {
   id?: string
   destinatario_nombre: string
@@ -682,6 +790,7 @@ export type comunicaciones_loteUpdateWithoutSolicitudes_activacionInput = {
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intentos_envio?: Prisma.intentos_envioUpdateOneWithoutComunicaciones_loteNestedInput
 }
 
 export type comunicaciones_loteUncheckedUpdateWithoutSolicitudes_activacionInput = {
@@ -697,6 +806,7 @@ export type comunicaciones_loteUncheckedUpdateWithoutSolicitudes_activacionInput
   creado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizado_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referencia_proveedor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intentos_envio?: Prisma.intentos_envioUncheckedUpdateOneWithoutComunicaciones_loteNestedInput
 }
 
 export type comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionInput = {
@@ -731,6 +841,7 @@ export type comunicaciones_loteSelect<ExtArgs extends runtime.Types.Extensions.I
   actualizado_en?: boolean
   referencia_proveedor?: boolean
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
+  intentos_envio?: boolean | Prisma.comunicaciones_lote$intentos_envioArgs<ExtArgs>
 }, ExtArgs["result"]["comunicaciones_lote"]>
 
 export type comunicaciones_loteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -786,6 +897,7 @@ export type comunicaciones_loteSelectScalar = {
 export type comunicaciones_loteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "solicitud_id" | "destinatario_nombre" | "destinatario_correo" | "mensaje_privado" | "estado_envio" | "numero_intentos" | "proximo_intento_en" | "aceptado_por_brevo_en" | "entregado_en" | "creado_en" | "actualizado_en" | "referencia_proveedor", ExtArgs["result"]["comunicaciones_lote"]>
 export type comunicaciones_loteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
+  intentos_envio?: boolean | Prisma.comunicaciones_lote$intentos_envioArgs<ExtArgs>
 }
 export type comunicaciones_loteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   solicitudes_activacion?: boolean | Prisma.solicitudes_activacionDefaultArgs<ExtArgs>
@@ -798,6 +910,7 @@ export type $comunicaciones_lotePayload<ExtArgs extends runtime.Types.Extensions
   name: "comunicaciones_lote"
   objects: {
     solicitudes_activacion: Prisma.$solicitudes_activacionPayload<ExtArgs>
+    intentos_envio: Prisma.$intentos_envioPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1208,6 +1321,7 @@ readonly fields: comunicaciones_loteFieldRefs;
 export interface Prisma__comunicaciones_loteClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   solicitudes_activacion<T extends Prisma.solicitudes_activacionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.solicitudes_activacionDefaultArgs<ExtArgs>>): Prisma.Prisma__solicitudes_activacionClient<runtime.Types.Result.GetResult<Prisma.$solicitudes_activacionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  intentos_envio<T extends Prisma.comunicaciones_lote$intentos_envioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.comunicaciones_lote$intentos_envioArgs<ExtArgs>>): Prisma.Prisma__intentos_envioClient<runtime.Types.Result.GetResult<Prisma.$intentos_envioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1648,6 +1762,25 @@ export type comunicaciones_loteDeleteManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many comunicaciones_lotes to delete.
    */
   limit?: number
+}
+
+/**
+ * comunicaciones_lote.intentos_envio
+ */
+export type comunicaciones_lote$intentos_envioArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the intentos_envio
+   */
+  select?: Prisma.intentos_envioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the intentos_envio
+   */
+  omit?: Prisma.intentos_envioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.intentos_envioInclude<ExtArgs> | null
+  where?: Prisma.intentos_envioWhereInput
 }
 
 /**

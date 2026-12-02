@@ -62,6 +62,25 @@ export type ResultadoConsultaAvisoBrevo =
         consultarDesde: Date | null;
     };
 
+// Datos congelados de una comunicación de despedida destinada a una única persona
+export type DatosEnvioComunicacionDespedida = {
+
+    intentoId: string;
+
+    nombreAdministrador: string;
+
+    nombreDestinatario: string;
+
+    correoDestinatario: string;
+
+    mensajeGeneral: string;
+
+    mensajePrivado: string | null;
+
+    informacionCeremonia: string | null;
+};
+
+
 @Injectable()
 export class CorreoService {
 
@@ -1002,6 +1021,8 @@ export class CorreoService {
 
         let codigoFalloConfirmado: string | null = null;
 
+        // Conservar la incertidumbre si Brevo comunica una entrega cuya fecha no puede interpretarse
+        let existeEntregaSinFechaValida = false;
 
         // Limitar el número de eventos recuperados en cada petición a Brevo
         const limite = 100;
@@ -1245,6 +1266,13 @@ export class CorreoService {
                         const fechaEntrega =
                             new Date(evento.date);
 
+                        if (!Number.isFinite(fechaEntrega.getTime())) {
+
+                            existeEntregaSinFechaValida = true;
+
+                            continue;
+                        }
+
                         if (
                             Number.isFinite(
                                 fechaEntrega.getTime()
@@ -1306,6 +1334,15 @@ export class CorreoService {
                         };
                     }
 
+
+
+                    // No considerar fallido un mensaje para el que Brevo ha comunicado una posible entrega
+                    if (existeEntregaSinFechaValida) {
+
+                        return {
+                            estado: 'sin_confirmar'
+                        };
+                    }
 
                     if (codigoFalloConfirmado !== null) {
 
@@ -1390,6 +1427,388 @@ export class CorreoService {
             motivo: 'consulta_incompleta',
             consultarDesde: null
         };
+    }
+
+    // -------------------------------------------------------------
+    // Enviar una comunicación de despedida a un destinatario
+    // -------------------------------------------------------------
+    // Utilizar exclusivamente los datos congelados durante la preparación del lote.
+    // Enviar cada comunicación de manera individual para proteger la privacidad de los destinatarios.
+    // La aceptación de la petición por Brevo no supone una confirmación de entrega.
+    // Los reintentos se gestionan desde el servicio de comunicaciones de despedida.
+    async enviarComunicacionDespedida(
+        datos: DatosEnvioComunicacionDespedida
+    ): Promise<string> {
+
+        // Impedir el envío si el procesamiento de despedidas no está expresamente habilitado
+        if (
+            this.config.get<string>(
+                'COMUNICACIONES_DESPEDIDA_AUTOMATICAS'
+            ) !== 'true'
+        ) {
+
+            throw new ErrorEnvioAvisoActivacion(
+                'fallo_confirmado',
+                'ENVIO_DESPEDIDAS_DESHABILITADO'
+            );
+        }
+
+
+        // Comprobar el identificador interno utilizado para correlacionar el intento con Brevo
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(datos.intentoId)
+        ) {
+
+            throw new ErrorEnvioAvisoActivacion(
+                'fallo_confirmado',
+                'IDENTIFICADOR_INTENTO_INVALIDO'
+            );
+        }
+
+
+        // Validar los datos congelados antes de realizar cualquier petición al proveedor
+        if (
+
+            !datos.nombreAdministrador.trim() ||
+
+            !datos.nombreDestinatario.trim() ||
+
+            !datos.mensajeGeneral.trim() ||
+
+            datos.correoDestinatario.length > 254 ||
+
+            !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/
+                .test(datos.correoDestinatario)
+
+        ) {
+
+            throw new ErrorEnvioAvisoActivacion(
+                'fallo_confirmado',
+                'DATOS_COMUNICACION_INVALIDOS'
+            );
+        }
+
+
+        // Escapar el contenido introducido por los usuarios y conservar los saltos de línea
+        const prepararTextoHtml = (
+            contenido: string
+        ): string => {
+
+            return this.escaparHtml(contenido)
+                .replace(/\r\n|\r|\n/g, '<br>');
+        };
+
+
+        const nombreAdministradorSeguro =
+            this.escaparHtml(datos.nombreAdministrador);
+
+
+        const nombreDestinatarioSeguro =
+            this.escaparHtml(datos.nombreDestinatario);
+
+
+        const mensajeGeneralSeguro =
+            prepararTextoHtml(datos.mensajeGeneral);
+
+
+        const mensajePrivado =
+            datos.mensajePrivado?.trim() || null;
+
+
+        const informacionCeremonia =
+            datos.informacionCeremonia?.trim() || null;
+
+
+        // Incorporar el mensaje personal solo cuando exista contenido para este destinatario
+        const bloqueMensajePrivado =
+            mensajePrivado === null
+
+                ? ''
+
+                : `
+                <hr style="
+                    border:0;
+                    border-top:1px solid #e5e7eb;
+                    margin:28px 0;
+                ">
+
+                <h2 style="
+                    color:#071d49;
+                    font-size:18px;
+                ">
+                    Un mensaje personal para ti
+                </h2>
+
+                <p>
+                    ${prepararTextoHtml(mensajePrivado)}
+                </p>
+            `;
+
+
+        // Incorporar la información de la ceremonia solo cuando se haya facilitado
+        const bloqueCeremonia =
+            informacionCeremonia === null
+
+                ? ''
+
+                : `
+                <hr style="
+                    border:0;
+                    border-top:1px solid #e5e7eb;
+                    margin:28px 0;
+                ">
+
+                <h2 style="
+                    color:#071d49;
+                    font-size:18px;
+                ">
+                    Información de despedida
+                </h2>
+
+                <p>
+                    ${prepararTextoHtml(informacionCeremonia)}
+                </p>
+            `;
+
+
+        const asunto =
+            'Mi despedida - Una comunicación para ti';
+
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="es">
+
+        <head>
+
+            <meta charset="UTF-8">
+
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
+
+            <title>Mi despedida</title>
+
+        </head>
+
+        <body style="
+            margin:0;
+            padding:24px 12px;
+            background-color:#f5f7fa;
+            font-family:Arial,Helvetica,sans-serif;
+            color:#273244;
+            font-size:15px;
+            line-height:1.7;
+        ">
+
+            <div style="
+                max-width:600px;
+                margin:0 auto;
+                padding:32px 28px;
+                background-color:#ffffff;
+                border:1px solid #e5e7eb;
+                border-radius:12px;
+            ">
+
+                <h1 style="
+                    margin:0 0 24px;
+                    color:#071d49;
+                    font-size:24px;
+                ">
+                    Mi despedida
+                </h1>
+
+                <p>Hola, ${nombreDestinatarioSeguro}.</p>
+
+                <p>
+                    Te hacemos llegar esta comunicación de despedida
+                    de ${nombreAdministradorSeguro}.
+                </p>
+
+                <h2 style="
+                    color:#071d49;
+                    font-size:18px;
+                ">
+                    Comunicación de despedida
+                </h2>
+
+                <p>${mensajeGeneralSeguro}</p>
+
+                ${bloqueCeremonia}
+
+                ${bloqueMensajePrivado}
+
+                <hr style="
+                    border:0;
+                    border-top:1px solid #e5e7eb;
+                    margin:28px 0 20px;
+                ">
+
+                <p style="
+                    color:#667085;
+                    font-size:13px;
+                ">
+                    Esta comunicación se ha enviado mediante
+                    Mi despedida tras completarse su procedimiento
+                    de activación.
+                </p>
+
+            </div>
+
+        </body>
+
+        </html>
+    `;
+
+
+        // Preparar una versión alternativa para clientes de correo que no muestran contenido HTML
+        const partesTexto = [
+
+            `Hola, ${datos.nombreDestinatario}.`,
+
+            'Te hacemos llegar esta comunicación de despedida de ' +
+            `${datos.nombreAdministrador}.`,
+
+            'Comunicación de despedida',
+
+            datos.mensajeGeneral
+        ];
+
+
+        if (informacionCeremonia !== null) {
+
+            partesTexto.push(
+
+                'Información de despedida',
+
+                informacionCeremonia
+            );
+        }
+
+
+        if (mensajePrivado !== null) {
+
+            partesTexto.push(
+
+                'Un mensaje personal para ti',
+
+                mensajePrivado
+            );
+        }
+
+
+        partesTexto.push(
+            'Esta comunicación se ha enviado mediante Mi despedida ' +
+            'tras completarse su procedimiento de activación.'
+        );
+
+
+        try {
+
+            const resultado =
+                await this.brevo.transactionalEmails.sendTransacEmail({
+
+                    sender: {
+                        name: this.remitenteNombre,
+                        email: this.remitenteEmail
+                    },
+
+                    // Cada petición contiene exclusivamente un destinatario
+                    to: [
+                        {
+                            email: datos.correoDestinatario,
+                            name: datos.nombreDestinatario
+                        }
+                    ],
+
+                    subject: asunto,
+
+                    htmlContent,
+
+                    textContent: partesTexto.join('\n\n'),
+
+                    // Diferenciar las comunicaciones personales de los avisos de seguridad
+                    tags: [
+                        'comunicacion-despedida',
+                        `intento-${datos.intentoId}`
+                    ]
+
+                }, {
+
+                    timeoutInSeconds:
+                        BREVO_TIMEOUT_ENVIO_SEGUNDOS,
+
+                    maxRetries:
+                        BREVO_MAX_REINTENTOS_SDK
+                });
+
+
+            // No interpretar una respuesta sin referencia válida como un fallo confirmado
+            if (
+
+                typeof resultado.messageId !== 'string' ||
+
+                resultado.messageId.trim().length === 0 ||
+
+                resultado.messageId.length > 255
+
+            ) {
+
+                throw new ErrorEnvioAvisoActivacion(
+                    'resultado_incierto',
+                    'BREVO_SIN_REFERENCIA_VALIDA'
+                );
+            }
+
+
+            return resultado.messageId.trim();
+
+        } catch (error) {
+
+            const errorClasificado =
+                this.clasificarErrorEnvioAvisoActivacion(
+                    error
+                );
+
+
+            // No registrar nombres, destinatarios, mensajes privados ni respuestas completas del proveedor
+            this.logger.warn(
+
+                'Comunicación de despedida. ' +
+
+                `Resultado: ${errorClasificado.tipo}. ` +
+
+                `Código: ${errorClasificado.codigoError}.`
+
+            );
+
+
+            throw errorClasificado;
+        }
+    }
+
+    // Consultar el resultado de una comunicación de despedida mediante el procedimiento común de correlación de eventos.
+    // El servicio de comunicaciones aplicará su propia política de resolución de resultados inciertos.
+    // Una consulta sin confirmación no autoriza automáticamente otro envío.
+    async consultarResultadoComunicacionDespedida(
+
+        intentoId: string,
+
+        referenciaProveedor: string | null,
+
+        correoDestinatario: string
+
+    ): Promise<ResultadoConsultaAvisoBrevo> {
+
+        return this.consultarResultadoAvisoActivacion(
+
+            intentoId,
+
+            referenciaProveedor,
+
+            correoDestinatario
+
+        );
     }
 }
 

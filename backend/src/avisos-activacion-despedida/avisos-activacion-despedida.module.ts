@@ -3,11 +3,14 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { CorreoModule } from '../correo/correo.module';
 import { AvisosActivacionDespedidaService } from './avisos-activacion-despedida.service';
 import { WebhooksBrevoController } from './webhooks-brevo.controller';
+import { ComunicacionesDespedidaModule } from '../comunicaciones-despedida/comunicaciones-despedida.module';
 
 @Module({
     imports: [
         PrismaModule,
-        CorreoModule
+        CorreoModule,
+        ComunicacionesDespedidaModule
+    
     ],
     providers: [
         AvisosActivacionDespedidaService

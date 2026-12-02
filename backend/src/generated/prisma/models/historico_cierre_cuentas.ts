@@ -36,6 +36,7 @@ export type Historico_cierre_cuentasMinAggregateOutputType = {
   estado_final: string | null
   fecha_cierre: Date | null
   fecha_eliminacion_datos: Date | null
+  retencion_legal: boolean | null
 }
 
 export type Historico_cierre_cuentasMaxAggregateOutputType = {
@@ -49,6 +50,7 @@ export type Historico_cierre_cuentasMaxAggregateOutputType = {
   estado_final: string | null
   fecha_cierre: Date | null
   fecha_eliminacion_datos: Date | null
+  retencion_legal: boolean | null
 }
 
 export type Historico_cierre_cuentasCountAggregateOutputType = {
@@ -62,6 +64,7 @@ export type Historico_cierre_cuentasCountAggregateOutputType = {
   estado_final: number
   fecha_cierre: number
   fecha_eliminacion_datos: number
+  retencion_legal: number
   _all: number
 }
 
@@ -77,6 +80,7 @@ export type Historico_cierre_cuentasMinAggregateInputType = {
   estado_final?: true
   fecha_cierre?: true
   fecha_eliminacion_datos?: true
+  retencion_legal?: true
 }
 
 export type Historico_cierre_cuentasMaxAggregateInputType = {
@@ -90,6 +94,7 @@ export type Historico_cierre_cuentasMaxAggregateInputType = {
   estado_final?: true
   fecha_cierre?: true
   fecha_eliminacion_datos?: true
+  retencion_legal?: true
 }
 
 export type Historico_cierre_cuentasCountAggregateInputType = {
@@ -103,6 +108,7 @@ export type Historico_cierre_cuentasCountAggregateInputType = {
   estado_final?: true
   fecha_cierre?: true
   fecha_eliminacion_datos?: true
+  retencion_legal?: true
   _all?: true
 }
 
@@ -189,6 +195,7 @@ export type Historico_cierre_cuentasGroupByOutputType = {
   estado_final: string
   fecha_cierre: Date
   fecha_eliminacion_datos: Date
+  retencion_legal: boolean
   _count: Historico_cierre_cuentasCountAggregateOutputType | null
   _min: Historico_cierre_cuentasMinAggregateOutputType | null
   _max: Historico_cierre_cuentasMaxAggregateOutputType | null
@@ -223,6 +230,7 @@ export type historico_cierre_cuentasWhereInput = {
   estado_final?: Prisma.StringFilter<"historico_cierre_cuentas"> | string
   fecha_cierre?: Prisma.DateTimeFilter<"historico_cierre_cuentas"> | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeFilter<"historico_cierre_cuentas"> | Date | string
+  retencion_legal?: Prisma.BoolFilter<"historico_cierre_cuentas"> | boolean
 }
 
 export type historico_cierre_cuentasOrderByWithRelationInput = {
@@ -236,6 +244,7 @@ export type historico_cierre_cuentasOrderByWithRelationInput = {
   estado_final?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   fecha_eliminacion_datos?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
 }
 
 export type historico_cierre_cuentasWhereUniqueInput = Prisma.AtLeast<{
@@ -252,6 +261,7 @@ export type historico_cierre_cuentasWhereUniqueInput = Prisma.AtLeast<{
   estado_final?: Prisma.StringFilter<"historico_cierre_cuentas"> | string
   fecha_cierre?: Prisma.DateTimeFilter<"historico_cierre_cuentas"> | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeFilter<"historico_cierre_cuentas"> | Date | string
+  retencion_legal?: Prisma.BoolFilter<"historico_cierre_cuentas"> | boolean
 }, "id">
 
 export type historico_cierre_cuentasOrderByWithAggregationInput = {
@@ -265,6 +275,7 @@ export type historico_cierre_cuentasOrderByWithAggregationInput = {
   estado_final?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   fecha_eliminacion_datos?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
   _count?: Prisma.historico_cierre_cuentasCountOrderByAggregateInput
   _max?: Prisma.historico_cierre_cuentasMaxOrderByAggregateInput
   _min?: Prisma.historico_cierre_cuentasMinOrderByAggregateInput
@@ -284,6 +295,7 @@ export type historico_cierre_cuentasScalarWhereWithAggregatesInput = {
   estado_final?: Prisma.StringWithAggregatesFilter<"historico_cierre_cuentas"> | string
   fecha_cierre?: Prisma.DateTimeWithAggregatesFilter<"historico_cierre_cuentas"> | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeWithAggregatesFilter<"historico_cierre_cuentas"> | Date | string
+  retencion_legal?: Prisma.BoolWithAggregatesFilter<"historico_cierre_cuentas"> | boolean
 }
 
 export type historico_cierre_cuentasCreateInput = {
@@ -297,6 +309,7 @@ export type historico_cierre_cuentasCreateInput = {
   estado_final: string
   fecha_cierre: Date | string
   fecha_eliminacion_datos: Date | string
+  retencion_legal?: boolean
 }
 
 export type historico_cierre_cuentasUncheckedCreateInput = {
@@ -310,6 +323,7 @@ export type historico_cierre_cuentasUncheckedCreateInput = {
   estado_final: string
   fecha_cierre: Date | string
   fecha_eliminacion_datos: Date | string
+  retencion_legal?: boolean
 }
 
 export type historico_cierre_cuentasUpdateInput = {
@@ -323,6 +337,7 @@ export type historico_cierre_cuentasUpdateInput = {
   estado_final?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_cierre?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type historico_cierre_cuentasUncheckedUpdateInput = {
@@ -336,6 +351,7 @@ export type historico_cierre_cuentasUncheckedUpdateInput = {
   estado_final?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_cierre?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type historico_cierre_cuentasCreateManyInput = {
@@ -349,6 +365,7 @@ export type historico_cierre_cuentasCreateManyInput = {
   estado_final: string
   fecha_cierre: Date | string
   fecha_eliminacion_datos: Date | string
+  retencion_legal?: boolean
 }
 
 export type historico_cierre_cuentasUpdateManyMutationInput = {
@@ -362,6 +379,7 @@ export type historico_cierre_cuentasUpdateManyMutationInput = {
   estado_final?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_cierre?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type historico_cierre_cuentasUncheckedUpdateManyInput = {
@@ -375,6 +393,7 @@ export type historico_cierre_cuentasUncheckedUpdateManyInput = {
   estado_final?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_cierre?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_eliminacion_datos?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type historico_cierre_cuentasCountOrderByAggregateInput = {
@@ -388,6 +407,7 @@ export type historico_cierre_cuentasCountOrderByAggregateInput = {
   estado_final?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   fecha_eliminacion_datos?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
 }
 
 export type historico_cierre_cuentasMaxOrderByAggregateInput = {
@@ -401,6 +421,7 @@ export type historico_cierre_cuentasMaxOrderByAggregateInput = {
   estado_final?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   fecha_eliminacion_datos?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
 }
 
 export type historico_cierre_cuentasMinOrderByAggregateInput = {
@@ -414,6 +435,7 @@ export type historico_cierre_cuentasMinOrderByAggregateInput = {
   estado_final?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   fecha_eliminacion_datos?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
 }
 
 
@@ -429,6 +451,7 @@ export type historico_cierre_cuentasSelect<ExtArgs extends runtime.Types.Extensi
   estado_final?: boolean
   fecha_cierre?: boolean
   fecha_eliminacion_datos?: boolean
+  retencion_legal?: boolean
 }, ExtArgs["result"]["historico_cierre_cuentas"]>
 
 export type historico_cierre_cuentasSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -442,6 +465,7 @@ export type historico_cierre_cuentasSelectCreateManyAndReturn<ExtArgs extends ru
   estado_final?: boolean
   fecha_cierre?: boolean
   fecha_eliminacion_datos?: boolean
+  retencion_legal?: boolean
 }, ExtArgs["result"]["historico_cierre_cuentas"]>
 
 export type historico_cierre_cuentasSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -455,6 +479,7 @@ export type historico_cierre_cuentasSelectUpdateManyAndReturn<ExtArgs extends ru
   estado_final?: boolean
   fecha_cierre?: boolean
   fecha_eliminacion_datos?: boolean
+  retencion_legal?: boolean
 }, ExtArgs["result"]["historico_cierre_cuentas"]>
 
 export type historico_cierre_cuentasSelectScalar = {
@@ -468,9 +493,10 @@ export type historico_cierre_cuentasSelectScalar = {
   estado_final?: boolean
   fecha_cierre?: boolean
   fecha_eliminacion_datos?: boolean
+  retencion_legal?: boolean
 }
 
-export type historico_cierre_cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre_administrador" | "correo_administrador" | "nombre_lanzador_solicitante" | "correo_lanzador_solicitante" | "nombre_lanzador_validador" | "correo_lanzador_validador" | "estado_final" | "fecha_cierre" | "fecha_eliminacion_datos", ExtArgs["result"]["historico_cierre_cuentas"]>
+export type historico_cierre_cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre_administrador" | "correo_administrador" | "nombre_lanzador_solicitante" | "correo_lanzador_solicitante" | "nombre_lanzador_validador" | "correo_lanzador_validador" | "estado_final" | "fecha_cierre" | "fecha_eliminacion_datos" | "retencion_legal", ExtArgs["result"]["historico_cierre_cuentas"]>
 
 export type $historico_cierre_cuentasPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "historico_cierre_cuentas"
@@ -486,6 +512,7 @@ export type $historico_cierre_cuentasPayload<ExtArgs extends runtime.Types.Exten
     estado_final: string
     fecha_cierre: Date
     fecha_eliminacion_datos: Date
+    retencion_legal: boolean
   }, ExtArgs["result"]["historico_cierre_cuentas"]>
   composites: {}
 }
@@ -919,6 +946,7 @@ export interface historico_cierre_cuentasFieldRefs {
   readonly estado_final: Prisma.FieldRef<"historico_cierre_cuentas", 'String'>
   readonly fecha_cierre: Prisma.FieldRef<"historico_cierre_cuentas", 'DateTime'>
   readonly fecha_eliminacion_datos: Prisma.FieldRef<"historico_cierre_cuentas", 'DateTime'>
+  readonly retencion_legal: Prisma.FieldRef<"historico_cierre_cuentas", 'Boolean'>
 }
     
 

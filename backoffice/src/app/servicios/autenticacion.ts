@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, AuthError } from '@supabase/supabase-js';
 import { configuracionSupabase } from '../configuracion/supabase';
 import { configuracionBackend } from '../configuracion/backend';
 
@@ -484,16 +484,19 @@ export class Autenticacion {
     async obtenerMiAcceso(): Promise<{
         rol: string;
         estado: string;
-        nombre?: string;
+        nombre?: string | null;
         apellidos?: string | null;
+        accesoRestringido: boolean;
+        estadoActivacion: string | null;
+        permiteCancelarActivacion: boolean;
     } | null> {
         try {
             const token = await this.obtenerTokenAcceso();
-    
+
             if (!token) {
                 return null;
             }
-    
+
             const respuesta = await fetch(
                 `${configuracionBackend.url}/cuentas/mi-acceso`,
                 {
@@ -501,24 +504,24 @@ export class Autenticacion {
                     cache: 'no-store'
                 }
             );
-    
+
             if (!respuesta.ok) {
                 return null;
             }
-    
+
             return await respuesta.json();
         } catch {
             return null;
         }
     }
-    
+
     async obtenerNombreParaSaludo(): Promise<{
         nombre: string;
         apellidos: string | null;
     } | null> {
         const datos = await this.obtenerMiAcceso();
         const nombre = datos?.nombre?.trim();
-    
+
         return nombre
             ? { nombre, apellidos: datos?.apellidos?.trim() || null }
             : null;
@@ -651,8 +654,26 @@ export class Autenticacion {
         }
     }
 
-    // Cambiar correo
+    // Cambiar el correo únicamente cuando el backend permite el acceso ordinario a la cuenta
     async cambiarCorreo(nuevoCorreo: string) {
+
+        const acceso = await this.obtenerMiAcceso();
+
+        if (
+            !acceso ||
+            acceso.estado !== 'activa' ||
+            acceso.accesoRestringido !== false
+        ) {
+            return {
+                data: {
+                    user: null
+                },
+                error: new AuthError(
+                    'No se permite modificar el correo electrónico en el estado actual de la cuenta.'
+                )
+            };
+        }
+
         return this.supabase.auth.updateUser(
             {
                 email: nuevoCorreo
@@ -662,6 +683,4 @@ export class Autenticacion {
             }
         );
     }
-
-
 }

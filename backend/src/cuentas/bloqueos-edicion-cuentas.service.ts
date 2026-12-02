@@ -11,6 +11,44 @@ export class BloqueosEdicionCuentasService {
         private readonly prisma: PrismaService
     ) { }
 
+    // Impedir la edición de datos personales desde que se registra la primera solicitud de activación.
+    // La comprobación debe realizarse después de bloquear la fila de la cuenta dentro de la transacción.
+    private async comprobarEdicionPerfilPermitida(
+        tx: Prisma.TransactionClient,
+        cuentaId: string
+    ): Promise<void> {
+
+        const solicitud =
+            await tx.solicitudes_activacion.findFirst({
+
+                where: {
+
+                    administrador_id: cuentaId,
+
+                    estado: {
+                        in: [
+                            'pendiente_validacion',
+                            'periodo_seguridad',
+                            'en_procesamiento',
+                            'con_incidencias'
+                        ]
+                    },
+                },
+
+                select: {
+                    id: true
+                }
+            });
+
+
+        if (solicitud) {
+
+            throw new ConflictException(
+                'No se pueden modificar los datos personales mientras exista una activación de despedida en curso.'
+            );
+        }
+    }
+
     // Adquirir un bloqueo de edición sobre una cuenta
     async adquirirBloqueo(
         cuentaId: string,
@@ -28,7 +66,7 @@ export class BloqueosEdicionCuentasService {
         return this.prisma.$transaction(async (tx) => {
 
             // Bloquear temporalmente la fila de la cuenta
-           const cuentas = await bloquearFilasCuentas(tx, cuentaId);
+            const cuentas = await bloquearFilasCuentas(tx, cuentaId);
 
             const cuenta = cuentas[0];
 
@@ -46,11 +84,22 @@ export class BloqueosEdicionCuentasService {
             }
 
             // Una suspensión o una baja impiden abrir y guardar ediciones del perfil
-            if (cuenta.estado === 'suspendida' || cuenta.estado === 'baja') {
+            if (
+                !['activa', 'pendiente_verificacion'].includes(
+                    cuenta.estado
+                )
+            ) {
                 throw new ForbiddenException(
                     'La cuenta está suspendida o dada de baja y no puede editarse.'
                 );
             }
+
+
+            // Comprobar que todavía está permitida la edición de los datos personales
+            await this.comprobarEdicionPerfilPermitida(
+                tx,
+                cuentaId
+            );
 
             // Consultar el rol y estado reales del editor
             const editor = await tx.cuentas.findUnique({
@@ -208,7 +257,18 @@ export class BloqueosEdicionCuentasService {
                 AND bloqueo.fecha_caducidad > NOW()
                 AND cuenta.id = bloqueo.cuenta_id
                 AND cuenta.rol = 'administrador'
-                AND cuenta.estado NOT IN ('suspendida', 'baja')
+                AND cuenta.estado IN ('activa', 'pendiente_verificacion')
+                AND NOT EXISTS (
+                SELECT 1
+            FROM public.solicitudes_activacion AS solicitud
+            WHERE solicitud.administrador_id = cuenta.id
+                AND solicitud.estado IN (
+                    'en_procesamiento',
+                    'con_incidencias',
+                    'pendiente_validacion',
+                    'periodo_seguridad'
+                )
+                )
                 AND editor.id = bloqueo.editor_id
                 AND editor.estado = 'activa'
                 AND editor.rol = bloqueo.rol_editor
@@ -313,11 +373,23 @@ export class BloqueosEdicionCuentasService {
         }
 
         // Una suspensión o una baja impiden abrir y guardar ediciones del perfil
-            if (cuenta.estado === 'suspendida' || cuenta.estado === 'baja') {
-                throw new ForbiddenException(
-                    'La cuenta está suspendida o dada de baja y no puede editarse.'
-                );
-            }
+        if (
+            !['activa', 'pendiente_verificacion'].includes(
+                cuenta.estado
+            )
+        ) {
+            throw new ForbiddenException(
+                'La cuenta está suspendida o dada de baja y no puede editarse.'
+            );
+        }
+
+
+        // Comprobar que no existe ninguna activación de despedida en curso
+        await this.comprobarEdicionPerfilPermitida(
+            tx,
+            cuentaId
+        );
+
 
         // Comprobar que la cuenta no ha cambiado desde que comenzó la edición
         if (cuenta.version !== versionEsperada) {

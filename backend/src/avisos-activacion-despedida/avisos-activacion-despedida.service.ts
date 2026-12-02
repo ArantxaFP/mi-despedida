@@ -11,10 +11,12 @@ import type { Prisma } from '../generated/prisma/client';
 
 import {
     BREVO_ESPERA_MINIMA_CONFIRMACION_MS, BREVO_ESPERA_ULTIMA_CONFIRMACION_MS, BREVO_TIEMPO_RECUPERACION_INTENTO_MS, BREVO_TIMEOUT_ENVIO_SEGUNDOS,
-    BREVO_BLOQUEO_HTTP_429_MS, BREVO_MARGEN_AUTORIZACION_ENVIO_MS, BREVO_ANTIGUEDAD_MAXIMA_RESERVA_MS, BREVO_INTERVALO_PROCESAMIENTO_AVISOS_MS
+    BREVO_BLOQUEO_HTTP_429_MS, BREVO_MARGEN_AUTORIZACION_ENVIO_MS, BREVO_ANTIGUEDAD_MAXIMA_RESERVA_MS
 } from '../configuracion/tiempos-brevo';
 
 import { obtenerConfiguracionModoFuncionamiento, type ConfiguracionModoFuncionamiento } from '../configuracion/modo-funcionamiento';
+
+import { ComunicacionesDespedidaService } from '../comunicaciones-despedida/comunicaciones-despedida.service';
 
 // --------------------------------------------------
 // Datos necesarios para ejecutar un intento reservado
@@ -63,10 +65,6 @@ export class AvisosActivacionDespedidaService
     // Control de la ejecución automática del servicio
     // --------------------------------------------------
 
-    // Identificador del temporizador utilizado para ejecutar periódicamente el procesamiento de avisos
-    private temporizadorProcesamiento: ReturnType<typeof setInterval> | null = null;
-
-
     // Impedir ejecuciones simultáneas del procesamiento automático dentro de una misma instancia del backend
     private procesamientoEnCurso = false;
 
@@ -98,7 +96,10 @@ export class AvisosActivacionDespedidaService
         private readonly config: ConfigService,
 
         // Servicio de control persistente del consumo de Brevo
-        private readonly cuotasBrevoService: CuotasBrevoService
+        private readonly cuotasBrevoService: CuotasBrevoService,
+
+        private readonly comunicacionesDespedidaService: ComunicacionesDespedidaService
+
     ) {
         // Obtener y validar el modo de funcionamiento.
         // Si no está configurado, utilizará el MVP por defecto.
@@ -4193,11 +4194,15 @@ export class AvisosActivacionDespedidaService
     // El procesamiento permanece deshabilitado por defecto para evitar envíos durante el desarrollo, las pruebas y las operaciones de mantenimiento.
     private procesamientoAutomaticoHabilitado(): boolean {
 
-        return this.config.get<string>(
-            'AVISOS_ACTIVACION_AUTOMATICOS'
-        ) === 'true';
-    }
+        return (
 
+            !this.servicioDetenido &&
+
+            this.config.get<string>(
+                'AVISOS_ACTIVACION_AUTOMATICOS'
+            ) === 'true'
+        );
+    }
 
     // Ejecutar un ciclo completo de gestión de avisos de seguridad.
     // Recuperar primero los intentos interrumpidos, consultar posteriormente las confirmaciones pendientes y finalmente procesar los nuevos envíos.
@@ -4259,8 +4264,11 @@ export class AvisosActivacionDespedidaService
     }
 
 
-    // Iniciar el procesamiento periódico cuando NestJS haya inicializado el módulo
+    // Comprobar la configuración del procesamiento de avisos al inicializar Nest
     onModuleInit(): void {
+
+        this.servicioDetenido = false;
+
 
         if (!this.procesamientoAutomaticoHabilitado()) {
 
@@ -4272,9 +4280,14 @@ export class AvisosActivacionDespedidaService
         }
 
         if (
+
             !Number.isSafeInteger(this.antiguedadMaximaReservaMs) ||
+
             this.antiguedadMaximaReservaMs <= 0 ||
-            this.antiguedadMaximaReservaMs >= this.tiempoRecuperacionIntentoMs
+
+            this.antiguedadMaximaReservaMs >=
+            this.tiempoRecuperacionIntentoMs
+
         ) {
 
             throw new Error(
@@ -4282,36 +4295,20 @@ export class AvisosActivacionDespedidaService
             );
         }
 
-        this.servicioDetenido = false;
-
-
-        // Programar la ejecución periódica sin realizar envíos directamente desde el constructor
-        this.temporizadorProcesamiento = setInterval(
-            () => {
-                void this.procesarAvisosActivacion();
-            },
-            BREVO_INTERVALO_PROCESAMIENTO_AVISOS_MS
-        );
-
-
         this.logger.log(
-            'Procesamiento automático de avisos de activación habilitado.'
+            'Procesamiento de avisos de activación habilitado mediante tareas programadas externas.'
         );
     }
 
 
-    // Detener el temporizador cuando NestJS cierre el módulo
+    // Impedir el inicio de nuevas operaciones durante el cierre del servicio
     onModuleDestroy(): void {
 
         this.servicioDetenido = true;
-
-        if (this.temporizadorProcesamiento !== null) {
-
-            clearInterval(this.temporizadorProcesamiento);
-
-            this.temporizadorProcesamiento = null;
-        }
     }
+
+
+
 
     // --------------------------------------------------
     // 18. Recepción y procesamiento de eventos de Brevo
@@ -4540,11 +4537,215 @@ export class AvisosActivacionDespedidaService
     }
 
 
+    // Identificar los eventos correspondientes a comunicaciones personales mediante la referencia del proveedor o la etiqueta del intento.
+    // Comprobar el correo congelado del destinatario y descartar identificadores contradictorios.
+    // No asociar automáticamente eventos a intentos cancelados antes de realizar el envío.
+    private async identificarIntentoComunicacionEventoBrevo(
+        evento: EventoTransaccionalBrevo
+    ) {
+
+        const seleccionarIntento = {
+
+            id: true,
+
+            comunicacion_id: true,
+
+            estado: true,
+
+            referencia_proveedor: true,
+
+            iniciado_en: true,
+
+            codigo_error: true,
+
+            comunicaciones_lote: {
+
+                select: {
+
+                    destinatario_correo: true,
+
+                    solicitud_id: true,
+
+                    solicitudes_activacion: {
+
+                        select: {
+                            administrador_id: true
+                        }
+                    }
+                }
+            }
+
+        } as const;
+
+
+        const intentoPorReferencia =
+            await this.prisma.intentos_envio.findFirst({
+
+                where: {
+
+                    referencia_proveedor:
+                        evento.referenciaProveedor
+                },
+
+                select: seleccionarIntento
+            });
+
+
+        const identificadores = Array.from(
+
+            new Set(
+
+                evento.etiquetas
+
+                    .filter(
+                        etiqueta =>
+                            etiqueta.startsWith('intento-')
+                    )
+
+                    .map(
+                        etiqueta =>
+                            etiqueta.substring('intento-'.length)
+                    )
+
+                    .filter(
+                        identificador =>
+                            this.esUuidValido(identificador)
+                    )
+
+                    .map(
+                        identificador =>
+                            identificador.toLowerCase()
+                    )
+            )
+        );
+
+
+        if (identificadores.length > 1) {
+
+            this.logger.warn(
+                'Evento de comunicación con identificadores de intento contradictorios.'
+            );
+
+            return null;
+        }
+
+
+        let intento = intentoPorReferencia;
+
+
+        if (identificadores.length === 1) {
+
+
+            if (
+
+                intentoPorReferencia !== null &&
+
+                intentoPorReferencia.id !== identificadores[0]
+
+            ) {
+
+                return null;
+            }
+
+
+            if (intento === null) {
+
+                intento =
+                    await this.prisma.intentos_envio.findUnique({
+
+                        where: {
+                            id: identificadores[0]
+                        },
+
+                        select: seleccionarIntento
+                    });
+            }
+        }
+
+
+        if (!intento) {
+            return null;
+        }
+
+
+        // No aceptar eventos identificados expresamente como avisos de seguridad
+        if (
+            evento.etiquetas.includes('aviso-activacion')
+        ) {
+            return null;
+        }
+
+
+        if (
+
+            intento.comunicaciones_lote
+                .destinatario_correo
+                .trim()
+                .toLowerCase() !==
+            evento.correoDestinatario ||
+
+            (
+
+                intento.referencia_proveedor !== null &&
+
+                intento.referencia_proveedor !==
+                evento.referenciaProveedor
+            ) ||
+
+            intento.estado === 'cancelado' ||
+
+            intento.codigo_error === 'BREVO_HTTP_429'
+
+        ) {
+
+            this.logger.warn(
+                'Evento de Brevo incompatible con el intento de comunicación registrado.'
+            );
+
+            return null;
+        }
+
+
+        const ahora =
+            await this.obtenerHoraPostgre();
+
+
+        // Admitir un margen máximo de cinco minutos por posibles diferencias entre los relojes
+        const margenTemporalMs =
+            5 * this.minutoMs;
+
+
+        if (
+
+            evento.ocurridoEn.getTime() <
+
+            intento.iniciado_en.getTime() -
+            margenTemporalMs ||
+
+            evento.ocurridoEn.getTime() >
+
+            ahora.getTime() +
+            margenTemporalMs
+
+        ) {
+
+            this.logger.warn(
+                'La fecha del evento de comunicación no es coherente.'
+            );
+
+            return null;
+        }
+
+
+        return intento;
+    }
+
+
+
     // Identificar el intento al que corresponde un evento de Brevo.
     // Utilizar la referencia del proveedor cuando ya esté registrada.
     // Permitir la recuperación mediante la etiqueta propia del intento cuando no se hubiera podido guardar la respuesta original de Brevo.
     // Comprobar siempre el correo registrado en el intento y no el correo actual de la cuenta administradora.
-
     private async identificarIntentoEventoBrevo(
         evento: EventoTransaccionalBrevo
     ) {
@@ -4729,10 +4930,108 @@ export class AvisosActivacionDespedidaService
     }
 
 
+
+    // Registrar un evento de comunicación personal antes de actualizar sus estados.
+    // Utilizar una clave independiente de la utilizada para los avisos de seguridad.
+    // No almacenar el contenido del correo ni el cuerpo completo del webhook.
+    private async registrarEventoComunicacionBrevo(
+
+        evento: EventoTransaccionalBrevo,
+
+        intentoId: string
+
+    ): Promise<string> {
+
+
+        const claveIdempotencia =
+            createHash('sha256')
+
+                .update(
+
+                    JSON.stringify([
+
+                        'comunicacion_despedida',
+
+                        intentoId,
+
+                        evento.referenciaProveedor,
+
+                        evento.tipoEvento,
+
+                        evento.ocurridoEn.toISOString()
+                    ])
+                )
+
+                .digest('hex');
+
+
+        const resultado =
+            await this.prisma.$queryRaw<Array<{
+
+                id: string;
+
+            }>>`
+
+            INSERT INTO public.eventos_brevo (
+
+                clave_idempotencia,
+
+                tipo_comunicacion,
+
+                intento_comunicacion_id,
+
+                referencia_proveedor,
+
+                tipo_evento,
+
+                ocurrido_en
+            )
+
+            VALUES (
+
+                ${claveIdempotencia},
+
+                'comunicacion_despedida',
+
+                ${intentoId}::uuid,
+
+                ${evento.referenciaProveedor},
+
+                ${evento.tipoEvento},
+
+                ${evento.ocurridoEn}::timestamptz
+            )
+
+            ON CONFLICT (clave_idempotencia)
+
+            DO UPDATE SET
+
+                clave_idempotencia =
+                    EXCLUDED.clave_idempotencia
+
+            RETURNING id
+
+        `;
+
+
+        const id = resultado[0]?.id;
+
+
+        if (!this.esUuidValido(id)) {
+
+            throw new Error(
+                'No se ha podido registrar el evento de comunicación de Brevo.'
+            );
+        }
+
+
+        return id;
+    }
+
+
     // Registrar el evento antes de intentar actualizar el estado del aviso.
     // Si el evento ya existe, recuperar su identificador sin crear otro registro.
     // Conservar los eventos pendientes cuando se produzca una interrupción durante su procesamiento.
-
     private async registrarEventoBrevo(
         evento: EventoTransaccionalBrevo,
         intentoId: string
@@ -5039,9 +5338,65 @@ export class AvisosActivacionDespedidaService
                 continue;
             }
 
+            // Comprobar si el evento pertenece a una comunicación de despedida
+            const intentoComunicacion =
+                await this.identificarIntentoComunicacionEventoBrevo(
+                    evento
+                );
 
-            const intento =
-                await this.identificarIntentoEventoBrevo(evento);
+            // Comprobar también si corresponde a un aviso de seguridad
+            const intentoAviso =
+                await this.identificarIntentoEventoBrevo(
+                    evento
+                );
+
+
+            // No resolver eventos que puedan corresponder a dos tipos de comunicación diferentes
+            if (
+
+                intentoComunicacion !== null &&
+
+                intentoAviso !== null
+
+            ) {
+
+                this.logger.warn(
+                    'Evento de Brevo con una asociación de intentos ambigua.'
+                );
+
+                continue;
+            }
+
+
+            // Procesar las comunicaciones personales mediante su servicio
+            if (intentoComunicacion !== null) {
+
+                const eventoId =
+                    await this.registrarEventoComunicacionBrevo(
+
+                        evento,
+
+                        intentoComunicacion.id
+                    );
+
+
+                await this.comunicacionesDespedidaService
+                    .procesarEventoComunicacionBrevoRegistrado(
+                        eventoId
+                    );
+
+                continue;
+            }
+
+
+            // No procesar como aviso de seguridad un evento identificado como comunicación personal
+            if (
+                evento.etiquetas.includes('comunicacion-despedida')
+            ) {
+                continue;
+            }
+
+            const intento = intentoAviso;
 
 
             if (!intento) {
@@ -5314,9 +5669,6 @@ export class AvisosActivacionDespedidaService
                                 cuentas: {
                                     select: {
                                         id: true,
-                                        nombre: true,
-                                        apellidos: true,
-                                        correo: true,
                                         estado: true
                                     }
                                 }
@@ -5345,6 +5697,18 @@ export class AvisosActivacionDespedidaService
             registros: avisos.map(aviso => ({
 
                 ...aviso,
+
+                // Conservar la estructura de la respuesta sin exponer los datos personales del administrador
+                solicitudes_activacion: {
+                    ...aviso.solicitudes_activacion,
+
+                    cuentas: {
+                        ...aviso.solicitudes_activacion.cuentas,
+                        nombre: null,
+                        apellidos: null,
+                        correo: null
+                    }
+                },
 
                 quedanIntentosTotales:
                     this.quedanIntentosTotalesDisponibles(
@@ -5488,8 +5852,6 @@ export class AvisosActivacionDespedidaService
 
                         actor_id: true,
 
-                        correo_destinatario: true,
-
                         estado: true,
 
                         referencia_proveedor: true,
@@ -5512,7 +5874,11 @@ export class AvisosActivacionDespedidaService
 
             aviso,
 
-            registros,
+            // No exponer el correo utilizado para enviar cada aviso de seguridad
+            registros: registros.map(registro => ({
+                ...registro,
+                correo_destinatario: null
+            })),
 
             total,
 

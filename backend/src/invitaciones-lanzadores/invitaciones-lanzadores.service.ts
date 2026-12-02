@@ -2,7 +2,9 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { ConfigService } from '@nestjs/config';
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import { bloquearCuentas, type TransaccionCuentas } from '../cuentas/bloqueo-cuentas';
+import { bloquearCuentas } from '../cuentas/bloqueo-cuentas';
+import type { Prisma } from '../generated/prisma/client';
+import { obtenerActivacionEnCurso } from '../cuentas/acceso-privado-cuentas';
 import { CorreoService } from '../correo/correo.service';
 
 type DecisionInvitacion = 'aceptada' | 'rechazada';
@@ -77,7 +79,7 @@ export class InvitacionesLanzadoresService {
     }
 
     private async bloquearCuentasDeInvitacion(
-        tx: TransaccionCuentas,
+        tx: Prisma.TransactionClient,
         tokenHash: string
     ): Promise<boolean> {
         const [vinculo] = await tx.$queryRaw<Array<{
@@ -100,6 +102,18 @@ export class InvitacionesLanzadoresService {
             vinculo.administrador_id,
             vinculo.usuario_id
         );
+
+
+        // Impedir el uso de invitaciones pendientes cuando la cuenta tiene una activación de despedida en curso
+        const activacion =
+            await obtenerActivacionEnCurso(
+                tx,
+                vinculo.administrador_id
+            );
+
+        if (activacion) {
+            return false;
+        }
 
         // Una persona sin cuenta propia puede seguir respondiendo a la invitación
         return titularActiva &&
@@ -168,7 +182,6 @@ export class InvitacionesLanzadoresService {
     // -------------------------------------------------------
     // 2. Consultar una invitación sin revelar datos privados
     // -------------------------------------------------------
-
     async consultarInvitacion(token: string) {
 
         if (!/^[a-f0-9]{64}$/.test(token)) {
@@ -178,71 +191,120 @@ export class InvitacionesLanzadoresService {
             };
         }
 
-        const invitacion =
-            await this.prisma.invitaciones_lanzadores.findUnique({
-                where: {
-                    token_hash: this.calcularHash(token)
-                },
-                select: {
-                    fecha_caducidad: true,
-                    fecha_utilizacion: true,
-                    fecha_invalidacion: true,
-                    estado_envio: true,
-                    asignaciones_lanzadores: {
-                        select: {
-                            estado: true,
-                            fecha_caducidad: true
+        const tokenHash = this.calcularHash(token);
+
+        return this.prisma.$transaction(async tx => {
+
+            // Comprobar la disponibilidad de la invitación mientras las cuentas vinculadas permanecen bloqueadas
+            if (
+                !(await this.bloquearCuentasDeInvitacion(
+                    tx,
+                    tokenHash
+                ))
+            ) {
+
+                return {
+                    valida: false,
+                    estado: 'no_disponible'
+                };
+            }
+
+
+            const invitacion =
+                await tx.invitaciones_lanzadores.findUnique({
+
+                    where: {
+                        token_hash: tokenHash
+                    },
+
+                    select: {
+
+                        fecha_caducidad: true,
+
+                        fecha_utilizacion: true,
+
+                        fecha_invalidacion: true,
+
+                        estado_envio: true,
+
+                        asignaciones_lanzadores: {
+
+                            select: {
+                                estado: true,
+                                fecha_caducidad: true
+                            }
                         }
                     }
-                }
-            });
+                });
 
-        const ahora = new Date();
 
-        if (!invitacion) {
+            const ahora = new Date();
+
+
+            if (!invitacion) {
+
+                return {
+                    valida: false,
+                    estado: 'no_disponible'
+                };
+            }
+
+
+            // Distinguir un enlace caducado sin revelar información personal sobre la asignación
+            if (
+
+                invitacion.fecha_caducidad <= ahora ||
+
+                invitacion.asignaciones_lanzadores.fecha_caducidad <= ahora ||
+
+                invitacion.asignaciones_lanzadores.estado === 'caducada'
+
+            ) {
+
+                return {
+                    valida: false,
+                    estado: 'caducada'
+                };
+            }
+
+
+            if (
+
+                invitacion.fecha_utilizacion !== null ||
+
+                invitacion.fecha_invalidacion !== null ||
+
+                invitacion.asignaciones_lanzadores.estado !== 'pendiente' ||
+
+                invitacion.estado_envio !== 'aceptado_por_brevo'
+
+            ) {
+
+                return {
+                    valida: false,
+                    estado: 'no_disponible'
+                };
+            }
+
+
             return {
-                valida: false,
-                estado: 'no_disponible'
-            };
-        }
 
-        // Distinguir un enlace caducado sin revelar información personal sobre la asignación
-        if (
-            invitacion.fecha_caducidad <= ahora ||
-            invitacion.asignaciones_lanzadores.fecha_caducidad <= ahora ||
-            invitacion.asignaciones_lanzadores.estado === 'caducada'
-        ) {
-            return {
-                valida: false,
-                estado: 'caducada'
-            };
-        }
+                valida: true,
 
-        if (
-            invitacion.fecha_utilizacion !== null ||
-            invitacion.fecha_invalidacion !== null ||
-            invitacion.asignaciones_lanzadores.estado !== 'pendiente' ||
-            invitacion.estado_envio !== 'aceptado_por_brevo'
-        ) {
-            return {
-                valida: false,
-                estado: 'no_disponible'
-            };
-        }
+                estado: 'pendiente',
 
-        return {
-            valida: true,
-            estado: 'pendiente',
-            fechaCaducidad: invitacion.fecha_caducidad
-        };
+                fechaCaducidad: invitacion.fecha_caducidad
+            };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
     }
-
 
 
     // --------------------------------------------------
     // 3. Solicitar el código de verificación por correo
     // --------------------------------------------------
-
     async solicitarCodigo(token: string) {
 
         // Respuesta genérica para no revelar datos del destinatario.
@@ -422,6 +484,9 @@ export class InvitacionesLanzadoresService {
                     nombre: asignacion.lanzadores.nombre,
                     codigo
                 };
+            },
+            {
+                isolationLevel: 'ReadCommitted'
             }
         );
 
@@ -484,7 +549,6 @@ export class InvitacionesLanzadoresService {
     // --------------------------------------------------
     // 4. Verificar el código recibido por correo
     // --------------------------------------------------
-
     async verificarCodigo(
         token: string,
         codigo: string
@@ -679,13 +743,14 @@ export class InvitacionesLanzadoresService {
                 verificada: true,
                 credencialVerificacion
             };
+        }, {
+            isolationLevel: 'ReadCommitted'
         });
     }
 
     // --------------------------------------------------
     // 5. Aceptar o rechazar una invitación
     // --------------------------------------------------
-
     async decidirInvitacion(
         token: string,
         credencialVerificacion: string,
@@ -888,8 +953,8 @@ export class InvitacionesLanzadoresService {
                     ? 'Has aceptado la invitación correctamente.'
                     : 'Has rechazado la invitación correctamente.'
             };
+        }, {
+            isolationLevel: 'ReadCommitted'
         });
     }
 }
-
-

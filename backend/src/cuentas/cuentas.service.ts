@@ -7,6 +7,7 @@ import { obtenerUrlBackoffice } from '../configuracion/urls-backoffice';
 import { EditarCuentaSuperadminDto } from './dto/editar-cuenta-superadmin.dto';
 import { BloqueosEdicionCuentasService } from './bloqueos-edicion-cuentas.service';
 import { bloquearFilasCuentas } from './bloqueo-cuentas';
+import { obtenerActivacionEnCurso, comprobarAccesoPrivadoPermitido } from './acceso-privado-cuentas';
 
 import { CorreoService } from '../correo/correo.service';
 import { AvisosActivacionDespedidaService } from '../avisos-activacion-despedida/avisos-activacion-despedida.service';
@@ -16,6 +17,11 @@ import { ActivarSuperadministradorDto } from './dto/activar-superadministrador.d
 
 import { ActualizarDatosPerfilBloqueoDto } from './dto/actualizar-datos-perfil-bloqueo.dto';
 import { SuspenderCuentaDto } from './dto/suspender-cuenta.dto';
+
+import { CancelarActivacionDto } from './dto/cancelar-activacion.dto';
+import { CancelarActivacionSuperadminDto } from './dto/cancelar-activacion-superadmin.dto';
+
+import { PERIODO_SEGURIDAD_MS } from '../configuracion/tiempos-activacion';
 
 export interface DatosRegistroCuenta {
     nombre: string;
@@ -75,31 +81,87 @@ export class CuentasService {
             );
         }
 
-        // Consulta el rol y estado reales almacenados en Postgre
-        const cuenta = await this.prisma.cuentas.findUnique({
-            where: {
-                id: usuario.id
-            },
-            select: {
-                rol: true,
-                estado: true,
-                nombre: true,
-                apellidos: true
+
+        // Consultar el estado de la cuenta y sus restricciones de acceso utilizando el mismo bloqueo que la activación
+        return this.prisma.$transaction(async tx => {
+
+            const [cuenta] =
+                await bloquearFilasCuentas(
+                    tx,
+                    usuario.id
+                );
+
+
+            if (!cuenta) {
+
+                throw new ForbiddenException(
+                    'No existe una cuenta operativa válida.'
+                );
             }
+
+
+            const activacion =
+                cuenta.rol === 'administrador'
+
+                    ? await obtenerActivacionEnCurso(
+                        tx,
+                        usuario.id
+                    )
+
+                    : null;
+
+
+            const accesoRestringido =
+                activacion !== null;
+
+
+            // No devolver datos personales del titular cuando su cuenta tiene una activación en curso o se encuentra finalizada
+            const ocultarDatosPersonales =
+                accesoRestringido ||
+                [
+                    'finalizada',
+                    'finalizada_con_incidencias'
+                ].includes(cuenta.estado);
+
+
+            return {
+
+                rol: cuenta.rol,
+
+                estado: cuenta.estado,
+
+                nombre:
+                    ocultarDatosPersonales
+                        ? null
+                        : cuenta.nombre,
+
+                apellidos:
+                    ocultarDatosPersonales
+                        ? null
+                        : cuenta.apellidos,
+
+                accesoRestringido,
+
+                estadoActivacion:
+                    activacion?.estado ?? null,
+
+                permiteCancelarActivacion:
+
+                    cuenta.estado === 'activa' &&
+
+                    activacion !== null &&
+
+                    [
+                        'pendiente_validacion',
+                        'periodo_seguridad'
+                    ].includes(activacion.estado)
+            };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
         });
 
-        if (!cuenta) {
-            throw new ForbiddenException(
-                'No existe una cuenta operativa válida.'
-            );
-        }
 
-        return {
-            rol: cuenta.rol,
-            estado: cuenta.estado,
-            nombre: cuenta.nombre,
-            apellidos: cuenta.apellidos
-        };
     }
 
     // Comprobar que el usuario autenticado es un superadministrador en estado activo.
@@ -270,21 +332,11 @@ export class CuentasService {
             );
         }
 
-        // Comprobar que la cuenta consultada pertenece a un administrador.
-        // Permitir cuentas activas, suspendidas, dadas de baja o finalizadas.
-        const cuenta = await this.prisma.cuentas.findFirst({
-            where: {
-                id: cuentaId,
-                rol: 'administrador'
-            },
-            select: {
-                id: true,
-                nombre: true,
-                apellidos: true,
-                correo: true,
-                estado: true
-            }
-        });
+        // Consultar la información operativa de la cuenta aplicando las restricciones de privacidad correspondientes
+        const [cuenta] =
+            await this.obtenerCuentasOperativasSuperadministrador(
+                cuentaId
+            );
 
         if (!cuenta) {
             throw new NotFoundException(
@@ -1121,7 +1173,130 @@ export class CuentasService {
         });
     }
 
+    // Consultar las cuentas sin exponer los datos personales de aquellas que tienen una activación en curso o se encuentran finalizadas
+    private async obtenerCuentasOperativasSuperadministrador(
+        cuentaId?: string
+    ) {
 
+        return this.prisma.$queryRaw<Array<{
+
+            id: string;
+
+            nombre: string | null;
+
+            apellidos: string | null;
+
+            correo: string | null;
+
+            rol: string;
+
+            estado: string;
+
+            accesoRestringido: boolean;
+
+            estadoActivacion: string | null;
+
+            solicitudId: string | null;
+
+        }>>`
+
+            WITH cuentas_operativas AS (
+
+                SELECT
+
+                    cuenta.id,
+
+                    cuenta.nombre,
+
+                    cuenta.apellidos,
+
+                    cuenta.correo,
+
+                    cuenta.rol,
+
+                    cuenta.estado,
+
+                    activacion.estado AS estado_activacion,
+
+                    activacion.id AS solicitud_id,
+
+                    (
+                        activacion.id IS NOT NULL
+
+                        OR cuenta.estado IN (
+                            'finalizada',
+                            'finalizada_con_incidencias'
+                        )
+
+                    ) AS acceso_restringido
+
+                FROM public.cuentas AS cuenta
+
+                LEFT JOIN LATERAL (
+
+                    SELECT solicitud.id, solicitud.estado
+
+                    FROM public.solicitudes_activacion AS solicitud
+
+                    WHERE solicitud.administrador_id = cuenta.id
+
+                        AND solicitud.estado IN (
+                            'pendiente_validacion',
+                            'periodo_seguridad',
+                            'en_procesamiento',
+                            'con_incidencias'
+                        )
+
+                    ORDER BY
+                        solicitud.solicitada_en DESC,
+                        solicitud.id DESC
+
+                    LIMIT 1
+
+                ) AS activacion ON TRUE
+
+                WHERE cuenta.rol = 'administrador'
+
+                    AND (
+                        ${cuentaId ?? null}::uuid IS NULL
+                        OR cuenta.id = ${cuentaId ?? null}::uuid
+                    )
+            )
+
+            SELECT
+
+                id,
+
+                CASE
+                    WHEN acceso_restringido THEN NULL
+                    ELSE nombre
+                END AS nombre,
+
+                CASE
+                    WHEN acceso_restringido THEN NULL
+                    ELSE apellidos
+                END AS apellidos,
+
+                CASE
+                    WHEN acceso_restringido THEN NULL
+                    ELSE correo
+                END AS correo,
+
+                rol,
+
+                estado,
+
+                acceso_restringido AS "accesoRestringido",
+
+                estado_activacion AS "estadoActivacion",
+
+                solicitud_id AS "solicitudId"
+
+            FROM cuentas_operativas
+
+            ORDER BY nombre ASC NULLS LAST, id ASC
+        `;
+    }
 
     // Consultar las cuentas registradas en la plataforma.
     // Acceso exclusivo para superadministradores activos.
@@ -1136,27 +1311,8 @@ export class CuentasService {
             autorizacion
         );
 
-
-
-        // Devolver únicamente los campos autorizados.
-        // Los superadmins se gestionan en una sección independiente.
-        return this.prisma.cuentas.findMany({
-            where: {
-                rol: 'administrador'
-            },
-
-            select: {
-                id: true,
-                nombre: true,
-                apellidos: true,
-                correo: true,
-                rol: true,
-                estado: true
-            },
-            orderBy: {
-                nombre: 'asc'
-            }
-        });
+        // Devolver únicamente los datos operativos autorizados de las cuentas de administradores
+        return this.obtenerCuentasOperativasSuperadministrador();
     }
 
     // Previsualiza los cambios solicitados por un superadministrador.
@@ -1172,20 +1328,43 @@ export class CuentasService {
             autorizacion
         );
 
-        // Consultar únicamente los datos necesarios de la cuenta
-        const cuenta = await this.prisma.cuentas.findUnique({
-            where: {
-                id: cuentaId
-            },
-            select: {
-                id: true,
-                nombre: true,
-                apellidos: true,
-                /*correo: true,*/
-                rol: true,
-                estado: true
-            }
-        });
+        // Consultar los datos necesarios para la edición únicamente cuando la cuenta permite el acceso privado
+        const cuenta =
+            await this.prisma.$transaction(async tx => {
+
+                const [cuentaBloqueada] =
+                    await bloquearFilasCuentas(
+                        tx,
+                        cuentaId
+                    );
+
+                if (!cuentaBloqueada) {
+                    return null;
+                }
+
+                if (
+                    cuentaBloqueada.rol !== 'administrador' ||
+                    ![
+                        'activa',
+                        'pendiente_verificacion'
+                    ].includes(cuentaBloqueada.estado)
+                ) {
+
+                    throw new ForbiddenException(
+                        'Esta cuenta no está habilitada para la edición de datos personales.'
+                    );
+                }
+
+                await comprobarAccesoPrivadoPermitido(
+                    tx,
+                    cuentaId
+                );
+
+                return cuentaBloqueada;
+
+            }, {
+                isolationLevel: 'ReadCommitted'
+            });
 
         if (!cuenta) {
             throw new NotFoundException(
@@ -1275,29 +1454,51 @@ export class CuentasService {
         return usuario.id;
     }
 
-    // Leer los datos personales del administrador autenticado
+    // Leer los datos personales del administrador autenticado cuando no existe una activación en curso
     async obtenerDatosPerfil(autorizacion?: string) {
-        const titularId = await this.verificarTitularEdicionPerfil(autorizacion);
 
-        const cuenta = await this.prisma.cuentas.findFirst({
-            where: {
-                id: titularId,
-                rol: 'administrador',
-                estado: 'activa'
-            },
-            select: {
-                nombre: true,
-                apellidos: true
-            }
-        });
-
-        if (!cuenta) {
-            throw new ForbiddenException(
-                'Tu cuenta no está habilitada para consultar el perfil.'
+        const titularId =
+            await this.verificarTitularEdicionPerfil(
+                autorizacion
             );
-        }
 
-        return cuenta;
+
+        return this.prisma.$transaction(async tx => {
+
+            const [cuenta] =
+                await bloquearFilasCuentas(
+                    tx,
+                    titularId
+                );
+
+
+            if (
+                !cuenta ||
+                cuenta.rol !== 'administrador' ||
+                cuenta.estado !== 'activa'
+            ) {
+
+                throw new ForbiddenException(
+                    'Tu cuenta no está habilitada para consultar el perfil.'
+                );
+            }
+
+
+            // Impedir la consulta de los datos personales desde la primera solicitud de activación
+            await comprobarAccesoPrivadoPermitido(
+                tx,
+                titularId
+            );
+
+
+            return {
+                nombre: cuenta.nombre,
+                apellidos: cuenta.apellidos
+            };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
     }
 
     // Guardar los datos personales del titular con su bloqueo de edición
@@ -1469,6 +1670,34 @@ export class CuentasService {
                 );
             }
 
+            // Impedir la suspensión cuando ya ha comenzado el procesamiento de las comunicaciones de despedida
+            const activacionEnProcesamiento =
+                await tx.solicitudes_activacion.findFirst({
+
+                    where: {
+                        administrador_id: cuentaId,
+
+                        estado: {
+                            in: [
+                                'en_procesamiento',
+                                'con_incidencias'
+                            ]
+                        }
+                    },
+
+                    select: {
+                        id: true
+                    }
+                });
+
+
+            if (activacionEnProcesamiento) {
+
+                throw new ConflictException(
+                    'La cuenta tiene comunicaciones de despedida en procesamiento y no puede suspenderse.'
+                );
+            }
+
             const [actualizada] = await tx.$queryRaw<Array<{ version: number }>>`
                 UPDATE public.cuentas
                 SET estado = 'suspendida',
@@ -1561,6 +1790,149 @@ export class CuentasService {
                 RETURNING version
             `;
 
+            // Comprobar si existe una activación pendiente de validación o en periodo de seguridad
+            const solicitud =
+                await tx.solicitudes_activacion.findFirst({
+
+                    where: {
+
+                        administrador_id: cuentaId,
+
+                        estado: {
+                            in: [
+                                'pendiente_validacion',
+                                'periodo_seguridad'
+                            ]
+                        }
+                    },
+
+                    select: {
+                        id: true,
+                        estado: true,
+                        validada_en: true,
+                        procesar_desde: true
+                    }
+                });
+
+
+            // Si la cuenta estaba suspendida durante el periodo de seguridad, iniciar un nuevo periodo completo de protección
+            if (
+                solicitud &&
+                solicitud.estado === 'periodo_seguridad'
+            ) {
+
+                // Bloquear la solicitud antes de modificar su calendario
+                await tx.$queryRaw`
+    SELECT id
+    FROM public.solicitudes_activacion
+    WHERE id = ${solicitud.id}::uuid
+    FOR UPDATE
+`;
+
+
+                // Obtener la hora efectiva de reactivación de la cuenta
+                const resultadoHora =
+                    await tx.$queryRaw<Array<{ ahora: Date }>>`
+        SELECT clock_timestamp() AS ahora
+    `;
+
+
+                const ahora = resultadoHora[0]?.ahora;
+
+
+                if (
+                    !(ahora instanceof Date) ||
+                    !Number.isFinite(ahora.getTime())
+                ) {
+
+                    throw new ServiceUnavailableException(
+                        'No se ha podido determinar la fecha de reactivación.'
+                    );
+                }
+
+
+                // Conservar la fecha original de segunda validación y recalcular exclusivamente la fecha mínima de procesamiento
+                const procesarDesde = new Date(
+                    ahora.getTime() + PERIODO_SEGURIDAD_MS
+                );
+
+
+                await tx.solicitudes_activacion.update({
+
+                    where: {
+                        id: solicitud.id
+                    },
+
+                    data: {
+                        procesar_desde: procesarDesde
+                    }
+                });
+
+
+                // Obtener la última secuencia utilizada para los avisos de reactivación del periodo de seguridad
+                const ultimoAvisoReactivacion =
+                    await tx.avisos_activacion_administrador.findFirst({
+
+                        where: {
+                            solicitud_id: solicitud.id,
+                            tipo_aviso: 'reactivacion_periodo_seguridad'
+                        },
+
+                        orderBy: {
+                            secuencia: 'desc'
+                        },
+
+                        select: {
+                            secuencia: true
+                        }
+                    });
+
+
+                // Cancelar los avisos de seguridad anteriores cuya información temporal ha dejado de ser vigente
+                await tx.avisos_activacion_administrador.updateMany({
+
+                    where: {
+                        solicitud_id: solicitud.id,
+                        entregado_en: null,
+                        cancelado_en: null,
+
+                        estado_envio: {
+                            notIn: [
+                                'entregado',
+                                'cancelado'
+                            ]
+                        }
+                    },
+
+                    data: {
+                        estado_envio: 'cancelado',
+                        cancelado_en: ahora,
+                        proximo_intento_en: null,
+                        actualizado_en: ahora
+                    }
+                });
+
+
+                // Crear un nuevo aviso de seguridad informando de la reactivación del periodo de protección
+                await tx.avisos_activacion_administrador.create({
+
+                    data: {
+                        solicitud_id: solicitud.id,
+                        tipo_aviso: 'reactivacion_periodo_seguridad',
+
+                        secuencia:
+                            (ultimoAvisoReactivacion?.secuencia ?? 0) + 1,
+
+                        estado_envio: 'pendiente',
+                        numero_intentos_automaticos: 0,
+                        numero_intentos_manuales: 0,
+                        proximo_intento_en: ahora,
+                        creado_en: ahora,
+                        actualizado_en: ahora
+                    }
+                });
+            }
+
             // Confirmar el cambio de estado y su auditoría en la misma transacción
             await tx.$executeRaw`
                 INSERT INTO public.auditoria_operaciones_cuentas (
@@ -1635,6 +2007,14 @@ export class CuentasService {
                 FOR UPDATE
             `;
 
+            // Comprobar que la cuenta existe y corresponde a un administrador
+            if (!cuenta || cuenta.rol !== 'administrador') {
+
+                throw new NotFoundException(
+                    'No se ha encontrado esta cuenta de administrador.'
+                );
+            }
+
             // La baja voluntaria solo puede tramitarla el titular con su cuenta activa.
             // El superadministrador también puede dar de baja una cuenta suspendida.
             if (
@@ -1692,14 +2072,16 @@ export class CuentasService {
                   AND solicitud.estado = 'cancelada'
             `;
 
-            // Conservar la solicitud cancelada y su historial, retirando el contenido preparado
+            // Conservar la solicitud cancelada y su historial, retirando el contenido preparado y las copias de datos personales
             await tx.$executeRaw`
                 UPDATE public.solicitudes_activacion
                 SET mensaje_general = NULL,
-                    informacion_ceremonia = NULL
+                    informacion_ceremonia = NULL,
+                    administrador_nombre_congelado = NULL,
+                        datos_historico_cierre = NULL
                 WHERE administrador_id = ${cuentaId}::uuid
-                  AND estado = 'cancelada'
-            `;
+                    AND estado = 'cancelada'
+                `;
 
             // Revocar las asignaciones de esta cuenta e inhabilitar su actuación como lanzador en otras cuentas. 
             // Conservar el historial en ambos casos.
@@ -1781,11 +2163,20 @@ export class CuentasService {
                 where: { cuenta_id: cuentaId }
             });
 
+            // Obtener la fecha de la baja utilizando el reloj de PostgreSQL
+            const [relojBaja] = await tx.$queryRaw<
+                Array<{ ahora: Date }>
+            >`
+                        SELECT clock_timestamp() AS ahora
+                    `;
+
+
             // Mantener el nombre y el correo para que la cuenta siga identificable
             const actualizada = await tx.cuentas.update({
                 where: { id: cuentaId },
                 data: {
                     estado: 'baja',
+                    fecha_baja: relojBaja.ahora,
                     apellidos: null,
                     fecha_suspension: null,
                     motivo_suspension: null,
@@ -1805,6 +2196,7 @@ export class CuentasService {
 
                     accion: 'dar_de_baja_cuenta',
                     resultado: 'realizada',
+                    fecha_evento: relojBaja.ahora,
 
                     // Distinguir una baja voluntaria de una administrativa
                     motivo_codigo: rolActor === 'administrador'
@@ -1812,8 +2204,13 @@ export class CuentasService {
                         : 'baja_administrativa',
 
                     campos_modificados: [
-                        'estado', 'apellidos', 'fecha_suspension', 'motivo_suspension'
+                        'estado',
+                        'fecha_baja',
+                        'apellidos',
+                        'fecha_suspension',
+                        'motivo_suspension'
                     ],
+
                     version_anterior: cuenta.version,
                     version_nueva: actualizada.version
                 }
@@ -1852,6 +2249,7 @@ export class CuentasService {
                 where: { id: cuentaId },
                 data: {
                     estado: 'activa',
+                    fecha_baja: null,
                     version: { increment: 1 }
                 },
                 select: { version: true }
@@ -1865,7 +2263,10 @@ export class CuentasService {
                     rol_actor: 'superadministrador',
                     accion: 'recuperar_cuenta',
                     resultado: 'realizada',
-                    campos_modificados: ['estado'],
+                    campos_modificados: [
+                        'estado',
+                        'fecha_baja'
+                    ],
                     version_anterior: cuenta.version,
                     version_nueva: actualizada.version
                 }
@@ -2276,6 +2677,480 @@ export class CuentasService {
             );
         }
     }
+
+    // --------------------------------------------------
+    // Gestión de la activación de una despedida por el administrador titular
+    // --------------------------------------------------
+    // Consultar el estado de activación de la cuenta autenticada.
+    // No admitir identificadores de cuentas ajenas enviados desde el frontend.
+    // El contenido de los mensajes privados no forma parte de esta consulta.
+    async consultarEstadoMiActivacion(
+        autorizacion?: string
+    ) {
+
+        const administradorId =
+            await this.verificarTitularEdicionPerfil(
+                autorizacion
+            );
+
+
+        const solicitud =
+            await this.prisma.solicitudes_activacion.findFirst({
+
+                where: {
+
+                    administrador_id: administradorId,
+
+                    estado: {
+                        in: [
+                            'pendiente_validacion',
+                            'periodo_seguridad',
+                            'en_procesamiento',
+                            'con_incidencias'
+                        ]
+                    }
+                },
+
+                select: {
+
+                    id: true,
+
+                    estado: true,
+
+                    solicitada_en: true,
+
+                    validada_en: true,
+
+                    procesar_desde: true,
+
+                    procesamiento_iniciado_en: true
+
+                },
+
+                orderBy: {
+                    solicitada_en: 'desc'
+                }
+            });
+
+
+        const ultimaSolicitud = solicitud
+            ? null
+            : await this.prisma.solicitudes_activacion.findFirst({
+
+                where: {
+                    administrador_id: administradorId
+                },
+
+                select: {
+                    id: true,
+                    estado: true,
+                    solicitada_en: true,
+                    validada_en: true,
+                    cancelada_en: true,
+                    finalizada_en: true
+                },
+
+                orderBy: {
+                    solicitada_en: 'desc'
+                }
+            });
+
+
+        return {
+
+            activacionEnCurso: solicitud !== null,
+
+            estado: solicitud?.estado ?? 'sin_activacion',
+
+            solicitud,
+
+            ultimaSolicitud,
+
+            // La autorización definitiva para cancelar se comprobará dentro de la transacción
+            permiteCancelar:
+                solicitud !== null &&
+                [
+                    'pendiente_validacion',
+                    'periodo_seguridad'
+                ].includes(solicitud.estado)
+        };
+    }
+
+
+    // Cancelar una solicitud de activación mediante la sesión autenticada del administrador titular.
+    // La cancelación solo se permite antes de que comience el procesamiento de las comunicaciones.
+    // La solicitud y los avisos pendientes se cancelan dentro de la misma transacción.
+    async cancelarMiActivacion(
+        autorizacion: string | undefined,
+        datos: CancelarActivacionDto
+    ) {
+
+        const administradorId =
+            await this.verificarTitularEdicionPerfil(
+                autorizacion
+            );
+
+
+        return this.cancelarActivacionInterna(
+
+            administradorId,
+
+            administradorId,
+
+            'administrador',
+
+            datos,
+
+            'Cancelación expresa de la activación por el administrador titular.'
+        );
+    }
+
+
+    // Cancelar una activación desde el panel de superadministración sin acceder a su contenido privado
+    async cancelarActivacionSuperadministrador(
+        autorizacion: string | undefined,
+        administradorId: string,
+        datos: CancelarActivacionSuperadminDto
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+
+        if (
+            typeof datos.motivo !== 'string' ||
+            !datos.motivo.trim() ||
+            datos.motivo.trim().length > 1000
+        ) {
+
+            throw new BadRequestException(
+                'Debes indicar un motivo válido para cancelar la activación.'
+            );
+        }
+
+
+        return this.cancelarActivacionInterna(
+
+            administradorId,
+
+            actorId,
+
+            'superadministrador',
+
+            datos,
+
+            datos.motivo.trim()
+        );
+    }
+
+
+    // Aplicar el mismo procedimiento transaccional de cancelación para los dos roles autorizados
+    private async cancelarActivacionInterna(
+
+        administradorId: string,
+
+        actorId: string,
+
+        rolActor: 'administrador' | 'superadministrador',
+
+        datos: CancelarActivacionDto,
+
+        motivo: string
+
+    ) {
+
+        if (datos.confirmaCancelacion !== true) {
+
+            throw new BadRequestException(
+                'Debes confirmar expresamente la cancelación de la activación.'
+            );
+        }
+
+
+        return this.prisma.$transaction(async tx => {
+
+            // Bloquear las cuentas del titular y del actor siguiendo un orden estable
+            await tx.$queryRaw`
+
+                     SELECT id
+     
+                     FROM public.cuentas
+     
+                     WHERE id IN (
+                         ${administradorId}::uuid,
+                         ${actorId}::uuid
+                     )
+     
+                     ORDER BY id
+     
+                     FOR UPDATE
+                 `;
+
+            const cuenta =
+                await tx.cuentas.findUnique({
+
+                    where: {
+                        id: administradorId
+                    },
+
+                    select: {
+                        rol: true,
+                        estado: true
+                    }
+                });
+
+            if (
+                !cuenta ||
+                cuenta.rol !== 'administrador'
+            ) {
+
+                throw new NotFoundException(
+                    'No se ha encontrado la cuenta de administrador.'
+                );
+            }
+
+            // Comprobar nuevamente el rol y estado del actor dentro de la transacción
+            const actor =
+                await tx.cuentas.findUnique({
+
+                    where: {
+                        id: actorId
+                    },
+
+                    select: {
+                        rol: true,
+                        estado: true
+                    }
+                });
+
+            if (
+
+                !actor ||
+
+                actor.estado !== 'activa' ||
+
+                actor.rol !== rolActor ||
+
+                (
+                    rolActor === 'administrador' &&
+                    actorId !== administradorId
+                )
+
+            ) {
+
+                throw new ForbiddenException(
+                    'No dispones de autorización para cancelar esta activación.'
+                );
+            }
+
+            // Permitir que el superadministrador cancele también una activación detenida por suspensión de la cuenta
+            if (
+
+                cuenta.estado !== 'activa' &&
+
+                !(
+                    rolActor === 'superadministrador' &&
+                    cuenta.estado === 'suspendida'
+                )
+
+            ) {
+
+                throw new ConflictException(
+                    'El estado de la cuenta no permite cancelar la activación.'
+                );
+            }
+
+
+            // Bloquear solo la solicitud perteneciente a la cuenta cuya activación se quiere cancelar
+            await tx.$queryRaw`
+            SELECT id
+            FROM public.solicitudes_activacion
+            WHERE id = ${datos.solicitudId}::uuid
+                AND administrador_id = ${administradorId}::uuid
+            FOR UPDATE
+        `;
+
+
+            const solicitud =
+                await tx.solicitudes_activacion.findFirst({
+
+                    where: {
+                        id: datos.solicitudId,
+                        administrador_id: administradorId
+                    },
+
+                    select: {
+                        id: true,
+                        estado: true,
+                        cancelada_en: true,
+                        procesamiento_iniciado_en: true
+                    }
+                });
+
+
+            if (!solicitud) {
+
+                throw new NotFoundException(
+                    'No se ha encontrado la solicitud de activación.'
+                );
+            }
+
+
+            // Devolver el resultado anterior si la cancelación ya se había registrado correctamente
+            if (solicitud.estado === 'cancelada') {
+
+                return {
+                    solicitudId: solicitud.id,
+                    estado: 'cancelada',
+                    canceladaEn: solicitud.cancelada_en,
+                    mensaje: 'La activación ya estaba cancelada.'
+                };
+            }
+
+
+            // Impedir la cancelación una vez iniciado el procesamiento de las comunicaciones
+            if (
+                ![
+                    'pendiente_validacion',
+                    'periodo_seguridad'
+                ].includes(solicitud.estado) ||
+                solicitud.procesamiento_iniciado_en !== null
+            ) {
+
+                throw new ConflictException(
+                    'La activación ya no puede cancelarse porque el procesamiento de las comunicaciones ha comenzado o ha finalizado.'
+                );
+            }
+
+
+            // Obtener la fecha efectiva de cancelación utilizando la hora de PostgreSQL
+            const resultadoHora =
+                await tx.$queryRaw<Array<{ ahora: Date }>>`
+                SELECT clock_timestamp() AS ahora
+            `;
+
+
+            const ahora = resultadoHora[0]?.ahora;
+
+
+            if (
+                !(ahora instanceof Date) ||
+                !Number.isFinite(ahora.getTime())
+            ) {
+
+                throw new ServiceUnavailableException(
+                    'No se ha podido determinar la fecha de cancelación.'
+                );
+            }
+
+
+            // Registrar la cancelación conservando las fechas y las identidades de los lanzadores que intervinieron
+            await tx.solicitudes_activacion.update({
+
+                where: {
+                    id: solicitud.id
+                },
+
+                data: {
+                    estado: 'cancelada',
+                    cancelada_en: ahora,
+                    cancelada_por_id: actorId,
+                    cancelada_por_tipo: rolActor,
+                    motivo_cancelacion: motivo
+                }
+            });
+
+            // Retirar cualquier programación pendiente del lote cancelado sin alterar los datos congelados
+            await tx.comunicaciones_lote.updateMany({
+
+                where: {
+
+                    solicitud_id: solicitud.id,
+
+                    estado_envio: 'pendiente',
+
+                    numero_intentos: 0,
+
+                    proximo_intento_en: {
+                        not: null
+                    }
+                },
+
+                data: {
+
+                    proximo_intento_en: null,
+
+                    actualizado_en: ahora
+                }
+            });
+
+            // Cancelar todos los avisos pendientes de la solicitud sin eliminar su historial ni alterar los avisos entregados
+            await tx.avisos_activacion_administrador.updateMany({
+
+                where: {
+                    solicitud_id: solicitud.id,
+                    entregado_en: null,
+                    cancelado_en: null,
+
+                    estado_envio: {
+                        notIn: [
+                            'entregado',
+                            'cancelado'
+                        ]
+                    }
+                },
+
+                data: {
+                    estado_envio: 'cancelado',
+                    cancelado_en: ahora,
+                    proximo_intento_en: null,
+                    actualizado_en: ahora
+                }
+            });
+
+            // Registrar la identidad y el rol del actor que ha cancelado la activación
+            await tx.auditoria_operaciones_cuentas.create({
+
+                data: {
+                    cuenta_afectada_id: administradorId,
+                    actor_id: actorId,
+                    rol_actor: rolActor,
+                    accion: 'cancelar_activacion',
+                    resultado: 'realizada',
+                    campos_modificados: [
+                        'estado',
+                        'cancelada_en'
+                    ],
+                    fecha_evento: ahora
+                }
+            });
+
+
+            return {
+
+                solicitudId: solicitud.id,
+
+                estado: 'cancelada',
+
+                canceladaEn: ahora,
+
+                mensaje:
+
+                    rolActor === 'administrador'
+
+                        ? 'La activación de tu despedida se ha cancelado correctamente.'
+
+                        : 'La activación de esta despedida se ha cancelado correctamente.'
+            };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+    }
+
+
 }
 
 

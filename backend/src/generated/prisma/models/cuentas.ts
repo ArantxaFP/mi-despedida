@@ -47,6 +47,8 @@ export type CuentasMinAggregateOutputType = {
   motivo_suspension: string | null
   fecha_cierre: Date | null
   version: number | null
+  retencion_legal: boolean | null
+  fecha_baja: Date | null
 }
 
 export type CuentasMaxAggregateOutputType = {
@@ -61,6 +63,8 @@ export type CuentasMaxAggregateOutputType = {
   motivo_suspension: string | null
   fecha_cierre: Date | null
   version: number | null
+  retencion_legal: boolean | null
+  fecha_baja: Date | null
 }
 
 export type CuentasCountAggregateOutputType = {
@@ -75,6 +79,8 @@ export type CuentasCountAggregateOutputType = {
   motivo_suspension: number
   fecha_cierre: number
   version: number
+  retencion_legal: number
+  fecha_baja: number
   _all: number
 }
 
@@ -99,6 +105,8 @@ export type CuentasMinAggregateInputType = {
   motivo_suspension?: true
   fecha_cierre?: true
   version?: true
+  retencion_legal?: true
+  fecha_baja?: true
 }
 
 export type CuentasMaxAggregateInputType = {
@@ -113,6 +121,8 @@ export type CuentasMaxAggregateInputType = {
   motivo_suspension?: true
   fecha_cierre?: true
   version?: true
+  retencion_legal?: true
+  fecha_baja?: true
 }
 
 export type CuentasCountAggregateInputType = {
@@ -127,6 +137,8 @@ export type CuentasCountAggregateInputType = {
   motivo_suspension?: true
   fecha_cierre?: true
   version?: true
+  retencion_legal?: true
+  fecha_baja?: true
   _all?: true
 }
 
@@ -228,6 +240,8 @@ export type CuentasGroupByOutputType = {
   motivo_suspension: string | null
   fecha_cierre: Date | null
   version: number
+  retencion_legal: boolean
+  fecha_baja: Date | null
   _count: CuentasCountAggregateOutputType | null
   _avg: CuentasAvgAggregateOutputType | null
   _sum: CuentasSumAggregateOutputType | null
@@ -265,6 +279,8 @@ export type cuentasWhereInput = {
   motivo_suspension?: Prisma.StringNullableFilter<"cuentas"> | string | null
   fecha_cierre?: Prisma.DateTimeNullableFilter<"cuentas"> | Date | string | null
   version?: Prisma.IntFilter<"cuentas"> | number
+  retencion_legal?: Prisma.BoolFilter<"cuentas"> | boolean
+  fecha_baja?: Prisma.DateTimeNullableFilter<"cuentas"> | Date | string | null
   bloqueo_edicion?: Prisma.XOR<Prisma.Bloqueos_edicion_cuentasNullableScalarRelationFilter, Prisma.bloqueos_edicion_cuentasWhereInput> | null
   bloqueos_como_editor?: Prisma.Bloqueos_edicion_cuentasListRelationFilter
   contactos_destinatarios?: Prisma.Contactos_destinatariosListRelationFilter
@@ -284,6 +300,8 @@ export type cuentasOrderByWithRelationInput = {
   motivo_suspension?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
+  fecha_baja?: Prisma.SortOrderInput | Prisma.SortOrder
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasOrderByWithRelationInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasOrderByRelationAggregateInput
   contactos_destinatarios?: Prisma.contactos_destinatariosOrderByRelationAggregateInput
@@ -306,6 +324,8 @@ export type cuentasWhereUniqueInput = Prisma.AtLeast<{
   motivo_suspension?: Prisma.StringNullableFilter<"cuentas"> | string | null
   fecha_cierre?: Prisma.DateTimeNullableFilter<"cuentas"> | Date | string | null
   version?: Prisma.IntFilter<"cuentas"> | number
+  retencion_legal?: Prisma.BoolFilter<"cuentas"> | boolean
+  fecha_baja?: Prisma.DateTimeNullableFilter<"cuentas"> | Date | string | null
   bloqueo_edicion?: Prisma.XOR<Prisma.Bloqueos_edicion_cuentasNullableScalarRelationFilter, Prisma.bloqueos_edicion_cuentasWhereInput> | null
   bloqueos_como_editor?: Prisma.Bloqueos_edicion_cuentasListRelationFilter
   contactos_destinatarios?: Prisma.Contactos_destinatariosListRelationFilter
@@ -325,6 +345,8 @@ export type cuentasOrderByWithAggregationInput = {
   motivo_suspension?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
+  fecha_baja?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.cuentasCountOrderByAggregateInput
   _avg?: Prisma.cuentasAvgOrderByAggregateInput
   _max?: Prisma.cuentasMaxOrderByAggregateInput
@@ -347,6 +369,8 @@ export type cuentasScalarWhereWithAggregatesInput = {
   motivo_suspension?: Prisma.StringNullableWithAggregatesFilter<"cuentas"> | string | null
   fecha_cierre?: Prisma.DateTimeNullableWithAggregatesFilter<"cuentas"> | Date | string | null
   version?: Prisma.IntWithAggregatesFilter<"cuentas"> | number
+  retencion_legal?: Prisma.BoolWithAggregatesFilter<"cuentas"> | boolean
+  fecha_baja?: Prisma.DateTimeNullableWithAggregatesFilter<"cuentas"> | Date | string | null
 }
 
 export type cuentasCreateInput = {
@@ -360,6 +384,8 @@ export type cuentasCreateInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
@@ -379,6 +405,8 @@ export type cuentasUncheckedCreateInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
@@ -396,6 +424,8 @@ export type cuentasUpdateInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
@@ -415,6 +445,8 @@ export type cuentasUncheckedUpdateInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
@@ -433,6 +465,8 @@ export type cuentasCreateManyInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
 }
 
 export type cuentasUpdateManyMutationInput = {
@@ -446,6 +480,8 @@ export type cuentasUpdateManyMutationInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type cuentasUncheckedUpdateManyInput = {
@@ -460,6 +496,8 @@ export type cuentasUncheckedUpdateManyInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CuentasNullableScalarRelationFilter = {
@@ -479,6 +517,8 @@ export type cuentasCountOrderByAggregateInput = {
   motivo_suspension?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
+  fecha_baja?: Prisma.SortOrder
 }
 
 export type cuentasAvgOrderByAggregateInput = {
@@ -497,6 +537,8 @@ export type cuentasMaxOrderByAggregateInput = {
   motivo_suspension?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
+  fecha_baja?: Prisma.SortOrder
 }
 
 export type cuentasMinOrderByAggregateInput = {
@@ -511,6 +553,8 @@ export type cuentasMinOrderByAggregateInput = {
   motivo_suspension?: Prisma.SortOrder
   fecha_cierre?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  retencion_legal?: Prisma.SortOrder
+  fecha_baja?: Prisma.SortOrder
 }
 
 export type cuentasSumOrderByAggregateInput = {
@@ -621,6 +665,8 @@ export type cuentasCreateWithoutUsersInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
@@ -638,6 +684,8 @@ export type cuentasUncheckedCreateWithoutUsersInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
@@ -671,6 +719,8 @@ export type cuentasUpdateWithoutUsersInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
@@ -688,6 +738,8 @@ export type cuentasUncheckedUpdateWithoutUsersInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
@@ -705,6 +757,8 @@ export type cuentasCreateWithoutBloqueo_edicionInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
@@ -723,6 +777,8 @@ export type cuentasUncheckedCreateWithoutBloqueo_edicionInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
@@ -744,6 +800,8 @@ export type cuentasCreateWithoutBloqueos_como_editorInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
@@ -762,6 +820,8 @@ export type cuentasUncheckedCreateWithoutBloqueos_como_editorInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
@@ -794,6 +854,8 @@ export type cuentasUpdateWithoutBloqueo_edicionInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
@@ -812,6 +874,8 @@ export type cuentasUncheckedUpdateWithoutBloqueo_edicionInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
@@ -839,6 +903,8 @@ export type cuentasUpdateWithoutBloqueos_como_editorInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
@@ -857,6 +923,8 @@ export type cuentasUncheckedUpdateWithoutBloqueos_como_editorInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
@@ -873,6 +941,8 @@ export type cuentasCreateWithoutContactos_destinatariosInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
@@ -891,6 +961,8 @@ export type cuentasUncheckedCreateWithoutContactos_destinatariosInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
@@ -923,6 +995,8 @@ export type cuentasUpdateWithoutContactos_destinatariosInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
@@ -941,6 +1015,8 @@ export type cuentasUncheckedUpdateWithoutContactos_destinatariosInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
@@ -957,6 +1033,8 @@ export type cuentasCreateWithoutSolicitudes_activacionInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
@@ -975,6 +1053,8 @@ export type cuentasUncheckedCreateWithoutSolicitudes_activacionInput = {
   motivo_suspension?: string | null
   fecha_cierre?: Date | string | null
   version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
@@ -1007,6 +1087,8 @@ export type cuentasUpdateWithoutSolicitudes_activacionInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
@@ -1025,6 +1107,8 @@ export type cuentasUncheckedUpdateWithoutSolicitudes_activacionInput = {
   motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
@@ -1082,6 +1166,8 @@ export type cuentasSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   motivo_suspension?: boolean
   fecha_cierre?: boolean
   version?: boolean
+  retencion_legal?: boolean
+  fecha_baja?: boolean
   bloqueo_edicion?: boolean | Prisma.cuentas$bloqueo_edicionArgs<ExtArgs>
   bloqueos_como_editor?: boolean | Prisma.cuentas$bloqueos_como_editorArgs<ExtArgs>
   contactos_destinatarios?: boolean | Prisma.cuentas$contactos_destinatariosArgs<ExtArgs>
@@ -1102,6 +1188,8 @@ export type cuentasSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   motivo_suspension?: boolean
   fecha_cierre?: boolean
   version?: boolean
+  retencion_legal?: boolean
+  fecha_baja?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cuentas"]>
 
@@ -1117,6 +1205,8 @@ export type cuentasSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   motivo_suspension?: boolean
   fecha_cierre?: boolean
   version?: boolean
+  retencion_legal?: boolean
+  fecha_baja?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cuentas"]>
 
@@ -1132,9 +1222,11 @@ export type cuentasSelectScalar = {
   motivo_suspension?: boolean
   fecha_cierre?: boolean
   version?: boolean
+  retencion_legal?: boolean
+  fecha_baja?: boolean
 }
 
-export type cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "apellidos" | "correo" | "rol" | "estado" | "fecha_registro" | "fecha_suspension" | "motivo_suspension" | "fecha_cierre" | "version", ExtArgs["result"]["cuentas"]>
+export type cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "apellidos" | "correo" | "rol" | "estado" | "fecha_registro" | "fecha_suspension" | "motivo_suspension" | "fecha_cierre" | "version" | "retencion_legal" | "fecha_baja", ExtArgs["result"]["cuentas"]>
 export type cuentasInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bloqueo_edicion?: boolean | Prisma.cuentas$bloqueo_edicionArgs<ExtArgs>
   bloqueos_como_editor?: boolean | Prisma.cuentas$bloqueos_como_editorArgs<ExtArgs>
@@ -1171,6 +1263,8 @@ export type $cuentasPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     motivo_suspension: string | null
     fecha_cierre: Date | null
     version: number
+    retencion_legal: boolean
+    fecha_baja: Date | null
   }, ExtArgs["result"]["cuentas"]>
   composites: {}
 }
@@ -1610,6 +1704,8 @@ export interface cuentasFieldRefs {
   readonly motivo_suspension: Prisma.FieldRef<"cuentas", 'String'>
   readonly fecha_cierre: Prisma.FieldRef<"cuentas", 'DateTime'>
   readonly version: Prisma.FieldRef<"cuentas", 'Int'>
+  readonly retencion_legal: Prisma.FieldRef<"cuentas", 'Boolean'>
+  readonly fecha_baja: Prisma.FieldRef<"cuentas", 'DateTime'>
 }
     
 

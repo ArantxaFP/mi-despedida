@@ -9,6 +9,8 @@ import { SolicitarAccesoLanzadorDto } from './dto/solicitar-acceso-lanzador.dto'
 import { VerificarCodigoAccesoLanzadorDto } from './dto/verificar-codigo-acceso-lanzador.dto';
 import { SeleccionarAdministradorLanzadorDto } from './dto/seleccionar-administrador-lanzador.dto';
 import { CanjearEnlaceAccesoLanzadorDto } from './dto/canjear-enlace-acceso-lanzador.dto';
+import { SolicitarActivacionDto } from './dto/solicitar-activacion.dto';
+import { ConfirmarActivacionDto } from './dto/confirmar-activacion.dto';
 
 @Controller('contactos-lanzadores')
 export class ContactosLanzadoresController {
@@ -255,6 +257,63 @@ export class ContactosLanzadoresController {
     ) {
         return this.contactosLanzadoresService
             .consultarEstadoActivacionLanzador(tokenSesion);
+    }
+
+
+    // --------------------------------------------------
+    // Solicitud y confirmación de la activación de una despedida
+    // --------------------------------------------------
+
+
+    // Solicitar la activación mediante una sesión temporal de lanzador
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @Post('acceso/activacion/solicitar')
+    async solicitarActivacionLanzador(
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: SolicitarActivacionDto,
+
+        @Headers('x-lanzador-session')
+        tokenSesion?: string
+
+    ) {
+
+        return this.contactosLanzadoresService
+            .solicitarActivacionLanzador(
+                datos,
+                tokenSesion
+            );
+    }
+
+
+    // Confirmar una solicitud pendiente mediante la sesión de un segundo contacto lanzador
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @Post('acceso/activacion/confirmar')
+    async confirmarActivacionLanzador(
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: ConfirmarActivacionDto,
+
+        @Headers('x-lanzador-session')
+        tokenSesion?: string
+
+    ) {
+
+        return this.contactosLanzadoresService
+            .confirmarActivacionLanzador(
+                datos,
+                tokenSesion
+            );
     }
 
 

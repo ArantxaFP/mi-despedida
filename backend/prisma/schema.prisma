@@ -743,6 +743,8 @@ model cuentas {
   motivo_suspension       String?
   fecha_cierre            DateTime?                  @db.Timestamptz(6)
   version                 Int                        @default(1)
+  retencion_legal         Boolean                    @default(false)
+  fecha_baja              DateTime?                  @db.Timestamptz(6)
   bloqueo_edicion         bloqueos_edicion_cuentas?  @relation("CuentaBloqueada")
   bloqueos_como_editor    bloqueos_edicion_cuentas[] @relation("EditorCuenta")
   contactos_destinatarios contactos_destinatarios[]
@@ -807,6 +809,7 @@ model historico_cierre_cuentas {
   estado_final                String   @db.VarChar
   fecha_cierre                DateTime @db.Timestamptz(6)
   fecha_eliminacion_datos     DateTime @db.Timestamptz(6)
+  retencion_legal             Boolean  @default(false)
 
   @@schema("public")
 }
@@ -858,6 +861,8 @@ model solicitudes_activacion {
   cancelada_por_tipo              String?                           @db.VarChar(25)
   motivo_cancelacion              String?
   finalizada_en                   DateTime?                         @db.Timestamptz(6)
+  administrador_nombre_congelado  String?                           @db.VarChar(251)
+  datos_historico_cierre          Json?
   avisos_activacion_administrador avisos_activacion_administrador[]
   comunicaciones_lote             comunicaciones_lote[]
   cuentas                         cuentas                           @relation(fields: [administrador_id], references: [id], onUpdate: NoAction)
@@ -871,6 +876,7 @@ model solicitudes_activacion {
   @@schema("public")
 }
 
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model comunicaciones_lote {
   id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   solicitud_id           String                 @db.Uuid
@@ -886,6 +892,7 @@ model comunicaciones_lote {
   actualizado_en         DateTime               @default(now()) @db.Timestamptz(6)
   referencia_proveedor   String?                @db.VarChar(255)
   solicitudes_activacion solicitudes_activacion @relation(fields: [solicitud_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  intentos_envio         intentos_envio?
 
   @@index([referencia_proveedor], map: "cl_referencia_brevo_idx", where: raw("(referencia_proveedor IS NOT NULL)"))
   @@index([proximo_intento_en], map: "cl_reintentos_idx", where: raw("((estado_envio)::text = 'reintento_programado'::text)"))
@@ -973,11 +980,36 @@ model eventos_brevo {
   recibido_en                      DateTime                          @default(now()) @db.Timestamptz(6)
   procesado_en                     DateTime?                         @db.Timestamptz(6)
   intentos_envio_avisos_activacion intentos_envio_avisos_activacion? @relation(fields: [intento_aviso_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_aviso_fk")
+  intentos_envio                   intentos_envio?                   @relation(fields: [intento_comunicacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_comunicacion_fk")
 
   @@index([intento_aviso_id], map: "eb_intento_aviso_idx")
   @@index([intento_comunicacion_id], map: "eb_intento_comunicacion_idx")
   @@index([recibido_en], map: "eb_pendientes_idx", where: raw("(procesado_en IS NULL)"))
   @@index([referencia_proveedor], map: "eb_referencia_proveedor_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model intentos_envio {
+  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  comunicacion_id       String              @unique(map: "ie_un_intento_en_proceso_idx", where: raw("((estado)::text = 'en_proceso'::text)")) @db.Uuid
+  numero_intento        Int
+  estado                String              @default("en_proceso") @db.VarChar(40)
+  referencia_proveedor  String?             @unique(map: "ie_referencia_proveedor_unica_idx", where: raw("(referencia_proveedor IS NOT NULL)")) @db.VarChar(255)
+  iniciado_en           DateTime            @default(now()) @db.Timestamptz(6)
+  aceptado_por_brevo_en DateTime?           @db.Timestamptz(6)
+  entregado_en          DateTime?           @db.Timestamptz(6)
+  finalizado_en         DateTime?           @db.Timestamptz(6)
+  codigo_error          String?             @db.VarChar(100)
+  proxima_consulta_en   DateTime?           @db.Timestamptz(6)
+  eventos_brevo         eventos_brevo[]
+  comunicaciones_lote   comunicaciones_lote @relation(fields: [comunicacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ie_comunicacion_fk")
+
+  @@unique([comunicacion_id, numero_intento], map: "ie_numero_intento_unico")
+  @@index([estado, iniciado_en], map: "ie_estado_inicio_idx")
+  @@index([proxima_consulta_en, iniciado_en], map: "ie_proxima_consulta_idx", where: raw("((finalizado_en IS NULL) AND ((estado)::text = ANY ((ARRAY['aceptado_brevo'::character varying, 'pendiente_confirmacion'::character varying, 'incierto'::character varying])::text[])))"))
   @@schema("public")
 }
 

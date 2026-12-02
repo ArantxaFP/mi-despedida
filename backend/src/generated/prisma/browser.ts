@@ -261,7 +261,7 @@ export type mensajes_destinatarios = Prisma.mensajes_destinatariosModel
 export type solicitudes_activacion = Prisma.solicitudes_activacionModel
 /**
  * Model comunicaciones_lote
- * 
+ * This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
  */
 export type comunicaciones_lote = Prisma.comunicaciones_loteModel
 /**
@@ -292,3 +292,10 @@ export type cuotas_consumo_brevo = Prisma.cuotas_consumo_brevoModel
  * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
  */
 export type eventos_brevo = Prisma.eventos_brevoModel
+/**
+ * Model intentos_envio
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type intentos_envio = Prisma.intentos_envioModel

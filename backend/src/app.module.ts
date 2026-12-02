@@ -12,12 +12,19 @@ import { ContactosDestinatariosModule } from './contactos-destinatarios/contacto
 import { AvisosActivacionDespedidaModule } from './avisos-activacion-despedida/avisos-activacion-despedida.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { isIP } from 'node:net';
+import { ComunicacionesDespedidaModule } from './comunicaciones-despedida/comunicaciones-despedida.module';
+import { TareasProgramadasModule } from './tareas-programadas/tareas-programadas.module';
+import { RetencionDatosModule } from './retencion-datos-historico/retencion-datos.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true
     }),
+    TareasProgramadasModule,
+
+    RetencionDatosModule,
+
     // Limitación de peticiones para los endpoints públicos protegidos
     ThrottlerModule.forRoot({
       throttlers: [
@@ -48,7 +55,8 @@ import { isIP } from 'node:net';
     InvitacionesLanzadoresModule,
     CuentasModule,
     ContactosDestinatariosModule,
-    AvisosActivacionDespedidaModule
+    AvisosActivacionDespedidaModule,
+    ComunicacionesDespedidaModule
   ],
   controllers: [AppController],
   providers: [AppService]

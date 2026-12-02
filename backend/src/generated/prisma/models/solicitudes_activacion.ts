@@ -41,6 +41,7 @@ export type Solicitudes_activacionMinAggregateOutputType = {
   cancelada_por_tipo: string | null
   motivo_cancelacion: string | null
   finalizada_en: Date | null
+  administrador_nombre_congelado: string | null
 }
 
 export type Solicitudes_activacionMaxAggregateOutputType = {
@@ -60,6 +61,7 @@ export type Solicitudes_activacionMaxAggregateOutputType = {
   cancelada_por_tipo: string | null
   motivo_cancelacion: string | null
   finalizada_en: Date | null
+  administrador_nombre_congelado: string | null
 }
 
 export type Solicitudes_activacionCountAggregateOutputType = {
@@ -79,6 +81,8 @@ export type Solicitudes_activacionCountAggregateOutputType = {
   cancelada_por_tipo: number
   motivo_cancelacion: number
   finalizada_en: number
+  administrador_nombre_congelado: number
+  datos_historico_cierre: number
   _all: number
 }
 
@@ -100,6 +104,7 @@ export type Solicitudes_activacionMinAggregateInputType = {
   cancelada_por_tipo?: true
   motivo_cancelacion?: true
   finalizada_en?: true
+  administrador_nombre_congelado?: true
 }
 
 export type Solicitudes_activacionMaxAggregateInputType = {
@@ -119,6 +124,7 @@ export type Solicitudes_activacionMaxAggregateInputType = {
   cancelada_por_tipo?: true
   motivo_cancelacion?: true
   finalizada_en?: true
+  administrador_nombre_congelado?: true
 }
 
 export type Solicitudes_activacionCountAggregateInputType = {
@@ -138,6 +144,8 @@ export type Solicitudes_activacionCountAggregateInputType = {
   cancelada_por_tipo?: true
   motivo_cancelacion?: true
   finalizada_en?: true
+  administrador_nombre_congelado?: true
+  datos_historico_cierre?: true
   _all?: true
 }
 
@@ -230,6 +238,8 @@ export type Solicitudes_activacionGroupByOutputType = {
   cancelada_por_tipo: string | null
   motivo_cancelacion: string | null
   finalizada_en: Date | null
+  administrador_nombre_congelado: string | null
+  datos_historico_cierre: runtime.JsonValue | null
   _count: Solicitudes_activacionCountAggregateOutputType | null
   _min: Solicitudes_activacionMinAggregateOutputType | null
   _max: Solicitudes_activacionMaxAggregateOutputType | null
@@ -270,6 +280,8 @@ export type solicitudes_activacionWhereInput = {
   cancelada_por_tipo?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   motivo_cancelacion?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   finalizada_en?: Prisma.DateTimeNullableFilter<"solicitudes_activacion"> | Date | string | null
+  administrador_nombre_congelado?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
+  datos_historico_cierre?: Prisma.JsonNullableFilter<"solicitudes_activacion">
   avisos_activacion_administrador?: Prisma.Avisos_activacion_administradorListRelationFilter
   comunicaciones_lote?: Prisma.Comunicaciones_loteListRelationFilter
   cuentas?: Prisma.XOR<Prisma.CuentasScalarRelationFilter, Prisma.cuentasWhereInput>
@@ -294,6 +306,8 @@ export type solicitudes_activacionOrderByWithRelationInput = {
   cancelada_por_tipo?: Prisma.SortOrderInput | Prisma.SortOrder
   motivo_cancelacion?: Prisma.SortOrderInput | Prisma.SortOrder
   finalizada_en?: Prisma.SortOrderInput | Prisma.SortOrder
+  administrador_nombre_congelado?: Prisma.SortOrderInput | Prisma.SortOrder
+  datos_historico_cierre?: Prisma.SortOrderInput | Prisma.SortOrder
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorOrderByRelationAggregateInput
   comunicaciones_lote?: Prisma.comunicaciones_loteOrderByRelationAggregateInput
   cuentas?: Prisma.cuentasOrderByWithRelationInput
@@ -321,6 +335,8 @@ export type solicitudes_activacionWhereUniqueInput = Prisma.AtLeast<{
   cancelada_por_tipo?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   motivo_cancelacion?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   finalizada_en?: Prisma.DateTimeNullableFilter<"solicitudes_activacion"> | Date | string | null
+  administrador_nombre_congelado?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
+  datos_historico_cierre?: Prisma.JsonNullableFilter<"solicitudes_activacion">
   avisos_activacion_administrador?: Prisma.Avisos_activacion_administradorListRelationFilter
   comunicaciones_lote?: Prisma.Comunicaciones_loteListRelationFilter
   cuentas?: Prisma.XOR<Prisma.CuentasScalarRelationFilter, Prisma.cuentasWhereInput>
@@ -345,6 +361,8 @@ export type solicitudes_activacionOrderByWithAggregationInput = {
   cancelada_por_tipo?: Prisma.SortOrderInput | Prisma.SortOrder
   motivo_cancelacion?: Prisma.SortOrderInput | Prisma.SortOrder
   finalizada_en?: Prisma.SortOrderInput | Prisma.SortOrder
+  administrador_nombre_congelado?: Prisma.SortOrderInput | Prisma.SortOrder
+  datos_historico_cierre?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.solicitudes_activacionCountOrderByAggregateInput
   _max?: Prisma.solicitudes_activacionMaxOrderByAggregateInput
   _min?: Prisma.solicitudes_activacionMinOrderByAggregateInput
@@ -370,6 +388,8 @@ export type solicitudes_activacionScalarWhereWithAggregatesInput = {
   cancelada_por_tipo?: Prisma.StringNullableWithAggregatesFilter<"solicitudes_activacion"> | string | null
   motivo_cancelacion?: Prisma.StringNullableWithAggregatesFilter<"solicitudes_activacion"> | string | null
   finalizada_en?: Prisma.DateTimeNullableWithAggregatesFilter<"solicitudes_activacion"> | Date | string | null
+  administrador_nombre_congelado?: Prisma.StringNullableWithAggregatesFilter<"solicitudes_activacion"> | string | null
+  datos_historico_cierre?: Prisma.JsonNullableWithAggregatesFilter<"solicitudes_activacion">
 }
 
 export type solicitudes_activacionCreateInput = {
@@ -386,6 +406,8 @@ export type solicitudes_activacionCreateInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
@@ -410,6 +432,8 @@ export type solicitudes_activacionUncheckedCreateInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
@@ -428,6 +452,8 @@ export type solicitudes_activacionUpdateInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
@@ -452,6 +478,8 @@ export type solicitudes_activacionUncheckedUpdateInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
@@ -473,6 +501,8 @@ export type solicitudes_activacionCreateManyInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type solicitudes_activacionUpdateManyMutationInput = {
@@ -489,6 +519,8 @@ export type solicitudes_activacionUpdateManyMutationInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type solicitudes_activacionUncheckedUpdateManyInput = {
@@ -508,6 +540,8 @@ export type solicitudes_activacionUncheckedUpdateManyInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type Solicitudes_activacionListRelationFilter = {
@@ -542,6 +576,8 @@ export type solicitudes_activacionCountOrderByAggregateInput = {
   cancelada_por_tipo?: Prisma.SortOrder
   motivo_cancelacion?: Prisma.SortOrder
   finalizada_en?: Prisma.SortOrder
+  administrador_nombre_congelado?: Prisma.SortOrder
+  datos_historico_cierre?: Prisma.SortOrder
 }
 
 export type solicitudes_activacionMaxOrderByAggregateInput = {
@@ -561,6 +597,7 @@ export type solicitudes_activacionMaxOrderByAggregateInput = {
   cancelada_por_tipo?: Prisma.SortOrder
   motivo_cancelacion?: Prisma.SortOrder
   finalizada_en?: Prisma.SortOrder
+  administrador_nombre_congelado?: Prisma.SortOrder
 }
 
 export type solicitudes_activacionMinOrderByAggregateInput = {
@@ -580,6 +617,7 @@ export type solicitudes_activacionMinOrderByAggregateInput = {
   cancelada_por_tipo?: Prisma.SortOrder
   motivo_cancelacion?: Prisma.SortOrder
   finalizada_en?: Prisma.SortOrder
+  administrador_nombre_congelado?: Prisma.SortOrder
 }
 
 export type Solicitudes_activacionScalarRelationFilter = {
@@ -745,6 +783,8 @@ export type solicitudes_activacionCreateWithoutAsignacion_solicitanteInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
@@ -767,6 +807,8 @@ export type solicitudes_activacionUncheckedCreateWithoutAsignacion_solicitanteIn
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
@@ -795,6 +837,8 @@ export type solicitudes_activacionCreateWithoutAsignacion_validadorInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
@@ -817,6 +861,8 @@ export type solicitudes_activacionUncheckedCreateWithoutAsignacion_validadorInpu
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
@@ -867,6 +913,8 @@ export type solicitudes_activacionScalarWhereInput = {
   cancelada_por_tipo?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   motivo_cancelacion?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
   finalizada_en?: Prisma.DateTimeNullableFilter<"solicitudes_activacion"> | Date | string | null
+  administrador_nombre_congelado?: Prisma.StringNullableFilter<"solicitudes_activacion"> | string | null
+  datos_historico_cierre?: Prisma.JsonNullableFilter<"solicitudes_activacion">
 }
 
 export type solicitudes_activacionUpsertWithWhereUniqueWithoutAsignacion_validadorInput = {
@@ -899,6 +947,8 @@ export type solicitudes_activacionCreateWithoutCuentasInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
@@ -921,6 +971,8 @@ export type solicitudes_activacionUncheckedCreateWithoutCuentasInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
@@ -955,6 +1007,8 @@ export type solicitudes_activacionUpdateWithoutCuentasInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
@@ -977,6 +1031,8 @@ export type solicitudes_activacionUncheckedUpdateWithoutCuentasInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
@@ -995,6 +1051,8 @@ export type solicitudes_activacionCreateWithoutComunicaciones_loteInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
@@ -1018,6 +1076,8 @@ export type solicitudes_activacionUncheckedCreateWithoutComunicaciones_loteInput
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
@@ -1051,6 +1111,8 @@ export type solicitudes_activacionUpdateWithoutComunicaciones_loteInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
@@ -1074,6 +1136,8 @@ export type solicitudes_activacionUncheckedUpdateWithoutComunicaciones_loteInput
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
@@ -1091,6 +1155,8 @@ export type solicitudes_activacionCreateWithoutAvisos_activacion_administradorIn
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comunicaciones_lote?: Prisma.comunicaciones_loteCreateNestedManyWithoutSolicitudes_activacionInput
   cuentas: Prisma.cuentasCreateNestedOneWithoutSolicitudes_activacionInput
   asignacion_solicitante: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutSolicitudes_como_solicitanteInput
@@ -1114,6 +1180,8 @@ export type solicitudes_activacionUncheckedCreateWithoutAvisos_activacion_admini
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedCreateNestedManyWithoutSolicitudes_activacionInput
 }
 
@@ -1147,6 +1215,8 @@ export type solicitudes_activacionUpdateWithoutAvisos_activacion_administradorIn
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
   asignacion_solicitante?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutSolicitudes_como_solicitanteNestedInput
@@ -1170,6 +1240,8 @@ export type solicitudes_activacionUncheckedUpdateWithoutAvisos_activacion_admini
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
 
@@ -1189,6 +1261,8 @@ export type solicitudes_activacionCreateManyAsignacion_solicitanteInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type solicitudes_activacionCreateManyAsignacion_validadorInput = {
@@ -1207,6 +1281,8 @@ export type solicitudes_activacionCreateManyAsignacion_validadorInput = {
   cancelada_por_tipo?: string | null
   motivo_cancelacion?: string | null
   finalizada_en?: Date | string | null
+  administrador_nombre_congelado?: string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type solicitudes_activacionUpdateWithoutAsignacion_solicitanteInput = {
@@ -1223,6 +1299,8 @@ export type solicitudes_activacionUpdateWithoutAsignacion_solicitanteInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
@@ -1245,6 +1323,8 @@ export type solicitudes_activacionUncheckedUpdateWithoutAsignacion_solicitanteIn
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
@@ -1265,6 +1345,8 @@ export type solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_solicitan
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type solicitudes_activacionUpdateWithoutAsignacion_validadorInput = {
@@ -1281,6 +1363,8 @@ export type solicitudes_activacionUpdateWithoutAsignacion_validadorInput = {
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUpdateManyWithoutSolicitudes_activacionNestedInput
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput
@@ -1303,6 +1387,8 @@ export type solicitudes_activacionUncheckedUpdateWithoutAsignacion_validadorInpu
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   avisos_activacion_administrador?: Prisma.avisos_activacion_administradorUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
   comunicaciones_lote?: Prisma.comunicaciones_loteUncheckedUpdateManyWithoutSolicitudes_activacionNestedInput
 }
@@ -1323,6 +1409,8 @@ export type solicitudes_activacionUncheckedUpdateManyWithoutAsignacion_validador
   cancelada_por_tipo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motivo_cancelacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalizada_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  administrador_nombre_congelado?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datos_historico_cierre?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -1382,6 +1470,8 @@ export type solicitudes_activacionSelect<ExtArgs extends runtime.Types.Extension
   cancelada_por_tipo?: boolean
   motivo_cancelacion?: boolean
   finalizada_en?: boolean
+  administrador_nombre_congelado?: boolean
+  datos_historico_cierre?: boolean
   avisos_activacion_administrador?: boolean | Prisma.solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs>
   comunicaciones_lote?: boolean | Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
@@ -1407,6 +1497,8 @@ export type solicitudes_activacionSelectCreateManyAndReturn<ExtArgs extends runt
   cancelada_por_tipo?: boolean
   motivo_cancelacion?: boolean
   finalizada_en?: boolean
+  administrador_nombre_congelado?: boolean
+  datos_historico_cierre?: boolean
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
   asignacion_solicitante?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
   asignacion_validador?: boolean | Prisma.solicitudes_activacion$asignacion_validadorArgs<ExtArgs>
@@ -1429,6 +1521,8 @@ export type solicitudes_activacionSelectUpdateManyAndReturn<ExtArgs extends runt
   cancelada_por_tipo?: boolean
   motivo_cancelacion?: boolean
   finalizada_en?: boolean
+  administrador_nombre_congelado?: boolean
+  datos_historico_cierre?: boolean
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
   asignacion_solicitante?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
   asignacion_validador?: boolean | Prisma.solicitudes_activacion$asignacion_validadorArgs<ExtArgs>
@@ -1451,9 +1545,11 @@ export type solicitudes_activacionSelectScalar = {
   cancelada_por_tipo?: boolean
   motivo_cancelacion?: boolean
   finalizada_en?: boolean
+  administrador_nombre_congelado?: boolean
+  datos_historico_cierre?: boolean
 }
 
-export type solicitudes_activacionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "administrador_id" | "asignacion_solicitante_id" | "asignacion_validador_id" | "mensaje_general" | "informacion_ceremonia" | "estado" | "solicitada_en" | "validada_en" | "procesar_desde" | "procesamiento_iniciado_en" | "cancelada_en" | "cancelada_por_id" | "cancelada_por_tipo" | "motivo_cancelacion" | "finalizada_en", ExtArgs["result"]["solicitudes_activacion"]>
+export type solicitudes_activacionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "administrador_id" | "asignacion_solicitante_id" | "asignacion_validador_id" | "mensaje_general" | "informacion_ceremonia" | "estado" | "solicitada_en" | "validada_en" | "procesar_desde" | "procesamiento_iniciado_en" | "cancelada_en" | "cancelada_por_id" | "cancelada_por_tipo" | "motivo_cancelacion" | "finalizada_en" | "administrador_nombre_congelado" | "datos_historico_cierre", ExtArgs["result"]["solicitudes_activacion"]>
 export type solicitudes_activacionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   avisos_activacion_administrador?: boolean | Prisma.solicitudes_activacion$avisos_activacion_administradorArgs<ExtArgs>
   comunicaciones_lote?: boolean | Prisma.solicitudes_activacion$comunicaciones_loteArgs<ExtArgs>
@@ -1499,6 +1595,8 @@ export type $solicitudes_activacionPayload<ExtArgs extends runtime.Types.Extensi
     cancelada_por_tipo: string | null
     motivo_cancelacion: string | null
     finalizada_en: Date | null
+    administrador_nombre_congelado: string | null
+    datos_historico_cierre: runtime.JsonValue | null
   }, ExtArgs["result"]["solicitudes_activacion"]>
   composites: {}
 }
@@ -1943,6 +2041,8 @@ export interface solicitudes_activacionFieldRefs {
   readonly cancelada_por_tipo: Prisma.FieldRef<"solicitudes_activacion", 'String'>
   readonly motivo_cancelacion: Prisma.FieldRef<"solicitudes_activacion", 'String'>
   readonly finalizada_en: Prisma.FieldRef<"solicitudes_activacion", 'DateTime'>
+  readonly administrador_nombre_congelado: Prisma.FieldRef<"solicitudes_activacion", 'String'>
+  readonly datos_historico_cierre: Prisma.FieldRef<"solicitudes_activacion", 'Json'>
 }
     
 

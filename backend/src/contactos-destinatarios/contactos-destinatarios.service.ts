@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '../generated/prisma/client';
+
 import { bloquearCuentaActiva } from '../cuentas/bloqueo-cuentas';
 
 import { DatosDestinatarioDto } from './dto/datos-destinatario.dto';
@@ -10,6 +12,52 @@ export class ContactosDestinatariosService {
     constructor(
         private readonly prisma: PrismaService
     ) { }
+
+    // Comprobar que la cuenta está activa y que no existe ninguna activación de despedida en curso.
+    // El bloqueo de la cuenta se mantiene hasta que finaliza la transacción.
+    // Desde la primera solicitud de activación no se permite consultar ni modificar los destinatarios o sus mensajes.
+    // El lote queda congelado al registrar la solicitud del primer lanzador.
+
+    private async comprobarEdicionDestinatariosPermitida(
+        tx: Prisma.TransactionClient,
+        administradorId: string
+    ): Promise<void> {
+
+        await bloquearCuentaActiva(
+            tx,
+            administradorId
+        );
+
+
+        const activacionEnProcesamiento =
+            await tx.solicitudes_activacion.findFirst({
+
+                where: {
+                    administrador_id: administradorId,
+
+                    estado: {
+                        in: [
+                            'pendiente_validacion',
+                            'periodo_seguridad',
+                            'en_procesamiento',
+                            'con_incidencias'
+                        ]
+                    }
+                },
+
+                select: {
+                    id: true
+                }
+            });
+
+
+        if (activacionEnProcesamiento) {
+
+            throw new ConflictException(
+                'No se permite acceder a los destinatarios ni a sus mensajes mientras exista una activación de despedida en curso.'
+            );
+        }
+    }
 
     private normalizar(datos: DatosDestinatarioDto) {
         const nombre = datos.nombre.trim();
@@ -61,41 +109,76 @@ export class ContactosDestinatariosService {
         throw error;
     }
 
-    async listar(administradorId: string) {
-        const contactos =
-            await this.prisma.contactos_destinatarios.findMany({
-                where: {
-                    administrador_id: administradorId
-                },
-                select: {
-                    id: true,
-                    nombre: true,
-                    correo: true,
-                    mensajes_destinatarios: {
-                        select: {
-                            id: true
-                        }
-                    }
-                },
-                orderBy: {
-                    nombre: 'asc'
-                }
-            });
 
-        // Nunca devolver el contenido de la carta en el listado
-        return contactos.map(contacto => ({
-            id: contacto.id,
-            nombre: contacto.nombre,
-            correo: contacto.correo,
-            tieneMensaje: contacto.mensajes_destinatarios !== null
-        }));
+    async listar(administradorId: string) {
+
+        return this.prisma.$transaction(async tx => {
+
+            await this.comprobarEdicionDestinatariosPermitida(
+                tx,
+                administradorId
+            );
+
+            const contactos =
+                await tx.contactos_destinatarios.findMany({
+                    where: {
+                        administrador_id: administradorId
+                    },
+                    select: {
+                        id: true,
+                        nombre: true,
+                        correo: true,
+                        mensajes_destinatarios: {
+                            select: {
+                                id: true
+                            }
+                        }
+                    },
+                    orderBy: {
+                        nombre: 'asc'
+                    }
+                });
+
+            // Nunca devolver el contenido de la carta en el listado
+            return contactos.map(contacto => ({
+                id: contacto.id,
+                nombre: contacto.nombre,
+                correo: contacto.correo,
+                tieneMensaje: contacto.mensajes_destinatarios !== null
+            }));
+
+        });
     }
 
+
+    // Consultar la ficha de un destinatario únicamente cuando está permitido acceder a los datos privados
     async obtenerFicha(
         administradorId: string,
-        contactoId: string,
-        cliente: Pick<PrismaService, 'contactos_destinatarios'> = this.prisma
+        contactoId: string
     ) {
+
+        return this.prisma.$transaction(async tx => {
+
+            await this.comprobarEdicionDestinatariosPermitida(
+                tx,
+                administradorId
+            );
+
+            return this.obtenerFichaInterna(
+                administradorId,
+                contactoId,
+                tx
+            );
+        });
+    }
+
+
+    private async obtenerFichaInterna(
+        administradorId: string,
+        contactoId: string,
+        cliente: Pick<PrismaService, 'contactos_destinatarios'>
+    ) {
+
         const contacto =
             await cliente.contactos_destinatarios.findFirst({
                 where: {
@@ -121,6 +204,7 @@ export class ContactosDestinatariosService {
             mensaje: contacto.mensajes_destinatarios?.contenido ?? null
         };
     }
+
     async crear(
         administradorId: string,
         datos: DatosDestinatarioDto
@@ -129,7 +213,10 @@ export class ContactosDestinatariosService {
 
         try {
             return await this.prisma.$transaction(async tx => {
-                await bloquearCuentaActiva(tx, administradorId);
+                await this.comprobarEdicionDestinatariosPermitida(
+                    tx,
+                    administradorId
+                );
 
                 const contacto = await tx.contactos_destinatarios.create({
                     data: {
@@ -159,7 +246,10 @@ export class ContactosDestinatariosService {
 
         try {
             return await this.prisma.$transaction(async tx => {
-                await bloquearCuentaActiva(tx, administradorId);
+                await this.comprobarEdicionDestinatariosPermitida(
+                    tx,
+                    administradorId
+                );
 
                 const resultado = await tx.contactos_destinatarios.updateMany({
                     where: {
@@ -178,7 +268,7 @@ export class ContactosDestinatariosService {
                     );
                 }
 
-                return this.obtenerFicha(administradorId, contactoId, tx);
+                return this.obtenerFichaInterna(administradorId, contactoId, tx);
             });
         } catch (error) {
             this.gestionarError(error);
@@ -190,7 +280,10 @@ export class ContactosDestinatariosService {
         contactoId: string
     ): Promise<void> {
         await this.prisma.$transaction(async tx => {
-            await bloquearCuentaActiva(tx, administradorId);
+            await this.comprobarEdicionDestinatariosPermitida(
+                tx,
+                administradorId
+            );
 
             const resultado = await tx.contactos_destinatarios.deleteMany({
                 where: {
@@ -221,14 +314,16 @@ export class ContactosDestinatariosService {
         const contenido = contenidoOriginal.trim();
 
         return this.prisma.$transaction(async tx => {
-            await bloquearCuentaActiva(tx, administradorId);
+            await this.comprobarEdicionDestinatariosPermitida(
+                tx,
+                administradorId
+            );
 
-            // Comprobar que el destinatario pertenece
-            // al administrador que ha iniciado sesión.
+            // Comprobar que el destinatario pertenece al administrador que ha iniciado sesión
             await this.comprobarPropiedad(administradorId, contactoId, tx);
 
             // El mensaje es opcional.
-            // Si no hay contenido, no se crea ninguna carta.
+            // Si no hay contenido, no se crea ningún mensaje
             if (!contenido) {
                 return {
                     mensaje: 'No se ha guardado ningún mensaje personal.'
@@ -253,7 +348,10 @@ export class ContactosDestinatariosService {
         contactoId: string
     ): Promise<void> {
         await this.prisma.$transaction(async tx => {
-            await bloquearCuentaActiva(tx, administradorId);
+            await this.comprobarEdicionDestinatariosPermitida(
+                tx,
+                administradorId
+            );
             await this.comprobarPropiedad(administradorId, contactoId, tx);
 
             await tx.mensajes_destinatarios.deleteMany({

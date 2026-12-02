@@ -1,0 +1,210 @@
+import { Controller, Post, Headers, HttpCode, HttpStatus, UnauthorizedException, ServiceUnavailableException, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { timingSafeEqual } from 'node:crypto';
+import { AvisosActivacionDespedidaService } from '../avisos-activacion-despedida/avisos-activacion-despedida.service';
+import { ComunicacionesDespedidaService } from '../comunicaciones-despedida/comunicaciones-despedida.service';
+import { RetencionDatosService } from '../retencion-datos-historico/retencion-datos.service';
+
+@Controller('tareas-programadas')
+export class TareasProgramadasController {
+
+    private readonly logger = new Logger(
+        TareasProgramadasController.name
+    );
+
+    constructor(
+
+        private readonly config: ConfigService,
+
+        private readonly avisosActivacionDespedidaService:
+            AvisosActivacionDespedidaService,
+
+        private readonly comunicacionesDespedidaService:
+            ComunicacionesDespedidaService,
+
+        private readonly retencionDatosService:
+            RetencionDatosService
+
+    ) { }
+
+    // Comprobar el secreto utilizado para autorizar las tareas programadas
+    private comprobarAutorizacion(
+        secretoRecibido: string | undefined
+    ): void {
+
+        const secretoConfigurado =
+
+            this.config.get<string>(
+                'TAREAS_PROGRAMADAS_SECRET'
+            );
+
+        // Denegar el acceso cuando el servidor no tenga un secreto válido configurado
+        if (
+
+            !secretoConfigurado ||
+
+            !/^[a-f0-9]{64}$/i.test(
+                secretoConfigurado
+            )
+
+        ) {
+
+            throw new ServiceUnavailableException(
+                'Las tareas programadas no están configuradas.'
+            );
+        }
+
+        if (
+
+            typeof secretoRecibido !== 'string' ||
+
+            !/^[a-f0-9]{64}$/i.test(
+                secretoRecibido
+            )
+
+        ) {
+
+            throw new UnauthorizedException(
+                'La tarea programada no está autorizada.'
+            );
+        }
+
+        // Comparar los secretos sin revelar su contenido ni utilizar comparaciones de duración variable
+        const secretoValido = timingSafeEqual(
+
+            Buffer.from(
+                secretoConfigurado,
+                'hex'
+            ),
+
+            Buffer.from(
+                secretoRecibido,
+                'hex'
+            )
+        );
+
+
+        if (!secretoValido) {
+
+            throw new UnauthorizedException(
+                'La tarea programada no está autorizada.'
+            );
+        }
+    }
+
+
+    // Solicitar la ejecución de los ciclos de avisos y comunicaciones de despedida
+    @Post('procesar-despedidas')
+    @HttpCode(HttpStatus.ACCEPTED)
+    procesarDespedidas(
+
+        @Headers('x-tareas-programadas-secret')
+        secreto: string | undefined
+
+    ) {
+
+        this.comprobarAutorizacion(secreto);
+
+
+        const avisosHabilitados =
+
+            this.config.get<string>(
+                'AVISOS_ACTIVACION_AUTOMATICOS'
+            ) === 'true';
+
+        const comunicacionesHabilitadas =
+
+            this.config.get<string>(
+                'COMUNICACIONES_DESPEDIDA_AUTOMATICAS'
+            ) === 'true';
+
+        // Iniciar solo los ciclos habilitados en la configuración del servidor
+        if (avisosHabilitados) {
+
+            void this.avisosActivacionDespedidaService
+                .procesarAvisosActivacion()
+                .catch(() => {
+
+                    this.logger.error(
+                        'No se ha podido ejecutar la tarea programada de avisos.'
+                    );
+                });
+        }
+
+        if (comunicacionesHabilitadas) {
+
+            void this.comunicacionesDespedidaService
+                .procesarComunicacionesDespedida()
+                .catch(() => {
+
+                    this.logger.error(
+                        'No se ha podido ejecutar la tarea programada de comunicaciones.'
+                    );
+                });
+        }
+
+        // Confirmar la recepción de la petición sin afirmar que los envíos o cierres hayan finalizado
+        return {
+
+            estado:
+
+                avisosHabilitados || comunicacionesHabilitadas
+
+                    ? 'comprobacion_solicitada'
+
+                    : 'procesamiento_deshabilitado',
+
+            avisosHabilitados,
+
+            comunicacionesHabilitadas
+        };
+    }
+
+    // Solicitar la ejecución del ciclo de conservación y eliminación de datos
+    @Post('procesar-retencion')
+    @HttpCode(HttpStatus.ACCEPTED)
+    procesarRetencion(
+
+        @Headers('x-tareas-programadas-secret')
+        secreto: string | undefined
+
+    ) {
+
+        this.comprobarAutorizacion(secreto);
+
+
+        const purgaHabilitada =
+
+            this.config.get<string>(
+                'PURGA_DATOS_AUTOMATICA'
+            ) === 'true';
+
+        // Ejecutar la retención únicamente cuando esté expresamente habilitada en la configuración del servidor
+        if (purgaHabilitada) {
+
+            void this.retencionDatosService
+                .procesarRetencionDatos()
+                .catch(() => {
+
+                    this.logger.error(
+                        'No se ha podido ejecutar la tarea programada de retención.'
+                    );
+                });
+        }
+
+        // Confirmar la recepción de la petición sin afirmar que las eliminaciones hayan finalizado
+        return {
+
+            estado:
+
+                purgaHabilitada
+
+                    ? 'comprobacion_solicitada'
+
+                    : 'procesamiento_deshabilitado',
+
+            purgaHabilitada
+        };
+    }
+
+}

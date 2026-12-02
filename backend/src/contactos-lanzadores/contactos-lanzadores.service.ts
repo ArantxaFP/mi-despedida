@@ -3,12 +3,16 @@ import { ConfigService } from '@nestjs/config';
 import { randomBytes, createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { bloquearCuentaActiva, bloquearCuentas } from '../cuentas/bloqueo-cuentas';
+import { comprobarAccesoPrivadoPermitido } from '../cuentas/acceso-privado-cuentas';
+
 import { CorreoService } from '../correo/correo.service';
 import { CrearInvitacionDto } from './dto/crear-invitacion.dto';
 import { SolicitarActivacionDto } from './dto/solicitar-activacion.dto';
 import type { Prisma } from '../generated/prisma/client';
 import { obtenerUrlBackoffice } from '../configuracion/urls-backoffice';
 
+import { ConfirmarActivacionDto } from './dto/confirmar-activacion.dto';
+import { PERIODO_SEGURIDAD_MS } from '../configuracion/tiempos-activacion';
 
 @Injectable()
 export class ContactosLanzadoresService {
@@ -26,38 +30,74 @@ export class ContactosLanzadoresService {
     // --------------------------------------------------
     // 1. Consultar las asignaciones del administrador
     // --------------------------------------------------
-
     async obtenerLanzadores(administradorId: string) {
 
         await this.actualizarCaducidades(administradorId);
 
         try {
-            return await this.prisma.asignaciones_lanzadores.findMany({
-                where: {
-                    administrador_id: administradorId
-                },
-                select: {
-                    id: true,
-                    estado: true,
-                    fecha_invitacion: true,
-                    fecha_caducidad: true,
-                    fecha_aceptacion: true,
-                    lanzadores: {
-                        select: {
-                            id: true,
-                            nombre: true,
-                            correo: true
+
+            return await this.prisma.$transaction(async tx => {
+
+                await bloquearCuentaActiva(
+                    tx,
+                    administradorId
+                );
+
+
+                await comprobarAccesoPrivadoPermitido(
+                    tx,
+                    administradorId
+                );
+
+
+                return tx.asignaciones_lanzadores.findMany({
+
+                    where: {
+                        administrador_id: administradorId
+                    },
+
+                    select: {
+
+                        id: true,
+
+                        estado: true,
+
+                        fecha_invitacion: true,
+
+                        fecha_caducidad: true,
+
+                        fecha_aceptacion: true,
+
+                        lanzadores: {
+
+                            select: {
+                                id: true,
+                                nombre: true,
+                                correo: true
+                            }
                         }
+                    },
+
+                    orderBy: {
+                        fecha_invitacion: 'desc'
                     }
-                },
-                orderBy: {
-                    fecha_invitacion: 'desc'
-                }
+                });
+
+            }, {
+                isolationLevel: 'ReadCommitted'
             });
+
         } catch (error) {
+
+            if (
+                error instanceof ConflictException ||
+                error instanceof ForbiddenException
+            ) {
+                throw error;
+            }
+
             this.logger.error(
-                'Error al consultar los lanzadores',
-                error instanceof Error ? error.stack : String(error)
+                'Error al consultar los lanzadores.'
             );
 
             throw new InternalServerErrorException(
@@ -65,6 +105,7 @@ export class ContactosLanzadoresService {
             );
         }
     }
+
 
     // ----------------------------------------
     // 2. Prepara una invitación
@@ -127,6 +168,12 @@ export class ContactosLanzadoresService {
                             'Tu cuenta no está habilitada para realizar esta operación.'
                         );
                     }
+
+                    // Impedir nuevas invitaciones y reenvíos mientras exista una activación de despedida en curso
+                    await comprobarAccesoPrivadoPermitido(
+                        tx,
+                        administradorId
+                    );
 
                     if (
                         estadoLanzador === 'baja' ||
@@ -495,6 +542,12 @@ export class ContactosLanzadoresService {
 
             await bloquearCuentaActiva(tx, administradorId);
 
+            // Impedir la retirada de invitaciones mientras exista una activación de despedida en curso
+            await comprobarAccesoPrivadoPermitido(
+                tx,
+                administradorId
+            );
+
             const ahora = new Date();
 
             // Modificar exclusivamente una asignación pendiente que pertenezca al administrador
@@ -593,6 +646,12 @@ export class ContactosLanzadoresService {
 
             await bloquearCuentaActiva(tx, administradorId);
 
+            // Impedir la revocación de autorizaciones desde la cuenta del titular mientras exista una activación en curso
+            await comprobarAccesoPrivadoPermitido(
+                tx,
+                administradorId
+            );
+
             const ahora = new Date();
 
             // El administrador solo puede revocar autorizaciones aceptadas de su propia cuenta
@@ -614,66 +673,6 @@ export class ContactosLanzadoresService {
                 throw new ConflictException(
                     'La autorización ya no está aceptada o no existe.'
                 );
-            }
-
-            // Si el lanzador cuya autorización se revoca ha solicitado una activación que todavía no ha sido confirmada,
-            // cancelar automáticamente dicha solicitud.
-
-
-            // Conservar la solicitud cancelada para mantener su historial.
-            const activacionesCanceladas =
-                await tx.solicitudes_activacion.updateMany({
-                    where: {
-                        administrador_id: administradorId,
-                        asignacion_solicitante_id: asignacionId,
-                        estado: 'pendiente_validacion',
-                        asignacion_validador_id: null,
-                        validada_en: null
-                    },
-                    data: {
-                        estado: 'cancelada',
-                        cancelada_en: ahora,
-                        cancelada_por_id: administradorId,
-                        cancelada_por_tipo: 'administrador',
-                        motivo_cancelacion:
-                            'Cancelación automática por revocación de la autorización del contacto lanzador solicitante.'
-                    }
-                });
-
-
-
-            // Si la revocación ha provocado la cancelación de una solicitud, cancelar los avisos de activación que todavía no se hayan entregado.
-
-            // Se conserva el historial de los avisos y de sus intentos de envío.
-            // No se modifican los avisos cuya entrega ya ha sido confirmada.
-
-            if (activacionesCanceladas.count > 0) {
-
-                await tx.avisos_activacion_administrador.updateMany({
-                    where: {
-                        solicitudes_activacion: {
-                            administrador_id: administradorId,
-                            asignacion_solicitante_id: asignacionId,
-                            estado: 'cancelada'
-                        },
-                        estado_envio: {
-                            in: [
-                                'pendiente',
-                                'en_proceso',
-                                'aceptado_brevo',
-                                'pendiente_confirmacion',
-                                'reintento_programado',
-                                'fallido_definitivo'
-                            ]
-                        }
-                    },
-                    data: {
-                        estado_envio: 'cancelado',
-                        cancelado_en: ahora,
-                        proximo_intento_en: null,
-                        actualizado_en: ahora
-                    }
-                });
             }
 
             // Invalidar los enlaces de acceso pendientes de esta autorización.
@@ -716,22 +715,16 @@ export class ContactosLanzadoresService {
 
             return {
                 estado: 'revocada',
-
-                // Informar al administrador si la revocación ha provocado la cancelación de una solicitud de activación
-                activacionCancelada: activacionesCanceladas.count > 0,
-
-                mensaje: activacionesCanceladas.count > 0
-                    ? 'La autorización se ha revocado correctamente. ' +
-                    'También se ha cancelado la solicitud de activación pendiente de validación.'
-                    : 'La autorización se ha revocado correctamente.'
+                activacionCancelada: false,
+                mensaje: 'La autorización se ha revocado correctamente.'
             };
+
         });
     }
 
     // --------------------------------------------------
     // 6. Reenviar una invitación pendiente o caducada
     // --------------------------------------------------
-
     async reenviarInvitacion(
         administradorId: string,
         correoAdministrador: string,
@@ -739,21 +732,43 @@ export class ContactosLanzadoresService {
         origen?: string
     ) {
         const asignacion =
-            await this.prisma.asignaciones_lanzadores.findFirst({
-                where: {
-                    id: asignacionId,
-                    administrador_id: administradorId
-                },
-                select: {
-                    estado: true,
-                    fecha_caducidad: true,
-                    lanzadores: {
-                        select: {
-                            nombre: true,
-                            correo: true
+            await this.prisma.$transaction(async tx => {
+
+                await bloquearCuentaActiva(
+                    tx,
+                    administradorId
+                );
+
+                await comprobarAccesoPrivadoPermitido(
+                    tx,
+                    administradorId
+                );
+
+                return tx.asignaciones_lanzadores.findFirst({
+
+                    where: {
+                        id: asignacionId,
+                        administrador_id: administradorId
+                    },
+
+                    select: {
+
+                        estado: true,
+
+                        fecha_caducidad: true,
+
+                        lanzadores: {
+
+                            select: {
+                                nombre: true,
+                                correo: true
+                            }
                         }
                     }
-                }
+                });
+
+            }, {
+                isolationLevel: 'ReadCommitted'
             });
 
         if (!asignacion) {
@@ -815,6 +830,11 @@ export class ContactosLanzadoresService {
             await this.prisma.$transaction(async (tx) => {
 
                 await bloquearCuentaActiva(tx, administradorId);
+                // Impedir modificaciones de las asignaciones desde el panel del titular mientras exista una activación en curso
+                await comprobarAccesoPrivadoPermitido(
+                    tx,
+                    administradorId
+                );
 
                 // Actualización condicionada para evitar registrar dos veces la misma caducidad
                 const resultado =
@@ -1591,11 +1611,152 @@ export class ContactosLanzadoresService {
         });
     }
 
+    // Comprobar qué lanzadores pueden confirmar una intervención anterior.
+    // La autorización del solicitante no necesita continuar vigente.
+    // Comparar las identidades actuales y los datos identificativos congelados para impedir una doble intervención de la misma identidad.
+    private async obtenerAsignacionesQuePuedenConfirmar(
+
+        solicitudId: string,
+
+        administradorId: string,
+
+        db: Pick<
+            Prisma.TransactionClient,
+            '$queryRaw'
+        > = this.prisma
+
+    ): Promise<Array<{
+        id: string;
+        lanzador_id: string;
+    }>> {
+
+        return db.$queryRaw<Array<{
+            id: string;
+            lanzador_id: string;
+        }>>`
+
+            SELECT
+
+                segunda.id,
+
+                segunda.lanzador_id
+
+            FROM public.solicitudes_activacion AS solicitud
+
+            JOIN public.cuentas AS titular
+                ON titular.id = solicitud.administrador_id
+
+            JOIN public.asignaciones_lanzadores AS primera
+                ON primera.id = solicitud.asignacion_solicitante_id
+
+            JOIN public.lanzadores AS solicitante
+                ON solicitante.id = primera.lanzador_id
+
+            JOIN public.asignaciones_lanzadores AS segunda
+                ON segunda.administrador_id = solicitud.administrador_id
+
+            JOIN public.lanzadores AS validador
+                ON validador.id = segunda.lanzador_id
+
+            WHERE solicitud.id = ${solicitudId}::uuid
+
+                AND solicitud.administrador_id =
+                    ${administradorId}::uuid
+
+                AND solicitud.estado = 'pendiente_validacion'
+
+                AND solicitud.asignacion_validador_id IS NULL
+
+                AND solicitud.validada_en IS NULL
+
+                AND solicitud.cancelada_en IS NULL
+
+                AND titular.rol = 'administrador'
+
+                AND titular.estado = 'activa'
+
+                AND primera.administrador_id =
+                    solicitud.administrador_id
+
+                AND segunda.estado = 'aceptada'
+
+                AND segunda.id <> primera.id
+
+                AND segunda.lanzador_id <> primera.lanzador_id
+
+                AND jsonb_typeof(
+                    solicitud.datos_historico_cierre
+                ) = 'object'
+
+                AND jsonb_typeof(
+                    solicitud.datos_historico_cierre
+                    -> 'usuario_id_solicitante'
+                ) IN ('string', 'null')
+
+                AND jsonb_typeof(
+                    solicitud.datos_historico_cierre
+                    -> 'correo_lanzador_solicitante'
+                ) = 'string'
+
+                AND NULLIF(
+                    btrim(
+                        solicitud.datos_historico_cierre
+                        ->> 'correo_lanzador_solicitante'
+                    ),
+                    ''
+                ) IS NOT NULL
+
+                AND lower(btrim(validador.correo)) <>
+                    lower(btrim(solicitante.correo))
+
+                AND lower(btrim(validador.correo)) <>
+
+                    lower(
+                        btrim(
+                            solicitud.datos_historico_cierre
+                            ->> 'correo_lanzador_solicitante'
+                        )
+                    )
+
+                AND (
+
+                    validador.usuario_id IS NULL
+
+                    OR (
+
+                        validador.usuario_id <>
+                            solicitud.administrador_id
+
+                        AND validador.usuario_id
+                            IS DISTINCT FROM solicitante.usuario_id
+
+                        AND validador.usuario_id::text
+                            IS DISTINCT FROM (
+                                solicitud.datos_historico_cierre
+                                ->> 'usuario_id_solicitante'
+                            )
+
+                        AND EXISTS (
+
+                            SELECT 1
+
+                            FROM public.cuentas AS cuenta_propia
+
+                            WHERE cuenta_propia.id =
+                                validador.usuario_id
+
+                            AND cuenta_propia.estado = 'activa'
+                        )
+                    )
+                )
+
+        `;
+    }
+
     // --------------------------------------------------
     // 9. Consultar el estado de activación del administrador desde una sesión temporal de lanzador.
     // Solo devuelve información operativa autorizada.
     // --------------------------------------------------
-
     async consultarEstadoActivacionLanzador(tokenSesion?: string) {
 
         // Comprobar el formato del token
@@ -1615,6 +1776,7 @@ export class ContactosLanzadoresService {
             },
             select: {
                 lanzador_id: true,
+                asignacion_id: true,
                 revocado_en: true,
                 caduca_en: true
             }
@@ -1697,34 +1859,76 @@ export class ContactosLanzadoresService {
 
         const numeroLanzadoresHabilitados = lanzadoresDistintos.size;
 
-        const disponeLanzadoresNecesarios =
-            numeroLanzadoresHabilitados >= 2;
+        // Comprobar que la autorización concreta de la sesión sigue habilitada
+        const lanzadorActualHabilitado =
+            lanzadoresHabilitados.some(
 
-        // Comprobar que la autorización del lanzador actual sigue habilitada
-        const lanzadorActualHabilitado = lanzadoresHabilitados.some(
-            asignacion => asignacion.lanzador_id === sesion.lanzador_id
-        );
-
-        // Comprobar que el solicitante original sigue autorizado
-        const solicitanteHabilitado = solicitud
-            ? lanzadoresHabilitados.some(
                 asignacion =>
-                    asignacion.lanzador_id ===
-                    solicitud.asignacion_solicitante.lanzador_id
-            )
-            : false;
 
-        // Información orientativa para el frontend.
-        // Las comprobaciones deberán repetirse dentro de la transacción que solicite o confirme una activación.
+                    asignacion.id === sesion.asignacion_id &&
+
+                    asignacion.lanzador_id === sesion.lanzador_id
+            );
+
+
+        // Identificar los posibles validadores sin exigir que el solicitante siga autorizado
+        const asignacionesQuePuedenConfirmar =
+
+            solicitud?.estado === 'pendiente_validacion'
+
+                ? await this.obtenerAsignacionesQuePuedenConfirmar(
+
+                    solicitud.id,
+
+                    contexto.administradorId
+                )
+
+                : [];
+
+
+        // Exigir dos lanzadores habilitados para iniciar una solicitud y un segundo lanzador habilitado para confirmar una intervención anterior
+        const disponeLanzadoresNecesarios =
+
+            !solicitud
+
+                ? numeroLanzadoresHabilitados >= 2
+
+                : solicitud.estado === 'pendiente_validacion'
+
+                    ? asignacionesQuePuedenConfirmar.length > 0
+
+                    : true;
+
+        const puedeConfirmar =
+            asignacionesQuePuedenConfirmar.some(
+
+                asignacion =>
+
+                    asignacion.id === sesion.asignacion_id &&
+
+                    asignacion.lanzador_id === sesion.lanzador_id
+            );
+
+        // Devolver una acción orientativa que deberá comprobarse nuevamente dentro de la transacción correspondiente
         const accionOrientativa =
-            !disponeLanzadoresNecesarios || !lanzadorActualHabilitado
+
+            !lanzadorActualHabilitado
+
                 ? 'ninguna'
+
                 : !solicitud
-                    ? 'solicitar'
+
+                    ? disponeLanzadoresNecesarios
+
+                        ? 'solicitar'
+
+                        : 'ninguna'
+
                     : solicitud.estado === 'pendiente_validacion' &&
-                        !esSolicitante &&
-                        solicitanteHabilitado
+                        puedeConfirmar
+
                         ? 'confirmar'
+
                         : 'ninguna';
 
 
@@ -1944,7 +2148,7 @@ export class ContactosLanzadoresService {
     // 11. Solicitar una activación por parte del primer contacto lanzador.
     // La solicitud queda pendiente de validación por otro lanzador.
     // No inicia el periodo de seguridad ni el envío de comunicaciones.
-    // OJO: pendiente integrar el registro persistente del aviso al administrador.
+    // La solicitud, el lote congelado y el aviso de seguridad se registran dentro de la misma transacción
     // --------------------------------------------------
 
     async solicitarActivacionLanzador(
@@ -2065,11 +2269,11 @@ export class ContactosLanzadoresService {
 
                 // Proteger la identidad del segundo lanzador frente a cambios concurrentes
                 await tx.$queryRaw`
-SELECT id
-FROM public.lanzadores
-WHERE id = ${segundoLanzadorDisponible.lanzador_id}::uuid
-FOR UPDATE NOWAIT
-`;
+                    SELECT id
+                    FROM public.lanzadores
+                    WHERE id = ${segundoLanzadorDisponible.lanzador_id}::uuid
+                    FOR UPDATE NOWAIT
+                    `;
 
                 // Si el segundo lanzador tiene una cuenta propia, impedir que cambie de estado durante el registro de la solicitud
                 const usuarioSegundoLanzador =
@@ -2078,20 +2282,20 @@ FOR UPDATE NOWAIT
                 if (usuarioSegundoLanzador !== null) {
 
                     await tx.$queryRaw`
-    SELECT id
-    FROM public.cuentas
-    WHERE id = ${usuarioSegundoLanzador}::uuid
-    FOR UPDATE NOWAIT
-`;
+                        SELECT id
+                        FROM public.cuentas
+                        WHERE id = ${usuarioSegundoLanzador}::uuid
+                        FOR UPDATE NOWAIT
+                    `;
                 }
 
                 // Proteger la autorización del segundo lanzador frente a revocaciones
                 await tx.$queryRaw`
-SELECT id
-FROM public.asignaciones_lanzadores
-WHERE id = ${segundoLanzadorDisponible.id}::uuid
-FOR UPDATE NOWAIT
-`;
+                    SELECT id
+                    FROM public.asignaciones_lanzadores
+                    WHERE id = ${segundoLanzadorDisponible.id}::uuid
+                    FOR UPDATE NOWAIT
+                    `;
 
                 // Comprobar otra vez que el segundo lanzador sigue estando habilitado
                 const autorizacionesActualizadas =
@@ -2103,9 +2307,24 @@ FOR UPDATE NOWAIT
                 const segundoLanzadorHabilitado =
                     autorizacionesActualizadas.some(
                         asignacion =>
-                            asignacion.id === segundoLanzadorDisponible.id &&
+
+                            asignacion.id ===
+                            segundoLanzadorDisponible.id &&
+
                             asignacion.lanzador_id ===
-                            segundoLanzadorDisponible.lanzador_id
+                            segundoLanzadorDisponible.lanzador_id &&
+
+                            asignacion.lanzadores.usuario_id ===
+                            usuarioSegundoLanzador &&
+
+                            asignacion.lanzadores.correo.trim().toLowerCase() !==
+                            solicitante.lanzadores.correo.trim().toLowerCase() &&
+
+                            (
+                                solicitante.lanzadores.usuario_id === null ||
+                                asignacion.lanzadores.usuario_id !==
+                                solicitante.lanzadores.usuario_id
+                            )
                     );
 
                 if (!segundoLanzadorHabilitado) {
@@ -2121,11 +2340,56 @@ FOR UPDATE NOWAIT
                 // Por privacidad de datos, si un lanzador solicita el envío, se gestionará como si los hubiese
                 const ahora = new Date();
 
+                // Obtener los datos definitivos del administrador mientras su cuenta permanece bloqueada
+                const datosAdministrador =
+                    await tx.cuentas.findUnique({
+
+                        where: {
+                            id: contexto.administradorId
+                        },
+
+                        select: {
+                            nombre: true,
+                            apellidos: true
+                        }
+                    });
+
+
+                if (!datosAdministrador) {
+
+                    throw new ConflictException(
+                        'No se ha podido registrar la solicitud de activación.'
+                    );
+                }
+
+                const nombreAdministradorCongelado = [
+
+                    datosAdministrador.nombre.trim(),
+
+                    datosAdministrador.apellidos?.trim() ?? ''
+
+                ].filter(Boolean).join(' ');
+
+
+                if (
+                    nombreAdministradorCongelado.length === 0 ||
+                    nombreAdministradorCongelado.length > 251
+                ) {
+
+                    throw new ConflictException(
+                        'No se ha podido registrar la solicitud de activación.'
+                    );
+                }
+
+
+
                 // Registrar la solicitud pendiente de segunda validación
                 const solicitud = await tx.solicitudes_activacion.create({
                     data: {
                         administrador_id: contexto.administradorId,
                         asignacion_solicitante_id: contexto.asignacionId,
+                        administrador_nombre_congelado:
+                            nombreAdministradorCongelado,
                         mensaje_general: mensajeGeneral,
                         informacion_ceremonia: informacionCeremonia,
                         estado: 'pendiente_validacion',
@@ -2138,6 +2402,206 @@ FOR UPDATE NOWAIT
                     }
                 });
 
+                // Congelar los datos identificativos del administrador y del lanzador que inicia el proceso al registrar la solicitud.
+                // Estos datos no se modificarán durante la segunda validación, el procesamiento ni el cierre de la cuenta.
+                // Esto queda ya fijado para el histórico del cierre de cuenta.
+                const datosHistoricosGuardados =
+                    await tx.$executeRaw`
+
+                        UPDATE public.solicitudes_activacion AS solicitud
+
+                        SET datos_historico_cierre =
+                            jsonb_build_object(
+
+                                'nombre_administrador',
+                                administrador.nombre,
+
+                                'correo_administrador',
+                                administrador.correo,
+
+                                'nombre_lanzador_solicitante',
+                                lanzador.nombre,
+
+                                'correo_lanzador_solicitante',
+                                lanzador.correo,
+                                
+                                'usuario_id_solicitante',
+                                lanzador.usuario_id
+                            )
+
+                        FROM public.cuentas AS administrador
+
+                        JOIN public.asignaciones_lanzadores AS asignacion
+                            ON asignacion.administrador_id =
+                                administrador.id
+
+                        JOIN public.lanzadores AS lanzador
+                            ON lanzador.id =
+                                asignacion.lanzador_id
+
+                        WHERE solicitud.id =
+                            ${solicitud.id}::uuid
+
+                        AND solicitud.administrador_id =
+                            administrador.id
+
+                        AND administrador.id =
+                            ${contexto.administradorId}::uuid
+
+                        AND asignacion.id =
+                            solicitud.asignacion_solicitante_id
+
+                        AND asignacion.id =
+                            ${contexto.asignacionId}::uuid
+
+                        AND lanzador.id =
+                            ${contexto.lanzadorId}::uuid
+
+                        AND asignacion.estado = 'aceptada'
+
+                        AND solicitud.estado =
+                            'pendiente_validacion'
+
+                        AND solicitud.datos_historico_cierre
+                            IS NULL
+
+                        AND NULLIF(
+                            btrim(administrador.nombre),
+                            ''
+                        ) IS NOT NULL
+
+                        AND NULLIF(
+                            btrim(administrador.correo),
+                            ''
+                        ) IS NOT NULL
+
+                        AND NULLIF(
+                            btrim(lanzador.nombre),
+                            ''
+                        ) IS NOT NULL
+
+                        AND NULLIF(
+                            btrim(lanzador.correo),
+                            ''
+                        ) IS NOT NULL
+
+                    `;
+
+
+                if (datosHistoricosGuardados !== 1) {
+
+                    throw new ConflictException(
+                        'No se ha podido registrar la solicitud de activación.'
+                    );
+                }
+
+                // Fijar los destinatarios y sus mensajes individuales al registrar la primera solicitud.
+                // El lote no volverá a construirse al finalizar el periodo de seguridad.
+                // La ausencia de destinatarios no impide registrar la activación.
+                // Nunca devolver información sobre el lote a los lanzadores por privacidad de datos del administrador.
+                const destinatarios =
+                    await tx.contactos_destinatarios.findMany({
+
+                        where: {
+                            administrador_id: contexto.administradorId
+                        },
+
+                        orderBy: {
+                            id: 'asc'
+                        },
+
+                        select: {
+
+                            nombre: true,
+
+                            correo: true,
+
+                            mensajes_destinatarios: {
+
+                                select: {
+                                    contenido: true
+                                }
+                            }
+                        }
+                    });
+
+
+                const correosIncluidos = new Set<string>();
+
+                const comunicaciones =
+                    destinatarios.map(destinatario => {
+
+                        const nombre =
+                            destinatario.nombre.trim();
+
+                        const correo =
+                            destinatario.correo.trim().toLowerCase();
+
+
+                        if (
+
+                            !nombre ||
+
+                            nombre.length > 100 ||
+
+                            correo.length > 254 ||
+
+                            !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(correo) ||
+
+                            correosIncluidos.has(correo)
+
+                        ) {
+
+                            throw new ConflictException(
+                                'No se ha podido registrar la solicitud de activación.'
+                            );
+                        }
+
+                        correosIncluidos.add(correo);
+
+                        return {
+
+                            solicitud_id: solicitud.id,
+                            destinatario_nombre: nombre,
+                            destinatario_correo: correo,
+
+                            mensaje_privado:
+                                destinatario.mensajes_destinatarios
+                                    ?.contenido ?? null,
+
+                            estado_envio: 'pendiente',
+
+                            numero_intentos: 0,
+
+                            // Todavía no existe ninguna autorización para enviar las comunicaciones
+                            proximo_intento_en: null,
+
+                            creado_en: ahora,
+
+                            actualizado_en: ahora
+                        };
+                    });
+
+                if (comunicaciones.length > 0) {
+                    const creacion =
+                        await tx.comunicaciones_lote.createMany({
+
+                            data: comunicaciones
+                        });
+
+                    if (creacion.count !== comunicaciones.length) {
+                        throw new ConflictException(
+                            'No se ha podido registrar la solicitud de activación.'
+                        );
+                    }
+                }
+
+                // Invalidar las autorizaciones de edición que estuvieran abiertas al registrar la solicitud
+                await tx.bloqueos_edicion_cuentas.deleteMany({
+                    where: {
+                        cuenta_id: contexto.administradorId
+                    }
+                });
 
                 // Registrar el aviso de solicitud de activación al administrador.
                 // La solicitud y el aviso se crean dentro de la misma transacción.
@@ -2169,7 +2633,7 @@ FOR UPDATE NOWAIT
                 };
 
             }, {
-                isolationLevel: 'Serializable'
+                isolationLevel: 'ReadCommitted'
             });
 
         } catch (error) {
@@ -2237,6 +2701,511 @@ FOR UPDATE NOWAIT
 
             throw new InternalServerErrorException(
                 'No se ha podido registrar la solicitud de activación de esta despedida.'
+            );
+        }
+    }
+
+    // --------------------------------------------------
+    // 12. Confirmar una activación por parte del segundo contacto lanzador
+    // --------------------------------------------------
+    // La confirmación requiere dos contactos lanzadores distintos autorizados en el momento de sus respectivas intervenciones.
+    // La pérdida posterior de una autorización no invalida una intervención anterior.
+    // El periodo de seguridad comienza en el momento de la segunda validación, independientemente de la entrega del aviso al administrador.
+    // La segunda validación no inicia directamente el envío de las comunicaciones de despedida.
+    async confirmarActivacionLanzador(
+        datos: ConfirmarActivacionDto,
+        tokenSesion?: string
+    ) {
+
+        // Comprobar el formato de la sesión
+        if (!this.tokenValido(tokenSesion)) {
+            throw new UnauthorizedException(
+                'Sesión de lanzador no válida.'
+            );
+        }
+
+
+        // Exigir una confirmación expresa de la solicitud seleccionada
+        if (datos.confirmaValidacion !== true) {
+            throw new BadRequestException(
+                'Debes confirmar expresamente la activación de la despedida.'
+            );
+        }
+
+
+        try {
+
+            return await this.prisma.$transaction(async tx => {
+
+                // Comprobar y bloquear la sesión y las cuentas implicadas
+                const contexto =
+                    await this.comprobarSesionParaActivacion(
+                        tx,
+                        tokenSesion
+                    );
+
+
+                // Bloquear exclusivamente la solicitud correspondiente al administrador autorizado
+                await tx.$queryRaw`
+                SELECT id
+                FROM public.solicitudes_activacion
+                WHERE id = ${datos.solicitudId}::uuid
+                    AND administrador_id = ${contexto.administradorId}::uuid
+                FOR UPDATE
+            `;
+
+
+                // Recuperar la solicitud y la identidad del lanzador que inició la activación
+                const solicitud =
+                    await tx.solicitudes_activacion.findFirst({
+
+                        where: {
+                            id: datos.solicitudId,
+                            administrador_id: contexto.administradorId
+                        },
+
+                        select: {
+
+                            id: true,
+
+                            estado: true,
+
+                            asignacion_solicitante_id: true,
+
+                            asignacion_validador_id: true,
+
+                            solicitada_en: true,
+
+                            validada_en: true,
+
+                            procesar_desde: true,
+
+                            cancelada_en: true,
+
+                            asignacion_solicitante: {
+                                select: {
+                                    id: true,
+                                    administrador_id: true,
+                                    lanzador_id: true,
+                                    estado: true,
+
+                                    lanzadores: {
+                                        select: {
+                                            id: true,
+                                            usuario_id: true,
+                                            correo: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+
+                if (!solicitud) {
+                    throw new NotFoundException(
+                        'No se ha encontrado la solicitud de activación.'
+                    );
+                }
+
+
+                // Permitir recuperar el resultado de una confirmación que ya se había registrado correctamente
+                if (
+                    solicitud.estado === 'periodo_seguridad' &&
+                    solicitud.asignacion_validador_id === contexto.asignacionId &&
+                    solicitud.validada_en !== null &&
+                    solicitud.procesar_desde !== null
+                ) {
+
+                    return {
+                        solicitudId: solicitud.id,
+                        estado: solicitud.estado,
+                        validadaEn: solicitud.validada_en,
+                        procesarDesde: solicitud.procesar_desde,
+                        mensaje: 'La activación ya estaba confirmada.'
+                    };
+                }
+
+                // Solo se pueden confirmar solicitudes pendientes de segunda validación
+                if (
+                    solicitud.estado !== 'pendiente_validacion' ||
+                    solicitud.asignacion_validador_id !== null ||
+                    solicitud.validada_en !== null ||
+                    solicitud.cancelada_en !== null
+                ) {
+                    throw new ConflictException(
+                        'La solicitud ya no está pendiente de confirmación.'
+                    );
+                }
+
+                // Impedir que el primer contacto lanzador confirme su propia solicitud
+                if (
+                    solicitud.asignacion_solicitante_id === contexto.asignacionId ||
+                    solicitud.asignacion_solicitante.lanzador_id === contexto.lanzadorId
+                ) {
+                    throw new ForbiddenException(
+                        'La solicitud debe ser confirmada por otro contacto lanzador.'
+                    );
+                }
+
+                // Proteger la identidad del primer lanzador frente a modificaciones simultáneas
+                await tx.$queryRaw`
+                SELECT id
+                FROM public.lanzadores
+                WHERE id = ${solicitud.asignacion_solicitante.lanzador_id}::uuid
+                FOR UPDATE NOWAIT
+            `;
+
+                // Proteger la asignación histórica del solicitante frente a modificaciones concurrentes
+                await tx.$queryRaw`
+
+                    SELECT id
+
+                    FROM public.asignaciones_lanzadores
+
+                    WHERE id =
+                        ${solicitud.asignacion_solicitante_id}::uuid
+
+                    FOR UPDATE NOWAIT
+                `;
+
+                // Comprobar la autorización del segundo lanzador y su identidad sin invalidar la intervención anterior
+                const asignacionesQuePuedenConfirmar =
+                    await this.obtenerAsignacionesQuePuedenConfirmar(
+
+                        solicitud.id,
+
+                        contexto.administradorId,
+
+                        tx
+                    );
+
+                const validadorHabilitado =
+                    asignacionesQuePuedenConfirmar.some(
+
+                        asignacion =>
+
+                            asignacion.id === contexto.asignacionId &&
+
+                            asignacion.lanzador_id === contexto.lanzadorId
+                    );
+
+                if (!validadorHabilitado) {
+
+                    throw new ForbiddenException(
+                        'No tienes autorización para confirmar esta solicitud de activación.'
+                    );
+                }
+
+
+                // Obtener la fecha de validación utilizando el reloj de PostgreSQL después de realizar todas las comprobaciones
+                const resultadoHora =
+                    await tx.$queryRaw<Array<{ ahora: Date }>>`
+                    SELECT clock_timestamp() AS ahora
+                `;
+
+                const ahora = resultadoHora[0]?.ahora;
+
+                if (
+                    !(ahora instanceof Date) ||
+                    !Number.isFinite(ahora.getTime())
+                ) {
+
+                    throw new ServiceUnavailableException(
+                        'No se ha podido determinar la fecha de validación.'
+                    );
+                }
+
+                // Calcular el final del periodo de seguridad desde la segunda validación
+                const procesarDesde = new Date(
+                    ahora.getTime() + PERIODO_SEGURIDAD_MS
+                );
+
+                // Registrar la segunda validación y el inicio del periodo de seguridad
+                const actualizacion =
+                    await tx.solicitudes_activacion.updateMany({
+
+                        where: {
+                            id: solicitud.id,
+                            administrador_id: contexto.administradorId,
+                            estado: 'pendiente_validacion',
+                            asignacion_validador_id: null,
+                            validada_en: null,
+                            cancelada_en: null
+                        },
+
+                        data: {
+                            asignacion_validador_id: contexto.asignacionId,
+                            estado: 'periodo_seguridad',
+                            validada_en: ahora,
+                            procesar_desde: procesarDesde
+                        }
+                    });
+
+
+                if (actualizacion.count !== 1) {
+
+                    throw new ConflictException(
+                        'La solicitud ha cambiado durante su confirmación.'
+                    );
+                }
+
+                // Completar los datos históricos con el nombre y correo del segundo lanzador en el momento de su intervención.
+                // Mantener intactos los datos identificativos congelados durante la primera solicitud.
+                // Con esto quedan congelados en el histórico todos los actores implicados en ese lote.
+                const datosValidadorGuardados =
+                    await tx.$executeRaw`
+
+                        UPDATE public.solicitudes_activacion AS solicitud
+
+                        SET datos_historico_cierre =
+
+                            (
+                                solicitud.datos_historico_cierre
+                                - 'usuario_id_solicitante'
+                            )
+
+                            ||
+
+                            jsonb_build_object(
+
+                                'nombre_lanzador_validador',
+                                lanzador.nombre,
+
+                                'correo_lanzador_validador',
+                                lanzador.correo
+                            )
+
+                        FROM public.asignaciones_lanzadores AS asignacion
+                        
+                        JOIN public.lanzadores AS lanzador
+                            ON lanzador.id =
+                                asignacion.lanzador_id
+
+                        WHERE solicitud.id =
+                            ${solicitud.id}::uuid
+
+                        AND solicitud.administrador_id =
+                            ${contexto.administradorId}::uuid
+
+                        AND asignacion.administrador_id =
+                            solicitud.administrador_id
+
+                        AND asignacion.id =
+                            solicitud.asignacion_validador_id
+
+                        AND asignacion.id =
+                            ${contexto.asignacionId}::uuid
+
+                        AND lanzador.id =
+                            ${contexto.lanzadorId}::uuid
+
+                        AND asignacion.estado =
+                            'aceptada'
+
+                        AND solicitud.estado =
+                            'periodo_seguridad'
+
+                        AND jsonb_typeof(
+                            solicitud.datos_historico_cierre
+                        ) = 'object'
+
+                        AND NOT (
+                            solicitud.datos_historico_cierre
+                            ? 'candidatos'
+                        )
+
+                        AND NOT (
+                            solicitud.datos_historico_cierre
+                            ? 'nombre_lanzador_validador'
+                        )
+
+                        AND NOT (
+                            solicitud.datos_historico_cierre
+                            ? 'correo_lanzador_validador'
+                        )
+
+                        AND NOT EXISTS (
+
+                            SELECT 1
+
+                            FROM unnest(ARRAY[
+
+                                'nombre_administrador',
+
+                                'correo_administrador',
+
+                                'nombre_lanzador_solicitante',
+
+                                'correo_lanzador_solicitante'
+
+                            ]) AS campos(campo)
+
+                            WHERE jsonb_typeof(
+
+                                solicitud.datos_historico_cierre
+                                -> campos.campo
+
+                            ) IS DISTINCT FROM 'string'
+
+                            OR NULLIF(
+
+                                btrim(
+                                    solicitud.datos_historico_cierre
+                                    ->> campos.campo
+                                ),
+
+                                ''
+
+                            ) IS NULL
+                        )
+
+                        AND NULLIF(
+                            btrim(lanzador.nombre),
+                            ''
+                        ) IS NOT NULL
+
+                        AND NULLIF(
+                            btrim(lanzador.correo),
+                            ''
+                        ) IS NOT NULL
+
+                    `;
+
+                if (datosValidadorGuardados !== 1) {
+
+                    throw new ConflictException(
+                        'No se ha podido completar la confirmación de la solicitud.'
+                    );
+                }
+
+
+                // Cancelar los avisos anteriores que indicaban que la solicitud todavía estaba pendiente de confirmación.
+                // Conservar los avisos entregados y el historial de todos los intentos de envío.
+                await tx.avisos_activacion_administrador.updateMany({
+
+                    where: {
+                        solicitud_id: solicitud.id,
+                        tipo_aviso: 'solicitud_activacion',
+                        entregado_en: null,
+                        cancelado_en: null,
+
+                        estado_envio: {
+                            notIn: [
+                                'entregado',
+                                'cancelado'
+                            ]
+                        }
+                    },
+
+                    data: {
+                        estado_envio: 'cancelado',
+                        cancelado_en: ahora,
+                        proximo_intento_en: null,
+                        actualizado_en: ahora
+                    }
+                });
+
+
+                // Registrar el nuevo aviso de confirmación al administrador en la misma transacción que inicia el periodo de seguridad
+                await tx.avisos_activacion_administrador.create({
+
+                    data: {
+                        solicitud_id: solicitud.id,
+                        tipo_aviso: 'confirmacion_activacion',
+                        secuencia: 1,
+                        estado_envio: 'pendiente',
+                        numero_intentos_automaticos: 0,
+                        numero_intentos_manuales: 0,
+                        proximo_intento_en: ahora,
+                        creado_en: ahora,
+                        actualizado_en: ahora
+                    }
+                });
+
+
+                // No devolver al lanzador información sobre destinatarios, mensajes privados ni resultados de los avisos enviados al administrador
+                return {
+
+                    solicitudId: solicitud.id,
+
+                    estado: 'periodo_seguridad',
+
+                    validadaEn: ahora,
+
+                    procesarDesde,
+
+                    mensaje:
+                        'La activación se ha confirmado correctamente. Ha comenzado el periodo de seguridad de 24 horas.'
+                };
+
+            }, {
+                isolationLevel: 'ReadCommitted'
+            });
+
+        } catch (error) {
+
+            // Conservar los errores funcionales y de autorización
+            if (
+                error instanceof BadRequestException ||
+                error instanceof UnauthorizedException ||
+                error instanceof ForbiddenException ||
+                error instanceof ConflictException ||
+                error instanceof NotFoundException ||
+                error instanceof ServiceUnavailableException
+            ) {
+                throw error;
+            }
+
+
+            // Gestionar conflictos de unicidad y concurrencia
+            if (
+                typeof error === 'object' &&
+                error !== null &&
+                'code' in error &&
+                (
+                    error.code === 'P2002' ||
+                    error.code === 'P2034'
+                )
+            ) {
+
+                throw new ConflictException(
+                    'Se ha producido un cambio simultáneo. Actualiza el estado de activación e inténtalo de nuevo.'
+                );
+            }
+
+
+            // Gestionar conflictos de bloqueo procedentes de consultas directas a PostgreSQL
+            if (
+                typeof error === 'object' &&
+                error !== null &&
+                'code' in error &&
+                error.code === 'P2010' &&
+                'meta' in error &&
+                typeof error.meta === 'object' &&
+                error.meta !== null &&
+                'code' in error.meta &&
+                (
+                    error.meta.code === '55P03' ||
+                    error.meta.code === '40001' ||
+                    error.meta.code === '40P01'
+                )
+            ) {
+
+                throw new ConflictException(
+                    'Se ha producido un cambio simultáneo en las autorizaciones. Actualiza el estado de activación e inténtalo de nuevo.'
+                );
+            }
+
+
+            // No registrar datos privados de los lanzadores, los administradores ni los destinatarios
+            this.logger.error(
+                'Error al confirmar una solicitud de activación.'
+            );
+
+
+            throw new InternalServerErrorException(
+                'No se ha podido confirmar la activación de esta despedida.'
             );
         }
     }

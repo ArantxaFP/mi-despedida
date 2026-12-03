@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, MaxLength, Equals } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, MaxLength, Equals, IsUUID } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class SolicitarActivacionDto {
@@ -33,5 +33,10 @@ export class SolicitarActivacionDto {
         message: 'Debes confirmar expresamente la solicitud de activación.'
     })
     confirmaSolicitud!: boolean;
+
+    // El lanzador está iniciando una nueva activación sobre la solicitud detenida
+    @IsOptional()
+    @IsUUID()
+    solicitudDetenidaId?: string;
 
 }

@@ -136,6 +136,7 @@ AS $funcion$
               AND s.estado IN ('en_procesamiento', 'con_incidencias')
               AND s.procesamiento_iniciado_en IS NOT NULL
               AND s.cancelada_en IS NULL AND s.finalizada_en IS NULL
+              AND s.envios_detenidos_en IS NULL
               AND c.rol = 'administrador' AND c.estado = 'activa'
         )
         -- 3.7. Intentos de comunicaciones interrumpidos
@@ -172,6 +173,7 @@ AS $funcion$
             WHERE s.estado IN ('en_procesamiento', 'con_incidencias')
               AND s.procesamiento_iniciado_en IS NOT NULL
               AND s.cancelada_en IS NULL AND s.finalizada_en IS NULL
+              AND s.envios_detenidos_en IS NULL
               AND c.rol = 'administrador' AND c.estado = 'activa'
               AND (
                   (

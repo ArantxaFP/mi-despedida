@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, ServiceUnavailableException, UnauthorizedException, NotFoundException, ConflictException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '../generated/prisma/client';
 import { SupabaseService } from '../supabase/supabase.service';
 import { obtenerUrlBackoffice } from '../configuracion/urls-backoffice';
 
@@ -20,6 +21,8 @@ import { SuspenderCuentaDto } from './dto/suspender-cuenta.dto';
 
 import { CancelarActivacionDto } from './dto/cancelar-activacion.dto';
 import { CancelarActivacionSuperadminDto } from './dto/cancelar-activacion-superadmin.dto';
+import { DetenerEnviosSuperadminDto } from './dto/detener-envios-superadmin.dto';
+import { RestablecerAccesoSuperadminDto } from './dto/restablecer-acceso-superadmin.dto';
 
 import { PERIODO_SEGURIDAD_MS } from '../configuracion/tiempos-activacion';
 
@@ -80,7 +83,6 @@ export class CuentasService {
                 'Debes verificar tu correo electrónico.'
             );
         }
-
 
         // Consultar el estado de la cuenta y sus restricciones de acceso utilizando el mismo bloqueo que la activación
         return this.prisma.$transaction(async tx => {
@@ -223,6 +225,809 @@ export class CuentasService {
     }
 
 
+    // Bloquear al superadministrador y la cuenta afectada antes de ejecutar una operación administrativa
+    private async bloquearOperacionSuperadministrador(
+        tx: Prisma.TransactionClient,
+        actorId: string,
+        cuentaId: string) {
+
+        const cuentas = await bloquearFilasCuentas
+            (tx, cuentaId, actorId);
+        const actor = cuentas.find(cuenta => cuenta.id === actorId);
+
+        if (!actor || actor.rol !== 'superadministrador' ||
+            actor.estado !== 'activa') {
+            throw new ForbiddenException('Tu cuenta ya no está autorizada para realizar esta operación.');
+        }
+
+        return cuentas.find(cuenta => cuenta.id === cuentaId);
+    }
+
+    // --------------------------------------------------
+    // Consultas de tablas desde superadministración
+    // --------------------------------------------------
+
+    // Unificar la estructura de paginación de las consultas de solo lectura
+    private async paginarConsultaSuperadmin<T>(
+        pagina: number,
+        contar: () => Promise<number>,
+        consultar: (skip: number, take: number) => Promise<T[]>
+    ) {
+        const tamanoPagina = 50;
+        const desplazamiento = (pagina - 1) * tamanoPagina;
+
+        const [total, registros] = await Promise.all([
+            contar(),
+            consultar(desplazamiento, tamanoPagina)
+        ]);
+
+        return {
+            registros,
+            total,
+            pagina,
+            tamanoPagina,
+            totalPaginas: Math.max(1, Math.ceil(total / tamanoPagina))
+        };
+    }
+
+
+    // Recuperar solo los datos identificativos autorizados del histórico de una activación
+    private obtenerDatoHistoricoActivacion(
+        datos: unknown,
+        campo: string
+    ): string | null {
+        if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+            return null;
+        }
+
+        const valor = (datos as Record<string, unknown>)[campo];
+
+        return typeof valor === 'string' ? valor : null;
+    }
+
+
+    // Calcular los datos globales de cada despedida sin recuperar el contenido de los mensajes por privacidad de datos
+    private async obtenerResumenesEnvioSuperadmin(
+        tx: Prisma.TransactionClient,
+        solicitudIds: string[]
+
+    ) {
+        const ids = [...new Set(solicitudIds)];
+
+        if (ids.length === 0) {
+            return new Map();
+        }
+
+        const registros = await tx.$queryRaw<Array<{
+            solicitudId: string;
+            enviosDetenidosEn: Date | null;
+            datosDisponibles: boolean;
+            mensajeGeneralRedactado: boolean;
+            totalContactosDestinatarios: number;
+            totalMensajesPersonales: number;
+            totalComunicacionesEntregadas: number;
+            totalMensajesPersonalesEntregados: number;
+            totalComunicacionesFallidasDefinitivas: number;
+        }>>`
+        SELECT
+            solicitud.id AS "solicitudId",
+
+            solicitud.envios_detenidos_en AS "enviosDetenidosEn",
+
+            NOT (
+                solicitud.estado IN ('cancelada', 'interrumpida')
+                AND solicitud.mensaje_general IS NULL
+                AND solicitud.datos_historico_cierre IS NULL
+            ) AS "datosDisponibles",
+
+            (
+                NULLIF(btrim(solicitud.mensaje_general), '') IS NOT NULL
+            ) AS "mensajeGeneralRedactado",
+
+            COUNT(lote.id)::integer AS "totalContactosDestinatarios",
+
+            COUNT(lote.id) FILTER (
+                WHERE NULLIF(btrim(lote.mensaje_privado), '') IS NOT NULL
+            )::integer AS "totalMensajesPersonales",
+
+            COUNT(lote.id) FILTER (
+                WHERE lote.estado_envio = 'entregado'
+                AND lote.entregado_en IS NOT NULL
+            )::integer AS "totalComunicacionesEntregadas",
+
+            COUNT(lote.id) FILTER (
+                WHERE NULLIF(btrim(lote.mensaje_privado), '') IS NOT NULL
+                AND lote.estado_envio = 'entregado'
+                AND lote.entregado_en IS NOT NULL
+            )::integer AS "totalMensajesPersonalesEntregados",
+
+            COUNT(lote.id) FILTER (
+                WHERE lote.estado_envio = 'fallido_definitivo'
+            )::integer AS "totalComunicacionesFallidasDefinitivas"
+
+        FROM public.solicitudes_activacion AS solicitud
+
+        LEFT JOIN public.comunicaciones_lote AS lote
+            ON lote.solicitud_id = solicitud.id
+
+        WHERE solicitud.id IN (
+            ${Prisma.join(ids.map(id => Prisma.sql`${id}::uuid`))}
+        )
+
+        GROUP BY solicitud.id
+    `;
+
+        // Diferenciar entre una despedida sin destinatarios y una cuyos datos ya se han eliminado
+        return new Map(registros.map(registro => {
+            const disponible = registro.datosDisponibles;
+
+            return [registro.solicitudId, {
+                datosDisponibles: disponible,
+                enviosDetenidos: registro.enviosDetenidosEn !== null,
+                enviosDetenidosEn: registro.enviosDetenidosEn,
+                mensajeGeneralRedactado: disponible
+                    ? registro.mensajeGeneralRedactado : null,
+                totalContactosDestinatarios: disponible
+                    ? registro.totalContactosDestinatarios : null,
+                totalMensajesPersonales: disponible
+                    ? registro.totalMensajesPersonales : null,
+                totalContactosSinMensajePersonal: disponible
+                    ? registro.totalContactosDestinatarios - registro.totalMensajesPersonales
+                    : null,
+                totalComunicacionesEntregadas: disponible
+                    ? registro.totalComunicacionesEntregadas : null,
+                totalMensajesGeneralesEntregados: disponible
+                    ? registro.mensajeGeneralRedactado
+                        ? registro.totalComunicacionesEntregadas : 0
+                    : null,
+                totalMensajesPersonalesEntregados: disponible
+                    ? registro.totalMensajesPersonalesEntregados : null,
+                totalComunicacionesFallidasDefinitivas: disponible
+                    ? registro.totalComunicacionesFallidasDefinitivas : null,
+                totalComunicacionesSinEntregaConfirmada: disponible
+                    ? registro.totalContactosDestinatarios - registro.totalComunicacionesEntregadas
+                    : null
+            }] as const;
+        }));
+    }
+
+    // Consultar exclusivamente las tablas y columnas autorizadas para superadministración
+    async consultarTablaSuperadministrador(
+        autorizacion: string | undefined,
+        tabla: string,
+        pagina = 1,
+        buscar?: string
+    ) {
+        await this.comprobarSuperadministradorActivo(autorizacion);
+
+        if (
+            !Number.isSafeInteger(pagina) ||
+            pagina < 1 ||
+            !Number.isSafeInteger((pagina - 1) * 50)
+        ) {
+            throw new BadRequestException('La página solicitada no es válida.');
+        }
+
+        if (
+            buscar !== undefined &&
+            (typeof buscar !== 'string' || buscar.length > 254)
+        ) {
+            throw new BadRequestException('El texto de búsqueda no es válido.');
+        }
+
+        const texto = buscar?.trim() ?? '';
+        const filtroTexto = { contains: texto, mode: 'insensitive' as const };
+        const esUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(texto);
+
+        switch (tabla) {
+
+            // Consultar la identidad de los lanzadores independientemente de sus asignaciones
+            case 'lanzadores': {
+                const where = texto ? {
+                    OR: [
+                        { nombre: filtroTexto },
+                        { correo: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { usuario_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.lanzadores.count({ where }),
+                    (skip, take) => this.prisma.lanzadores.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            nombre: true,
+                            correo: true,
+                            usuario_id: true,
+                            created_at: true,
+                            updated_at: true
+                        },
+                        orderBy: [{ nombre: 'asc' }, { id: 'asc' }]
+                    })
+                );
+            }
+
+            // Consultar las relaciones individuales entre administradores y lanzadores
+            case 'asignaciones_lanzadores': {
+                const where = texto ? {
+                    OR: [
+                        { estado: filtroTexto },
+                        { lanzadores: { nombre: filtroTexto } },
+                        { lanzadores: { correo: filtroTexto } },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { administrador_id: texto },
+                            { lanzador_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.asignaciones_lanzadores.count({ where }),
+                    async (skip, take) => {
+                        const registros = await this.prisma.asignaciones_lanzadores.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                administrador_id: true,
+                                lanzador_id: true,
+                                estado: true,
+                                fecha_invitacion: true,
+                                fecha_caducidad: true,
+                                fecha_aceptacion: true,
+                                fecha_revocacion: true,
+                                created_at: true,
+                                updated_at: true,
+                                lanzadores: {
+                                    select: {
+                                        nombre: true,
+                                        correo: true
+                                    }
+                                }
+                            },
+                            orderBy: [{ fecha_invitacion: 'desc' }, { id: 'desc' }]
+                        });
+
+                        return registros.map(({ lanzadores, ...asignacion }) => ({
+                            ...asignacion,
+                            lanzador_nombre: lanzadores.nombre,
+                            lanzador_correo: lanzadores.correo
+                        }));
+                    }
+                );
+            }
+
+            // Consultar las invitaciones sin devolver los hashes de sus tokens
+            case 'invitaciones_lanzadores': {
+                const where = texto ? {
+                    OR: [
+                        { estado_envio: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { asignacion_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.invitaciones_lanzadores.count({ where }),
+                    (skip, take) => this.prisma.invitaciones_lanzadores.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            asignacion_id: true,
+                            fecha_creacion: true,
+                            fecha_caducidad: true,
+                            fecha_utilizacion: true,
+                            fecha_invalidacion: true,
+                            estado_envio: true,
+                            intentos_verificacion: true
+                        },
+                        orderBy: [{ fecha_creacion: 'desc' }, { id: 'desc' }]
+                    })
+                );
+            }
+
+            // Consultar las verificaciones sin devolver los hashes de códigos o credenciales
+            case 'verificaciones_invitaciones_lanzadores': {
+                const where = texto
+                    ? esUuid
+                        ? {
+                            OR: [
+                                { id: texto },
+                                { invitacion_id: texto }
+                            ]
+                        }
+                        : { id: { in: [] } }
+                    : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.verificaciones_invitaciones_lanzadores.count({ where }),
+                    (skip, take) => this.prisma.verificaciones_invitaciones_lanzadores.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            invitacion_id: true,
+                            intentos_fallidos: true,
+                            fecha_creacion: true,
+                            fecha_caducidad: true,
+                            fecha_verificacion: true,
+                            fecha_caducidad_credencial: true,
+                            fecha_utilizacion: true,
+                            fecha_invalidacion: true
+                        },
+                        orderBy: [{ fecha_creacion: 'desc' }, { id: 'desc' }]
+                    })
+                );
+            }
+
+            // Consultar el historial de cambios de cada asignación
+            case 'historial_asignaciones': {
+                const where = texto ? {
+                    OR: [
+                        { evento: filtroTexto },
+                        { estado_anterior: filtroTexto },
+                        { estado_nuevo: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { asignacion_id: texto },
+                            { actor_usuario_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.historial_asignaciones.count({ where }),
+                    (skip, take) => this.prisma.historial_asignaciones.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            asignacion_id: true,
+                            actor_usuario_id: true,
+                            evento: true,
+                            estado_anterior: true,
+                            estado_nuevo: true,
+                            descripcion: true,
+                            fecha_evento: true
+                        },
+                        orderBy: [{ fecha_evento: 'desc' }, { id: 'desc' }]
+                    })
+                );
+            }
+
+
+            // Consultar las activaciones y sus intervenciones sin exponer los mensajes de despedida por privacidad de datos
+            case 'solicitudes_activacion': {
+                const where = texto ? {
+                    OR: [
+                        { estado: filtroTexto },
+                        { cancelada_por_tipo: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { administrador_id: texto },
+                            { asignacion_solicitante_id: texto },
+                            { asignacion_validador_id: texto },
+                            { cancelada_por_id: texto },
+                            { envios_detenidos_por_id: texto },
+                            { interrumpida_por_id: texto },
+                            { solicitud_previa_detenida_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.prisma.$transaction(async tx => this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => tx.solicitudes_activacion.count({ where }),
+                    async (skip, take) => {
+                        const registros = await tx.solicitudes_activacion.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                administrador_id: true,
+                                asignacion_solicitante_id: true,
+                                asignacion_validador_id: true,
+                                estado: true,
+                                solicitada_en: true,
+                                validada_en: true,
+                                procesar_desde: true,
+                                procesamiento_iniciado_en: true,
+                                cancelada_en: true,
+                                cancelada_por_id: true,
+                                cancelada_por_tipo: true,
+                                motivo_cancelacion: true,
+                                finalizada_en: true,
+                                envios_detenidos_en: true,
+                                envios_detenidos_por_id: true,
+                                motivo_detencion_envios: true,
+                                interrumpida_en: true,
+                                tipo_interrupcion: true,
+                                interrumpida_por_id: true,
+                                motivo_interrupcion: true,
+                                solicitud_previa_detenida_id: true,
+                                estado_previo_detenido: true,
+                                datos_historico_cierre: true
+                            },
+                            orderBy: [{ solicitada_en: 'desc' }, { id: 'desc' }]
+                        });
+
+                        const resumenes = await this.obtenerResumenesEnvioSuperadmin(
+                            tx, registros.map(solicitud => solicitud.id)
+                        );
+
+                        // Recuperar los datos de los lanzadores de cuando intervinieron en la activación
+                        return registros.map(({ datos_historico_cierre, ...solicitud }) => ({
+                            ...solicitud,
+                            resumenEnvio: resumenes.get(solicitud.id) ?? null,
+                            nombre_lanzador_solicitante: this.obtenerDatoHistoricoActivacion(
+                                datos_historico_cierre, 'nombre_lanzador_solicitante'
+                            ),
+                            correo_lanzador_solicitante: this.obtenerDatoHistoricoActivacion(
+                                datos_historico_cierre, 'correo_lanzador_solicitante'
+                            ),
+                            nombre_lanzador_validador: this.obtenerDatoHistoricoActivacion(
+                                datos_historico_cierre, 'nombre_lanzador_validador'
+                            ),
+                            correo_lanzador_validador: this.obtenerDatoHistoricoActivacion(
+                                datos_historico_cierre, 'correo_lanzador_validador'
+                            )
+                        }));
+                    }
+                ), {
+                    isolationLevel: 'RepeatableRead'
+                });
+            }
+
+            // Consultar las comunicaciones y sus destinatarios sin exponer el contenido de los mensajes
+            case 'comunicaciones_lote': {
+                const where = texto ? {
+                    OR: [
+                        { destinatario_nombre: filtroTexto },
+                        { destinatario_correo: filtroTexto },
+                        { estado_envio: filtroTexto },
+                        { referencia_proveedor: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { solicitud_id: texto },
+                            { solicitudes_activacion: { administrador_id: texto } }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.prisma.$transaction(async tx => this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => tx.comunicaciones_lote.count({ where }),
+                    async (skip, take) => {
+                        const registros = await tx.comunicaciones_lote.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                solicitud_id: true,
+                                destinatario_nombre: true,
+                                destinatario_correo: true,
+                                estado_envio: true,
+                                numero_intentos: true,
+                                proximo_intento_en: true,
+                                aceptado_por_brevo_en: true,
+                                entregado_en: true,
+                                creado_en: true,
+                                actualizado_en: true,
+                                referencia_proveedor: true
+                            },
+                            orderBy: [{ creado_en: 'desc' }, { id: 'desc' }]
+                        });
+
+                        if (registros.length === 0) {
+                            return [];
+                        }
+
+                        // Comprobar la existencia del mensaje personal sin recuperar su contenido por privacidad de datos
+                        const mensajesPersonales = await tx.$queryRaw<Array<{
+                            id: string;
+                            mensajePersonalRedactado: boolean;
+                        }>>`
+                SELECT
+                    id,
+                    (
+                        NULLIF(btrim(mensaje_privado), '') IS NOT NULL
+                    ) AS "mensajePersonalRedactado"
+
+                FROM public.comunicaciones_lote
+
+                WHERE id IN (
+                    ${Prisma.join(registros.map(registro => Prisma.sql`${registro.id}::uuid`))}
+                )
+            `;
+
+                        const existenciaMensajes = new Map(
+                            mensajesPersonales.map(registro => [
+                                registro.id, registro.mensajePersonalRedactado
+                            ])
+                        );
+
+                        // Recuperar los datos globales de las solicitudes a las que pertenecen las comunicaciones
+                        const resumenes = await this.obtenerResumenesEnvioSuperadmin(
+                            tx, registros.map(registro => registro.solicitud_id)
+                        );
+
+                        return registros.map(registro => {
+                            const resumenEnvio = resumenes.get(registro.solicitud_id) ?? null;
+                            const mensajePersonalRedactado = existenciaMensajes.get(registro.id) ?? null;
+                            const mensajeGeneralRedactado = resumenEnvio?.mensajeGeneralRedactado ?? null;
+                            const entregaConfirmada =
+                                registro.estado_envio === 'entregado' &&
+                                registro.entregado_en !== null;
+
+                            return {
+                                ...registro,
+                                mensajeGeneralRedactado,
+                                mensajePersonalRedactado,
+                                entregaConfirmada,
+                                entregaMensajeGeneralConfirmada: mensajeGeneralRedactado === true
+                                    ? entregaConfirmada : null,
+                                entregaMensajePersonalConfirmada: mensajePersonalRedactado === true
+                                    ? entregaConfirmada : null,
+                                resumenEnvio
+                            };
+                        });
+                    }
+                ), {
+                    isolationLevel: 'RepeatableRead'
+                });
+            }
+
+            // Consultar el historial individual de los intentos de envío de las comunicaciones
+            case 'intentos_envio': {
+                const where = texto ? {
+                    OR: [
+                        { estado: filtroTexto },
+                        { codigo_error: filtroTexto },
+                        { referencia_proveedor: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { comunicacion_id: texto },
+                            { comunicaciones_lote: { solicitud_id: texto } },
+                            {
+                                comunicaciones_lote: {
+                                    solicitudes_activacion: { administrador_id: texto }
+                                }
+                            }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.intentos_envio.count({ where }),
+                    (skip, take) => this.prisma.intentos_envio.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            comunicacion_id: true,
+                            numero_intento: true,
+                            estado: true,
+                            referencia_proveedor: true,
+                            iniciado_en: true,
+                            aceptado_por_brevo_en: true,
+                            entregado_en: true,
+                            finalizado_en: true,
+                            codigo_error: true,
+                            proxima_consulta_en: true
+                        },
+                        orderBy: [{ iniciado_en: 'desc' }, { id: 'desc' }]
+                    })
+                );
+            }
+
+            // Consultar los eventos recibidos de Brevo y su relación con los intentos de envío
+            case 'eventos_brevo': {
+                const where = texto ? {
+                    OR: [
+                        { tipo_comunicacion: filtroTexto },
+                        { tipo_evento: filtroTexto },
+                        { referencia_proveedor: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { intento_aviso_id: texto },
+                            { intento_comunicacion_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.eventos_brevo.count({ where }),
+                    (skip, take) => this.prisma.eventos_brevo.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            tipo_comunicacion: true,
+                            intento_aviso_id: true,
+                            intento_comunicacion_id: true,
+                            referencia_proveedor: true,
+                            tipo_evento: true,
+                            ocurrido_en: true,
+                            recibido_en: true,
+                            procesado_en: true
+                        },
+                        orderBy: [{ recibido_en: 'desc' }, { id: 'desc' }]
+                    })
+                );
+            }
+
+            // Consultar los datos históricos conservados tras la eliminación de una cuenta finalizada
+            case 'historico_cierre_cuentas': {
+                const where = texto ? {
+                    OR: [
+                        { nombre_administrador: filtroTexto },
+                        { correo_administrador: filtroTexto },
+                        { nombre_lanzador_solicitante: filtroTexto },
+                        { correo_lanzador_solicitante: filtroTexto },
+                        { nombre_lanzador_validador: filtroTexto },
+                        { correo_lanzador_validador: filtroTexto },
+                        { estado_final: filtroTexto },
+                        ...(esUuid ? [{ id: texto }] : [])
+                    ]
+                } : {};
+
+                return this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => this.prisma.historico_cierre_cuentas.count({ where }),
+                    (skip, take) => this.prisma.historico_cierre_cuentas.findMany({
+                        where,
+                        skip,
+                        take,
+                        select: {
+                            id: true,
+                            nombre_administrador: true,
+                            correo_administrador: true,
+                            nombre_lanzador_solicitante: true,
+                            correo_lanzador_solicitante: true,
+                            nombre_lanzador_validador: true,
+                            correo_lanzador_validador: true,
+                            estado_final: true,
+                            fecha_cierre: true,
+                            fecha_eliminacion_datos: true,
+                            retencion_legal: true
+                        },
+                        orderBy: [{ fecha_cierre: 'desc' }, { id: 'desc' }]
+                    })
+                );
+            }
+
+            // Consultar los contactos destinatarios sin recuperar el contenido de sus mensajes personales
+            case 'contactos_destinatarios': {
+                const where = texto ? {
+                    OR: [
+                        { nombre: filtroTexto },
+                        { correo: filtroTexto },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { administrador_id: texto }
+                        ] : [])
+                    ]
+                } : {};
+
+                return this.prisma.$transaction(async tx => this.paginarConsultaSuperadmin(
+                    pagina,
+                    () => tx.contactos_destinatarios.count({ where }),
+                    async (skip, take) => {
+                        const registros = await tx.contactos_destinatarios.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                administrador_id: true,
+                                nombre: true,
+                                correo: true,
+                                fecha_creacion: true,
+                                fecha_actualizacion: true,
+                                cuentas: {
+                                    select: {
+                                        estado: true
+                                    }
+                                }
+                            },
+                            orderBy: [{ nombre: 'asc' }, { id: 'asc' }]
+                        });
+
+                        if (registros.length === 0) {
+                            return [];
+                        }
+
+                        const administradorIds = [...new Set(
+                            registros.map(registro => registro.administrador_id)
+                        )];
+
+                        // Consultar las activaciones en curso de los administradores vinculados
+                        const activaciones = await tx.solicitudes_activacion.findMany({
+                            where: {
+                                administrador_id: { in: administradorIds },
+                                estado: {
+                                    in: [
+                                        'pendiente_validacion',
+                                        'periodo_seguridad',
+                                        'en_procesamiento',
+                                        'con_incidencias'
+                                    ]
+                                }
+                            },
+                            select: {
+                                id: true,
+                                administrador_id: true,
+                                estado: true
+                            }
+                        });
+
+                        const activacionesPorAdministrador = new Map(
+                            activaciones.map(activacion => [
+                                activacion.administrador_id, activacion
+                            ])
+                        );
+
+                        // Comprobar si existe un mensaje personal sin recuperar su contenido
+                        const mensajes = await tx.$queryRaw<Array<{
+                            destinatario_id: string;
+                        }>>`
+                SELECT destinatario_id
+                FROM public.mensajes_destinatarios
+                WHERE destinatario_id IN (
+                    ${Prisma.join(registros.map(registro => Prisma.sql`${registro.id}::uuid`))}
+                )
+                AND NULLIF(btrim(contenido), '') IS NOT NULL
+            `;
+
+                        const destinatariosConMensaje = new Set(
+                            mensajes.map(mensaje => mensaje.destinatario_id)
+                        );
+
+                        return registros.map(({ cuentas, ...contacto }) => {
+                            const activacion = activacionesPorAdministrador.get(contacto.administrador_id);
+
+                            return {
+                                ...contacto,
+                                tieneMensaje: destinatariosConMensaje.has(contacto.id),
+                                estadoCuenta: cuentas.estado,
+                                estadoActivacion: activacion?.estado ?? null,
+                                solicitudId: activacion?.id ?? null
+                            };
+                        });
+                    }
+                ), {
+                    isolationLevel: 'RepeatableRead'
+                });
+            }
+            default:
+                throw new BadRequestException('La tabla solicitada no está disponible para consulta.');
+        }
+    }
 
     // --------------------------------------------------
     // Gestión de avisos de seguridad desde superadministración
@@ -1198,6 +2003,8 @@ export class CuentasService {
 
             solicitudId: string | null;
 
+            enviosDetenidosEn: Date | null;
+
         }>>`
 
             WITH cuentas_operativas AS (
@@ -1220,6 +2027,8 @@ export class CuentasService {
 
                     activacion.id AS solicitud_id,
 
+                    activacion.envios_detenidos_en,
+
                     (
                         activacion.id IS NOT NULL
 
@@ -1234,7 +2043,7 @@ export class CuentasService {
 
                 LEFT JOIN LATERAL (
 
-                    SELECT solicitud.id, solicitud.estado
+                    SELECT solicitud.id, solicitud.estado, solicitud.envios_detenidos_en 
 
                     FROM public.solicitudes_activacion AS solicitud
 
@@ -1290,7 +2099,9 @@ export class CuentasService {
 
                 estado_activacion AS "estadoActivacion",
 
-                solicitud_id AS "solicitudId"
+                solicitud_id AS "solicitudId",
+                
+                envios_detenidos_en AS "enviosDetenidosEn"
 
             FROM cuentas_operativas
 
@@ -1641,18 +2452,11 @@ export class CuentasService {
         if (!motivo) {
             throw new BadRequestException('Indica el motivo de la suspensión.');
         }
-
         return this.prisma.$transaction(async tx => {
-            const [cuenta] = await tx.$queryRaw<Array<{
-                rol: string;
-                estado: string;
-                version: number;
-            }>>`
-                SELECT rol, estado, version
-                FROM public.cuentas
-                WHERE id = ${cuentaId}::uuid
-                FOR UPDATE
-            `;
+
+            const cuenta = await
+                this.bloquearOperacionSuperadministrador(tx, editorId, cuentaId);
+
 
             if (!cuenta || cuenta.rol !== 'administrador') {
                 throw new NotFoundException(
@@ -1752,17 +2556,9 @@ export class CuentasService {
         );
 
         return this.prisma.$transaction(async tx => {
+
             // Usar el mismo bloqueo de fila que la suspensión para ordenar los cambios de estado
-            const [cuenta] = await tx.$queryRaw<Array<{
-                rol: string;
-                estado: string;
-                version: number;
-            }>>`
-                SELECT rol, estado, version
-                FROM public.cuentas
-                WHERE id = ${cuentaId}::uuid
-                FOR UPDATE
-            `;
+            const cuenta = await this.bloquearOperacionSuperadministrador(tx, editorId, cuentaId);
 
             if (!cuenta || cuenta.rol !== 'administrador') {
                 throw new NotFoundException(
@@ -1996,16 +2792,15 @@ export class CuentasService {
         return this.prisma.$transaction(async tx => {
 
             // Usar el mismo bloqueo de fila que la edición y la suspensión de cuentas
-            const [cuenta] = await tx.$queryRaw<Array<{
-                rol: string;
-                estado: string;
-                version: number;
-            }>>`
-                SELECT rol, estado, version
-                FROM public.cuentas
-                WHERE id = ${cuentaId}::uuid
-                FOR UPDATE
-            `;
+            const cuenta = rolActor === 'superadministrador'
+                ? await this.bloquearOperacionSuperadministrador(tx, actorId, cuentaId)
+                : (await bloquearFilasCuentas(tx, cuentaId))[0];
+
+            // Impedir que una baja voluntaria pueda afectar a una cuenta distinta de la del titular
+            if (rolActor === 'administrador' && actorId !== cuentaId) {
+                throw new ForbiddenException('Solo puedes solicitar la baja de tu propia cuenta.');
+            }
+
 
             // Comprobar que la cuenta existe y corresponde a un administrador
             if (!cuenta || cuenta.rol !== 'administrador') {
@@ -2063,24 +2858,24 @@ export class CuentasService {
                 where: { administrador_id: cuentaId }
             });
 
-            // Retirar las copias de destinatarios y mensajes de las solicitudes canceladas
+            // Retirar las copias de destinatarios y mensajes de las solicitudes canceladas o interrumpidas
             await tx.$executeRaw`
                 DELETE FROM public.comunicaciones_lote AS lote
                 USING public.solicitudes_activacion AS solicitud
                 WHERE lote.solicitud_id = solicitud.id
-                  AND solicitud.administrador_id = ${cuentaId}::uuid
-                  AND solicitud.estado = 'cancelada'
-            `;
+                AND solicitud.administrador_id = ${cuentaId}::uuid
+                AND solicitud.estado IN ('cancelada', 'interrumpida')
+                `;
 
-            // Conservar la solicitud cancelada y su historial, retirando el contenido preparado y las copias de datos personales
+            // Conservar las solicitudes históricas retirando los mensajes y las copias de datos personales
             await tx.$executeRaw`
                 UPDATE public.solicitudes_activacion
                 SET mensaje_general = NULL,
                     informacion_ceremonia = NULL,
                     administrador_nombre_congelado = NULL,
-                        datos_historico_cierre = NULL
+                    datos_historico_cierre = NULL
                 WHERE administrador_id = ${cuentaId}::uuid
-                    AND estado = 'cancelada'
+                AND estado IN ('cancelada', 'interrumpida')
                 `;
 
             // Revocar las asignaciones de esta cuenta e inhabilitar su actuación como lanzador en otras cuentas. 
@@ -2230,7 +3025,7 @@ export class CuentasService {
 
         return this.prisma.$transaction(async tx => {
             // Coordinar la recuperación con cualquier otro cambio de estado
-            const [cuenta] = await bloquearFilasCuentas(tx, cuentaId);
+            const cuenta = await this.bloquearOperacionSuperadministrador(tx, actorId, cuentaId);
 
             if (!cuenta || cuenta.rol !== 'administrador') {
                 throw new NotFoundException(
@@ -2723,7 +3518,9 @@ export class CuentasService {
 
                     procesar_desde: true,
 
-                    procesamiento_iniciado_en: true
+                    procesamiento_iniciado_en: true,
+
+                    envios_detenidos_en: true
 
                 },
 
@@ -2759,6 +3556,8 @@ export class CuentasService {
         return {
 
             activacionEnCurso: solicitud !== null,
+
+            enviosDetenidos: solicitud?.envios_detenidos_en != null,
 
             estado: solicitud?.estado ?? 'sin_activacion',
 
@@ -2984,8 +3783,11 @@ export class CuentasService {
                     select: {
                         id: true,
                         estado: true,
+                        solicitada_en: true,
                         cancelada_en: true,
-                        procesamiento_iniciado_en: true
+                        procesamiento_iniciado_en: true,
+                        solicitud_previa_detenida_id: true,
+                        estado_previo_detenido: true
                     }
                 });
 
@@ -3062,6 +3864,66 @@ export class CuentasService {
                 }
             });
 
+
+            // Recuperar la situación de detención anterior si se cancela una activación que sustituía a otro lote
+            if (solicitud.solicitud_previa_detenida_id !== null) {
+                const estadoAnterior = solicitud.estado_previo_detenido;
+
+                if (
+                    estadoAnterior === null ||
+                    !['en_procesamiento', 'con_incidencias'].includes(estadoAnterior)
+                ) {
+                    throw new ConflictException('El estado de la solicitud anterior no es válido.');
+                }
+
+                const resultado = await tx.solicitudes_activacion.updateMany({
+                    where: {
+                        id: solicitud.solicitud_previa_detenida_id,
+                        administrador_id: administradorId,
+                        estado: 'interrumpida',
+                        tipo_interrupcion: 'nueva_activacion',
+                        interrumpida_en: solicitud.solicitada_en,
+                        envios_detenidos_en: { not: null },
+                        procesamiento_iniciado_en: { not: null },
+                        cancelada_en: null,
+                        finalizada_en: null
+                    },
+                    data: {
+                        estado: estadoAnterior,
+                        interrumpida_en: null,
+                        tipo_interrupcion: null,
+                        interrumpida_por_id: null,
+                        motivo_interrupcion: null
+                    }
+                });
+
+                if (resultado.count !== 1) {
+                    throw new ConflictException(
+                        'No se ha podido recuperar la situación de detención anterior.'
+                    );
+                }
+
+                // Registrar la recuperación de la detención sin autorizar nuevos envíos
+                await tx.auditoria_operaciones_cuentas.create({
+                    data: {
+                        cuenta_afectada_id: administradorId,
+                        actor_id: actorId,
+                        rol_actor: rolActor,
+                        accion: 'recuperar_detencion_anterior',
+                        resultado: 'realizada',
+                        motivo_codigo: 'cancelacion_nueva_activacion',
+                        campos_modificados: [
+                            'estado',
+                            'interrumpida_en',
+                            'tipo_interrupcion',
+                            'interrumpida_por_id',
+                            'motivo_interrupcion'
+                        ],
+                        fecha_evento: ahora
+                    }
+                });
+            }
+
             // Retirar cualquier programación pendiente del lote cancelado sin alterar los datos congelados
             await tx.comunicaciones_lote.updateMany({
 
@@ -3136,15 +3998,346 @@ export class CuentasService {
 
                 canceladaEn: ahora,
 
-                mensaje:
-
-                    rolActor === 'administrador'
-
+                mensaje: solicitud.solicitud_previa_detenida_id !== null
+                    ? 'La nueva activación se ha cancelado. Se mantiene la detención anterior de los envíos y el acceso restringido a la cuenta.'
+                    : rolActor === 'administrador'
                         ? 'La activación de tu despedida se ha cancelado correctamente.'
-
                         : 'La activación de esta despedida se ha cancelado correctamente.'
+
             };
 
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+    }
+
+    // Detener las nuevas autorizaciones de envío de una despedida por una incidencia comunicada al superadministrador
+    async detenerEnviosSuperadministrador(
+        autorizacion: string | undefined,
+        administradorId: string,
+        datos: DetenerEnviosSuperadminDto
+    ) {
+        const actorId = await this.comprobarSuperadministradorActivo(autorizacion);
+        const motivo = datos.motivo.trim();
+
+        if (datos.confirmaDetencion !== true || !motivo || motivo.length > 1000) {
+            throw new BadRequestException(
+                'Debes confirmar la detención de los envíos e indicar un motivo válido.'
+            );
+        }
+
+        return this.prisma.$transaction(async tx => {
+            // Mantener el mismo orden de bloqueo utilizado por las operaciones de activación y cancelación
+            await tx.$queryRaw`
+            SELECT id
+            FROM public.cuentas
+            WHERE id IN (${administradorId}::uuid, ${actorId}::uuid)
+            ORDER BY id
+            FOR UPDATE
+        `;
+
+            const actor = await tx.cuentas.findUnique({
+                where: { id: actorId },
+                select: { rol: true, estado: true }
+            });
+
+            if (!actor || actor.rol !== 'superadministrador' || actor.estado !== 'activa') {
+                throw new ForbiddenException('Ya no tienes autorización para detener los envíos.');
+            }
+
+            const cuenta = await tx.cuentas.findUnique({
+                where: { id: administradorId },
+                select: { rol: true, estado: true }
+            });
+
+            if (!cuenta || cuenta.rol !== 'administrador') {
+                throw new NotFoundException('No se ha encontrado la cuenta de administrador.');
+            }
+
+            // Bloquear exclusivamente la solicitud seleccionada del administrador correspondiente
+            await tx.$queryRaw`
+            SELECT id
+            FROM public.solicitudes_activacion
+            WHERE id = ${datos.solicitudId}::uuid
+                AND administrador_id = ${administradorId}::uuid
+            FOR UPDATE
+        `;
+
+            const solicitud = await tx.solicitudes_activacion.findFirst({
+                where: {
+                    id: datos.solicitudId,
+                    administrador_id: administradorId
+                },
+                select: {
+                    id: true,
+                    estado: true,
+                    procesamiento_iniciado_en: true,
+                    cancelada_en: true,
+                    finalizada_en: true,
+                    envios_detenidos_en: true,
+                    envios_detenidos_por_id: true
+                }
+            });
+
+            if (!solicitud) {
+                throw new NotFoundException('No se ha encontrado la solicitud de activación.');
+            }
+
+            // No duplicar la operación si la solicitud ya está detenida
+            if (solicitud.envios_detenidos_en !== null) {
+                return {
+                    solicitudId: solicitud.id,
+                    enviosDetenidos: true,
+                    detenidosEn: solicitud.envios_detenidos_en,
+                    detenidosPorId: solicitud.envios_detenidos_por_id,
+                    mensaje: 'Los envíos de esta despedida ya estaban detenidos.'
+                };
+            }
+
+            if (
+                !['en_procesamiento', 'con_incidencias'].includes(solicitud.estado) ||
+                solicitud.procesamiento_iniciado_en === null ||
+                solicitud.cancelada_en !== null ||
+                solicitud.finalizada_en !== null
+            ) {
+                throw new ConflictException(
+                    'La solicitud no se encuentra en un estado que permita detener sus envíos.'
+                );
+            }
+
+            const [reloj] = await tx.$queryRaw<Array<{ ahora: Date }>>`
+            SELECT clock_timestamp() AS ahora
+        `;
+
+            if (!(reloj?.ahora instanceof Date) || !Number.isFinite(reloj.ahora.getTime())) {
+                throw new ServiceUnavailableException(
+                    'No se ha podido determinar la fecha de detención.'
+                );
+            }
+
+            // Registrar la detención sin modificar el lote ni el resultado de sus comunicaciones
+            await tx.solicitudes_activacion.update({
+                where: { id: solicitud.id },
+                data: {
+                    envios_detenidos_en: reloj.ahora,
+                    envios_detenidos_por_id: actorId,
+                    motivo_detencion_envios: motivo
+                }
+            });
+
+            // Registrar la intervención de superadministración sin copiar información privada
+            await tx.auditoria_operaciones_cuentas.create({
+                data: {
+                    cuenta_afectada_id: administradorId,
+                    actor_id: actorId,
+                    rol_actor: 'superadministrador',
+                    accion: 'detener_envios_despedida',
+                    resultado: 'realizada',
+                    motivo_codigo: 'detencion_por_incidencia',
+                    campos_modificados: [
+                        'envios_detenidos_en',
+                        'envios_detenidos_por_id',
+                        'motivo_detencion_envios'
+                    ],
+                    fecha_evento: reloj.ahora
+                }
+            });
+
+            return {
+                solicitudId: solicitud.id,
+                enviosDetenidos: true,
+                detenidosEn: reloj.ahora,
+                detenidosPorId: actorId,
+                mensaje: 'La detención de los envíos se ha registrado correctamente.'
+            };
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+    }
+
+    // Restablecer el acceso del titular tras comprobar que su despedida se activó por error
+    async restablecerAccesoSuperadministrador(
+        autorizacion: string | undefined,
+        administradorId: string,
+        datos: RestablecerAccesoSuperadminDto
+    ) {
+        const actorId = await this.comprobarSuperadministradorActivo(autorizacion);
+        const motivo = datos.motivo.trim();
+
+        if (
+            datos.confirmaIdentidadTitular !== true ||
+            datos.confirmaRestablecimiento !== true ||
+            !motivo ||
+            motivo.length > 1000
+        ) {
+            throw new BadRequestException(
+                'Debes confirmar la identidad del titular, el restablecimiento del acceso e indicar un motivo válido.'
+            );
+        }
+
+        return this.prisma.$transaction(async tx => {
+            // Bloquear las cuentas implicadas siguiendo el orden establecido
+            await tx.$queryRaw`
+            SELECT id
+            FROM public.cuentas
+            WHERE id IN (${administradorId}::uuid, ${actorId}::uuid)
+            ORDER BY id
+            FOR UPDATE
+        `;
+
+            const actor = await tx.cuentas.findUnique({
+                where: { id: actorId },
+                select: { rol: true, estado: true }
+            });
+
+            if (!actor || actor.rol !== 'superadministrador' || actor.estado !== 'activa') {
+                throw new ForbiddenException('No tienes autorización para restablecer el acceso.');
+            }
+
+            const cuenta = await tx.cuentas.findUnique({
+                where: { id: administradorId },
+                select: { rol: true, estado: true }
+            });
+
+            if (!cuenta || cuenta.rol !== 'administrador') {
+                throw new NotFoundException('No se ha encontrado la cuenta de administrador.');
+            }
+
+            // Las cuentas finalizadas son irreversibles en el MVP
+            if (cuenta.estado !== 'activa') {
+                throw new ConflictException(
+                    'El estado actual de la cuenta no permite restablecer su acceso mediante este procedimiento.'
+                );
+            }
+
+            // Bloquear la solicitud concreta cuya detención se desea resolver
+            await tx.$queryRaw`
+            SELECT id
+            FROM public.solicitudes_activacion
+            WHERE id = ${datos.solicitudId}::uuid
+                AND administrador_id = ${administradorId}::uuid
+            FOR UPDATE
+        `;
+
+            const solicitud = await tx.solicitudes_activacion.findFirst({
+                where: {
+                    id: datos.solicitudId,
+                    administrador_id: administradorId
+                },
+                select: {
+                    id: true,
+                    estado: true,
+                    envios_detenidos_en: true,
+                    procesamiento_iniciado_en: true,
+                    cancelada_en: true,
+                    finalizada_en: true,
+                    interrumpida_en: true,
+                    tipo_interrupcion: true
+                }
+            });
+
+            if (!solicitud) {
+                throw new NotFoundException('No se ha encontrado la solicitud de activación.');
+            }
+
+            // Impedir que el restablecimiento afecte a una activación posterior
+            const activacionActual = await tx.solicitudes_activacion.findFirst({
+                where: {
+                    administrador_id: administradorId,
+                    estado: {
+                        in: [
+                            'pendiente_validacion',
+                            'periodo_seguridad',
+                            'en_procesamiento',
+                            'con_incidencias'
+                        ]
+                    }
+                },
+                select: { id: true }
+            });
+
+            // Reconocer una petición repetida sin modificar el histórico
+            if (
+                solicitud.estado === 'interrumpida' &&
+                solicitud.tipo_interrupcion === 'restablecimiento_acceso' &&
+                !activacionActual
+            ) {
+                return {
+                    solicitudId: solicitud.id,
+                    estado: 'interrumpida',
+                    accesoRestablecido: true,
+                    restablecidoEn: solicitud.interrumpida_en,
+                    mensaje: 'El acceso del administrador ya estaba restablecido.'
+                };
+            }
+
+            if (
+                activacionActual?.id !== solicitud.id ||
+                !['en_procesamiento', 'con_incidencias'].includes(solicitud.estado) ||
+                solicitud.envios_detenidos_en === null ||
+                solicitud.procesamiento_iniciado_en === null ||
+                solicitud.cancelada_en !== null ||
+                solicitud.finalizada_en !== null
+            ) {
+                throw new ConflictException(
+                    'La solicitud no corresponde a una despedida detenida que permita restablecer el acceso.'
+                );
+            }
+
+            const [reloj] = await tx.$queryRaw<Array<{ ahora: Date }>>`
+            SELECT clock_timestamp() AS ahora
+        `;
+
+            if (!(reloj?.ahora instanceof Date) || !Number.isFinite(reloj.ahora.getTime())) {
+                throw new ServiceUnavailableException(
+                    'No se ha podido determinar la fecha de restablecimiento.'
+                );
+            }
+
+            // Convertir la solicitud detenida en histórica sin modificar los datos originales del administrador
+            await tx.solicitudes_activacion.update({
+                where: { id: solicitud.id },
+                data: {
+                    estado: 'interrumpida',
+                    interrumpida_en: reloj.ahora,
+                    tipo_interrupcion: 'restablecimiento_acceso',
+                    interrumpida_por_id: actorId,
+                    motivo_interrupcion: motivo
+                }
+            });
+
+            // Eliminar autorizaciones de edición anteriores que pudieran seguir almacenadas
+            await tx.bloqueos_edicion_cuentas.deleteMany({
+                where: { cuenta_id: administradorId }
+            });
+
+            // Registrar el restablecimiento sin copiar datos personales ni mensajes privados
+            await tx.auditoria_operaciones_cuentas.create({
+                data: {
+                    cuenta_afectada_id: administradorId,
+                    actor_id: actorId,
+                    rol_actor: 'superadministrador',
+                    accion: 'restablecer_acceso_tras_detencion',
+                    resultado: 'realizada',
+                    motivo_codigo: 'activacion_erronea',
+                    campos_modificados: [
+                        'estado',
+                        'interrumpida_en',
+                        'tipo_interrupcion',
+                        'interrumpida_por_id',
+                        'motivo_interrupcion'
+                    ],
+                    fecha_evento: reloj.ahora
+                }
+            });
+
+            return {
+                solicitudId: solicitud.id,
+                estado: 'interrumpida',
+                accesoRestablecido: true,
+                restablecidoEn: reloj.ahora,
+                mensaje: 'Se ha restablecido el acceso del administrador a su cuenta.'
+            };
         }, {
             isolationLevel: 'ReadCommitted'
         });

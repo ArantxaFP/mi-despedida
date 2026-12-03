@@ -769,7 +769,16 @@ export const Solicitudes_activacionScalarFieldEnum = {
   motivo_cancelacion: 'motivo_cancelacion',
   finalizada_en: 'finalizada_en',
   administrador_nombre_congelado: 'administrador_nombre_congelado',
-  datos_historico_cierre: 'datos_historico_cierre'
+  datos_historico_cierre: 'datos_historico_cierre',
+  envios_detenidos_en: 'envios_detenidos_en',
+  envios_detenidos_por_id: 'envios_detenidos_por_id',
+  motivo_detencion_envios: 'motivo_detencion_envios',
+  interrumpida_en: 'interrumpida_en',
+  tipo_interrupcion: 'tipo_interrupcion',
+  interrumpida_por_id: 'interrumpida_por_id',
+  motivo_interrupcion: 'motivo_interrupcion',
+  solicitud_previa_detenida_id: 'solicitud_previa_detenida_id',
+  estado_previo_detenido: 'estado_previo_detenido'
 } as const
 
 export type Solicitudes_activacionScalarFieldEnum = (typeof Solicitudes_activacionScalarFieldEnum)[keyof typeof Solicitudes_activacionScalarFieldEnum]

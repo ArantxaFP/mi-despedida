@@ -776,6 +776,8 @@ export class ComunicacionesDespedidaService
 
                     finalizada_en: null,
 
+                    envios_detenidos_en: null,
+
                     cuentas: {
                         rol: 'administrador',
                         estado: 'activa'
@@ -894,6 +896,8 @@ export class ComunicacionesDespedidaService
 
                         finalizada_en: true,
 
+                        envios_detenidos_en: true,
+
                         administrador_nombre_congelado: true,
 
                         mensaje_general: true
@@ -904,6 +908,8 @@ export class ComunicacionesDespedidaService
             if (
 
                 !solicitud ||
+
+                solicitud.envios_detenidos_en !== null ||
 
                 ![
                     'en_procesamiento',
@@ -1318,7 +1324,9 @@ export class ComunicacionesDespedidaService
 
                                         cancelada_en: true,
 
-                                        finalizada_en: true
+                                        finalizada_en: true,
+
+                                        envios_detenidos_en: true
                                     }
                                 }
                             }
@@ -1379,6 +1387,8 @@ export class ComunicacionesDespedidaService
                 solicitud.cancelada_en !== null ||
 
                 solicitud.finalizada_en !== null ||
+
+                solicitud.envios_detenidos_en !== null ||
 
                 !solicitud.administrador_nombre_congelado?.trim() ||
 
@@ -1713,12 +1723,14 @@ export class ComunicacionesDespedidaService
                 ultimoIntento?.id === intento.id;
 
 
-            const solicitudEnCurso =
+            // Permitir actualizar los resultados históricos de una comunicación aunque su solicitud haya sido interrumpida
+            const permiteActualizarResultados =
                 solicitud.finalizada_en === null &&
                 solicitud.cancelada_en === null &&
                 [
                     'en_procesamiento',
-                    'con_incidencias'
+                    'con_incidencias',
+                    'interrumpida'
                 ].includes(solicitud.estado);
 
 
@@ -1768,10 +1780,10 @@ export class ComunicacionesDespedidaService
                 });
 
 
-                // No reabrir automáticamente solicitudes que ya se han cerrado
-                if (!solicitudEnCurso) {
-                    return;
-                }
+               // No modificar el resultado global de solicitudes canceladas o completadas
+if (!permiteActualizarResultados) {
+    return;
+}
 
 
                 // Una entrega confirmada de cualquier intento impide programar nuevos envíos
@@ -1816,10 +1828,10 @@ export class ComunicacionesDespedidaService
 
 
             const actualizarComunicacion =
-                solicitudEnCurso &&
-                esUltimoIntento &&
-                comunicacion.estado_envio !== 'entregado';
-
+    permiteActualizarResultados &&
+    esUltimoIntento &&
+    comunicacion.estado_envio !== 'entregado';
+    
 
             // -------------------------------------------------------------
             // 10.2. Registrar la aceptación de una petición por Brevo
@@ -3753,7 +3765,6 @@ export class ComunicacionesDespedidaService
             return;
         }
 
-
         await this.prisma.$transaction(async tx => {
 
 
@@ -3828,15 +3839,19 @@ export class ComunicacionesDespedidaService
 
                         cancelada_en: true,
 
-                        finalizada_en: true
+                        finalizada_en: true,
+
+                        envios_detenidos_en: true
                     }
                 });
 
 
-            // No finalizar solicitudes canceladas, pendientes de validación o que todavía no han comenzado a procesarse
+            // No finalizar solicitudes canceladas, detenidas, pendientes de validación o que todavía no han comenzado a procesarse
             if (
 
                 !solicitud ||
+
+                solicitud.envios_detenidos_en !== null ||
 
                 ![
                     'en_procesamiento',
@@ -4362,6 +4377,8 @@ export class ComunicacionesDespedidaService
                         cancelada_en: null,
 
                         finalizada_en: null,
+
+                        envios_detenidos_en: null,
 
                         cuentas: {
 

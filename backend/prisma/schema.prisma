@@ -863,8 +863,19 @@ model solicitudes_activacion {
   finalizada_en                   DateTime?                         @db.Timestamptz(6)
   administrador_nombre_congelado  String?                           @db.VarChar(251)
   datos_historico_cierre          Json?
+  envios_detenidos_en             DateTime?                         @db.Timestamptz(6)
+  envios_detenidos_por_id         String?                           @db.Uuid
+  motivo_detencion_envios         String?
+  interrumpida_en                 DateTime?                         @db.Timestamptz(6)
+  tipo_interrupcion               String?                           @db.VarChar(40)
+  interrumpida_por_id             String?                           @db.Uuid
+  motivo_interrupcion             String?
+  solicitud_previa_detenida_id    String?                           @db.Uuid
+  estado_previo_detenido          String?                           @db.VarChar(40)
   avisos_activacion_administrador avisos_activacion_administrador[]
   comunicaciones_lote             comunicaciones_lote[]
+  solicitudes_activacion          solicitudes_activacion?           @relation("solicitudes_activacionTosolicitudes_activacion", fields: [solicitud_previa_detenida_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "sa_solicitud_previa_fk")
+  other_solicitudes_activacion    solicitudes_activacion[]          @relation("solicitudes_activacionTosolicitudes_activacion")
   cuentas                         cuentas                           @relation(fields: [administrador_id], references: [id], onUpdate: NoAction)
   asignacion_solicitante          asignaciones_lanzadores           @relation("SolicitudComoSolicitante", fields: [asignacion_solicitante_id], references: [id], onUpdate: NoAction)
   asignacion_validador            asignaciones_lanzadores?          @relation("SolicitudComoValidador", fields: [asignacion_validador_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -873,6 +884,7 @@ model solicitudes_activacion {
   @@index([estado, procesar_desde], map: "sa_estado_procesar_idx")
   @@index([asignacion_solicitante_id], map: "sa_solicitante_idx")
   @@index([asignacion_validador_id], map: "sa_validador_idx")
+  @@index([solicitud_previa_detenida_id], map: "sa_solicitud_previa_idx")
   @@schema("public")
 }
 

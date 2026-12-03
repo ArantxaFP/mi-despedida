@@ -386,6 +386,7 @@ export class RetencionDatosService implements OnModuleDestroy {
                         estado: {
                             notIn: [
                                 'cancelada',
+                                'interrumpida',
                                 'completada',
                                 'completada_con_incidencias'
                             ]

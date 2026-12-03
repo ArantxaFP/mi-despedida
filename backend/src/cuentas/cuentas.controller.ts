@@ -10,6 +10,8 @@ import { CrearSuperadministradorDto } from './dto/crear-superadministrador.dto';
 import { ActivarSuperadministradorDto } from './dto/activar-superadministrador.dto';
 import { CancelarActivacionDto } from './dto/cancelar-activacion.dto';
 import { CancelarActivacionSuperadminDto } from './dto/cancelar-activacion-superadmin.dto';
+import { DetenerEnviosSuperadminDto } from './dto/detener-envios-superadmin.dto';
+import { RestablecerAccesoSuperadminDto } from './dto/restablecer-acceso-superadmin.dto';
 
 @Controller('cuentas')
 export class CuentasController {
@@ -72,9 +74,28 @@ export class CuentasController {
     }
 
     // --------------------------------------------------
-    // Endpoints privados de gestión de avisos de seguridad
+    // Endpoints privados de consulta de tablas
     // --------------------------------------------------
 
+    // Consultar los registros de una tabla expresamente autorizada
+    @Get('superadmin/consultas/:tabla')
+    async consultarTablaSuperadministrador(
+        @Headers('authorization') autorizacion: string | undefined,
+        @Param('tabla') tabla: string,
+        @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina: number,
+        @Query('buscar') buscar?: string
+    ) {
+        return this.cuentasService.consultarTablaSuperadministrador(
+            autorizacion,
+            tabla,
+            pagina,
+            buscar
+        );
+    }
+
+    // --------------------------------------------------
+    // Endpoints privados de gestión de avisos de seguridad
+    // --------------------------------------------------
 
     // Consultar los avisos de seguridad registrados en la plataforma
     @Get('superadmin/avisos')
@@ -639,6 +660,39 @@ export class CuentasController {
             autorizacion,
             cuentaId,
             datos
+        );
+    }
+
+    // Detener los envíos de una despedida cuyo procesamiento ya ha comenzado
+    @Post('superadmin/cuentas/:id/activacion/detener-envios')
+    async detenerEnviosSuperadministrador(
+        @Param('id', new ParseUUIDPipe({ version: 'all' })) cuentaId: string,
+        @Headers('authorization') autorizacion: string | undefined,
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        })) datos: DetenerEnviosSuperadminDto
+    ) {
+        return this.cuentasService.detenerEnviosSuperadministrador(
+            autorizacion, cuentaId, datos
+        );
+    }
+
+
+    // Restablecer el acceso del administrador tras resolver una activación errónea detenida
+    @Post('superadmin/cuentas/:id/activacion/restablecer-acceso')
+    async restablecerAccesoSuperadministrador(
+        @Param('id', new ParseUUIDPipe({ version: 'all' })) cuentaId: string,
+        @Headers('authorization') autorizacion: string | undefined,
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        })) datos: RestablecerAccesoSuperadminDto
+    ) {
+        return this.cuentasService.restablecerAccesoSuperadministrador(
+            autorizacion, cuentaId, datos
         );
     }
 

@@ -1810,6 +1810,7 @@ export class ContactosLanzadoresService {
                 solicitada_en: true,
                 validada_en: true,
                 procesar_desde: true,
+                envios_detenidos_en: true,
                 mensaje_general: true,
                 informacion_ceremonia: true,
                 asignacion_solicitante: {
@@ -1887,19 +1888,23 @@ export class ContactosLanzadoresService {
 
                 : [];
 
+        // Permitir una nueva activación cuando la solicitud anterior tiene sus envíos detenidos
+        const permiteNuevaSolicitud =
+            solicitud === null ||
+            (
+                ['en_procesamiento', 'con_incidencias'].includes(solicitud.estado) &&
+                solicitud.envios_detenidos_en !== null
+            );
+
 
         // Exigir dos lanzadores habilitados para iniciar una solicitud y un segundo lanzador habilitado para confirmar una intervención anterior
         const disponeLanzadoresNecesarios =
-
-            !solicitud
-
+            permiteNuevaSolicitud
                 ? numeroLanzadoresHabilitados >= 2
-
-                : solicitud.estado === 'pendiente_validacion'
-
+                : solicitud?.estado === 'pendiente_validacion'
                     ? asignacionesQuePuedenConfirmar.length > 0
-
                     : true;
+
 
         const puedeConfirmar =
             asignacionesQuePuedenConfirmar.some(
@@ -1913,24 +1918,12 @@ export class ContactosLanzadoresService {
 
         // Devolver una acción orientativa que deberá comprobarse nuevamente dentro de la transacción correspondiente
         const accionOrientativa =
-
             !lanzadorActualHabilitado
-
                 ? 'ninguna'
-
-                : !solicitud
-
-                    ? disponeLanzadoresNecesarios
-
-                        ? 'solicitar'
-
-                        : 'ninguna'
-
-                    : solicitud.estado === 'pendiente_validacion' &&
-                        puedeConfirmar
-
+                : permiteNuevaSolicitud
+                    ? disponeLanzadoresNecesarios ? 'solicitar' : 'ninguna'
+                    : solicitud?.estado === 'pendiente_validacion' && puedeConfirmar
                         ? 'confirmar'
-
                         : 'ninguna';
 
 
@@ -1940,6 +1933,8 @@ export class ContactosLanzadoresService {
 
             activacionEnCurso: solicitud !== null,
             estado: solicitud?.estado ?? 'sin_activacion',
+
+            enviosDetenidos: solicitud?.envios_detenidos_en != null,
 
             solicitud: solicitud
                 ? {
@@ -2219,25 +2214,42 @@ export class ContactosLanzadoresService {
                         tokenSesion
                     );
 
-                // Comprobar que no existe otra activación en curso
-                const activacionExistente =
-                    await tx.solicitudes_activacion.findFirst({
-                        where: {
-                            administrador_id: contexto.administradorId,
-                            estado: {
-                                in: this.estadosActivacionEnCurso
-                            }
-                        },
-                        select: {
-                            id: true
-                        }
-                    });
+
+                // Comprobar si existe una activación en curso o una despedida detenida que pueda sustituirse
+                const activacionExistente = await tx.solicitudes_activacion.findFirst({
+                    where: {
+                        administrador_id: contexto.administradorId,
+                        estado: { in: this.estadosActivacionEnCurso }
+                    },
+                    select: {
+                        id: true,
+                        estado: true,
+                        envios_detenidos_en: true,
+                        procesamiento_iniciado_en: true,
+                        cancelada_en: true,
+                        finalizada_en: true
+                    }
+                });
 
                 if (activacionExistente) {
+                    if (
+                        datos.solicitudDetenidaId !== activacionExistente.id ||
+                        !['en_procesamiento', 'con_incidencias'].includes(activacionExistente.estado) ||
+                        activacionExistente.envios_detenidos_en === null ||
+                        activacionExistente.procesamiento_iniciado_en === null ||
+                        activacionExistente.cancelada_en !== null ||
+                        activacionExistente.finalizada_en !== null
+                    ) {
+                        throw new ConflictException(
+                            'Ya existe una activación en curso o la solicitud detenida ha cambiado. Actualiza el estado antes de continuar.'
+                        );
+                    }
+                } else if (datos.solicitudDetenidaId != null) {
                     throw new ConflictException(
-                        'Ya existe una activación en curso.'
+                        'La solicitud detenida ya no está disponible. Actualiza el estado antes de continuar.'
                     );
                 }
+
 
                 // Consultar las autorizaciones dentro de la misma transacción
                 const lanzadoresHabilitados =
@@ -2354,7 +2366,15 @@ export class ContactosLanzadoresService {
                 // No es obligatorio que el administrador tenga destinatarios.
                 // Tampoco es obligatorio que los destinatarios tengan mensajes privados preparados.
                 // Por privacidad de datos, si un lanzador solicita el envío, se gestionará como si los hubiese
-                const ahora = new Date();
+                const [reloj] = await tx.$queryRaw<Array<{ ahora: Date }>>`
+                SELECT clock_timestamp() AS ahora
+            `;
+
+                if (!(reloj?.ahora instanceof Date) || !Number.isFinite(reloj.ahora.getTime())) {
+                    throw new ServiceUnavailableException('No se ha podido determinar la fecha de activación.');
+                }
+
+                const ahora = reloj.ahora;
 
                 // Obtener los datos definitivos del administrador mientras su cuenta permanece bloqueada
                 const datosAdministrador =
@@ -2397,6 +2417,33 @@ export class ContactosLanzadoresService {
                     );
                 }
 
+                // Interrumpir definitivamente el lote anterior dentro de la misma transacción que registra la nueva solicitud
+                if (activacionExistente) {
+                    const resultado = await tx.solicitudes_activacion.updateMany({
+                        where: {
+                            id: activacionExistente.id,
+                            administrador_id: contexto.administradorId,
+                            estado: activacionExistente.estado,
+                            envios_detenidos_en: { not: null },
+                            procesamiento_iniciado_en: { not: null },
+                            cancelada_en: null,
+                            finalizada_en: null
+                        },
+                        data: {
+                            estado: 'interrumpida',
+                            interrumpida_en: ahora,
+                            tipo_interrupcion: 'nueva_activacion',
+                            interrumpida_por_id: null,
+                            motivo_interrupcion: null
+                        }
+                    });
+
+                    if (resultado.count !== 1) {
+                        throw new ConflictException(
+                            'No se ha podido sustituir la solicitud detenida.'
+                        );
+                    }
+                }
 
 
                 // Registrar la solicitud pendiente de segunda validación
@@ -2404,6 +2451,8 @@ export class ContactosLanzadoresService {
                     data: {
                         administrador_id: contexto.administradorId,
                         asignacion_solicitante_id: contexto.asignacionId,
+                        solicitud_previa_detenida_id: activacionExistente?.id ?? null,
+                        estado_previo_detenido: activacionExistente?.estado ?? null,
                         administrador_nombre_congelado:
                             nombreAdministradorCongelado,
                         mensaje_general: mensajeGeneral,

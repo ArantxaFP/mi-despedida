@@ -29,6 +29,7 @@ export interface SolicitudActivacionAdministrador {
     validada_en: string | null;
     procesar_desde: string | null;
     procesamiento_iniciado_en: string | null;
+    envios_detenidos_en: string | null;
 }
 
 // Información de la última solicitud de activación
@@ -44,6 +45,7 @@ export interface UltimaSolicitudActivacionAdministrador {
 // Respuesta del backend al consultar el estado de la propia despedida
 export interface EstadoDespedidaAdministrador {
     activacionEnCurso: boolean;
+    enviosDetenidos: boolean;
     estado: EstadoActivacionAdministrador;
     solicitud: SolicitudActivacionAdministrador | null;
     ultimaSolicitud: UltimaSolicitudActivacionAdministrador | null;

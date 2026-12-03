@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal, OnDestroy } from '@angular
 import { Autenticacion, type BloqueoEdicionCuenta } from '../../../servicios/autenticacion';
 import { configuracionBackend } from '../../../configuracion/backend';
 import { RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 
 type EstadoActivacionCuenta =
   | 'pendiente_validacion'
@@ -20,6 +21,28 @@ interface CuentaSuperadmin {
   accesoRestringido: boolean;
   estadoActivacion: EstadoActivacionCuenta | null;
   solicitudId: string | null;
+  enviosDetenidosEn: string | null;
+}
+
+// Operaciones permitidas tras el inicio del procesamiento de una despedida
+type TipoIntervencionDespedida =
+  | 'detener-envios'
+  | 'restablecer-acceso';
+
+// Identificar la cuenta y la solicitud sobre las que se confirma la intervención
+interface IntervencionDespedida {
+  cuentaId: string;
+  solicitudId: string;
+  tipo: TipoIntervencionDespedida;
+}
+
+// Resultado de una intervención realizada desde superadministración
+interface ResultadoIntervencionDespedida {
+  solicitudId: string;
+  enviosDetenidos?: boolean;
+  estado?: string;
+  accesoRestablecido?: boolean;
+  mensaje: string;
 }
 
 interface ResultadoCancelacionActivacion {
@@ -51,7 +74,7 @@ interface PrevisualizacionEdicion {
 @Component({
   selector: 'app-cuentas-superadmin',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './cuentas-superadmin.html',
   styleUrl: './cuentas-superadmin.scss'
 })
@@ -95,16 +118,30 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
   readonly cancelandoActivacion = signal(false);
   readonly errorCancelacionActivacion = signal('');
 
+  // Datos necesarios para detener los envíos o restablecer el acceso tras una detención
+  readonly intervencionDespedida =
+    signal<IntervencionDespedida | null>(null);
+
+  readonly motivoIntervencion = signal('');
+
+  readonly confirmaIntervencion = signal(false);
+  readonly confirmaIdentidadTitular = signal(false);
+
+  readonly procesandoIntervencion = signal(false);
+  readonly errorIntervencion = signal('');
+
   // Error de consulta del listado independiente de los errores de las operaciones
   readonly errorListado = signal('');
 
 
   // Evitar que coincidan dos cambios de estado desde este panel
   readonly cambiandoEstadoCuenta = computed(() =>
+
     this.suspendiendo() ||
     this.reactivandoCuentaId() !== null ||
     this.dandoDeBaja() ||
-    this.cancelandoActivacion()
+    this.cancelandoActivacion() ||
+    this.procesandoIntervencion()
   );
 
   private readonly usarBloqueoSuperadministrador = true;
@@ -167,6 +204,8 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
 
       cuenta.id === this.cuentaParaCancelarActivacionId() ||
 
+      cuenta.id === this.intervencionDespedida()?.cuentaId ||
+
       [
         cuenta.id,
         cuenta.nombre ?? '',
@@ -188,11 +227,16 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
     cuenta: CuentaSuperadmin
   ): string {
 
-    if (
-      cuenta.estado === 'finalizada' ||
-      cuenta.estado === 'finalizada_con_incidencias'
-    ) {
+    if (cuenta.estado === 'finalizada') {
       return 'Activación finalizada';
+    }
+
+    if (cuenta.estado === 'finalizada_con_incidencias') {
+      return 'Activación finalizada con incidencias';
+    }
+
+    if (cuenta.enviosDetenidosEn) {
+      return 'Envíos detenidos';
     }
 
     switch (cuenta.estadoActivacion) {
@@ -265,7 +309,349 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       )
     );
   }
+  // -------------------------------------------------------------
+  // Detención de emergencia y restablecimiento del acceso
+  // -------------------------------------------------------------
 
+  // Comprobar si la despedida está en procesamiento y todavía permite detener sus envíos
+  puedeDetenerEnvios(
+    cuenta: CuentaSuperadmin
+  ): boolean {
+
+    return (
+      cuenta.rol === 'administrador' &&
+      cuenta.estado === 'activa' &&
+      cuenta.accesoRestringido === true &&
+      !!cuenta.solicitudId &&
+      cuenta.enviosDetenidosEn === null &&
+      [
+        'en_procesamiento',
+        'con_incidencias'
+      ].includes(cuenta.estadoActivacion ?? '')
+    );
+  }
+
+
+  // Comprobar si existe una despedida detenida cuyo acceso pueda restablecerse
+  puedeRestablecerAcceso(
+    cuenta: CuentaSuperadmin
+  ): boolean {
+
+    return (
+      cuenta.rol === 'administrador' &&
+      cuenta.estado === 'activa' &&
+      cuenta.accesoRestringido === true &&
+      !!cuenta.solicitudId &&
+      !!cuenta.enviosDetenidosEn &&
+      [
+        'en_procesamiento',
+        'con_incidencias'
+      ].includes(cuenta.estadoActivacion ?? '')
+    );
+  }
+
+
+  // Preparar una intervención sobre una solicitud concreta sin acceder a sus datos privados
+  prepararIntervencionDespedida(
+    cuenta: CuentaSuperadmin,
+    tipo: TipoIntervencionDespedida
+  ): void {
+
+    if (
+      this.cargando() ||
+      this.cambiandoEstadoCuenta() ||
+      this.solicitandoBloqueo() ||
+      this.guardandoEdicion() ||
+      this.previsualizando() ||
+      this.cuentaEnEdicionId() !== null ||
+      !cuenta.solicitudId
+    ) {
+      return;
+    }
+
+
+    const permitida =
+      tipo === 'detener-envios'
+        ? this.puedeDetenerEnvios(cuenta)
+        : this.puedeRestablecerAcceso(cuenta);
+
+    if (!permitida) {
+      return;
+    }
+
+
+    // Mantener abierto un único formulario de confirmación
+    this.cancelarSuspension();
+    this.cancelarBaja();
+    this.cerrarFormularioCancelacionActivacion();
+
+    this.motivoIntervencion.set('');
+    this.confirmaIntervencion.set(false);
+    this.confirmaIdentidadTitular.set(false);
+    this.errorIntervencion.set('');
+
+    this.mensajeGuardado.set('');
+    this.mensajeError.set('');
+
+
+    // Conservar la solicitud concreta sobre la que se realizará la intervención
+    this.intervencionDespedida.set({
+      cuentaId: cuenta.id,
+      solicitudId: cuenta.solicitudId,
+      tipo
+    });
+  }
+
+
+  // Cerrar el formulario sin ejecutar ninguna intervención
+  cerrarFormularioIntervencion(): void {
+
+    if (this.procesandoIntervencion()) {
+      return;
+    }
+
+    this.intervencionDespedida.set(null);
+
+    this.motivoIntervencion.set('');
+    this.confirmaIntervencion.set(false);
+    this.confirmaIdentidadTitular.set(false);
+  }
+
+
+  // Comprobar que la intervención sigue correspondiendo a la solicitud seleccionada
+  intervencionDisponible(
+    cuenta: CuentaSuperadmin
+  ): boolean {
+
+    const intervencion =
+      this.intervencionDespedida();
+
+    if (
+      !intervencion ||
+      intervencion.cuentaId !== cuenta.id ||
+      intervencion.solicitudId !== cuenta.solicitudId
+    ) {
+      return false;
+    }
+
+    return intervencion.tipo === 'detener-envios'
+      ? this.puedeDetenerEnvios(cuenta)
+      : this.puedeRestablecerAcceso(cuenta);
+  }
+
+
+  // Validar el motivo y las confirmaciones expresas antes de enviar la petición a Nest
+  intervencionValida(
+    cuenta: CuentaSuperadmin
+  ): boolean {
+
+    const intervencion =
+      this.intervencionDespedida();
+
+    const motivo =
+      this.motivoIntervencion().trim();
+
+    return (
+      intervencion !== null &&
+      this.intervencionDisponible(cuenta) &&
+      !this.cargando() &&
+      !this.cambiandoEstadoCuenta() &&
+      !this.solicitandoBloqueo() &&
+      !this.guardandoEdicion() &&
+      !this.previsualizando() &&
+      this.cuentaEnEdicionId() === null &&
+      motivo.length > 0 &&
+      motivo.length <= 1000 &&
+      this.confirmaIntervencion() &&
+      (
+        intervencion.tipo === 'detener-envios' ||
+        this.confirmaIdentidadTitular()
+      )
+    );
+  }
+
+
+  // Ejecutar una intervención expresa y justificada sobre la despedida seleccionada
+  async confirmarIntervencionDespedida(
+    cuenta: CuentaSuperadmin
+  ): Promise<void> {
+
+    const intervencion =
+      this.intervencionDespedida();
+
+    if (
+      !intervencion ||
+      !this.intervencionValida(cuenta)
+    ) {
+      return;
+    }
+
+
+    const detenerEnvios =
+      intervencion.tipo === 'detener-envios';
+
+    const motivo =
+      this.motivoIntervencion().trim();
+
+
+    // Preparar exclusivamente los datos que requiere el DTO de la operación seleccionada
+    const datos = detenerEnvios
+
+      ? {
+        solicitudId: intervencion.solicitudId,
+        motivo,
+        confirmaDetencion: true
+      }
+
+      : {
+        solicitudId: intervencion.solicitudId,
+        motivo,
+        confirmaIdentidadTitular: true,
+        confirmaRestablecimiento: true
+      };
+
+
+    this.procesandoIntervencion.set(true);
+    this.errorIntervencion.set('');
+    this.mensajeGuardado.set('');
+    this.mensajeError.set('');
+
+
+    // Exigir una nueva confirmación expresa si es necesario repetir la operación
+    this.confirmaIntervencion.set(false);
+    this.confirmaIdentidadTitular.set(false);
+
+
+    try {
+
+      const token =
+        await this.autenticacion.obtenerTokenAcceso();
+
+      if (!token) {
+
+        throw new Error(
+          'Tu sesión ha caducado. Vuelve a iniciar sesión.'
+        );
+      }
+
+
+      const ruta =
+        `${configuracionBackend.url}/cuentas/superadmin/cuentas/` +
+        `${encodeURIComponent(intervencion.cuentaId)}/activacion/` +
+        intervencion.tipo;
+
+
+      const respuesta = await fetch(
+
+        ruta,
+
+        {
+          method: 'POST',
+
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify(datos),
+
+          cache: 'no-store'
+        }
+      );
+
+
+      if (!respuesta.ok) {
+
+        if (respuesta.status === 409) {
+
+          throw new Error(
+            'La situación de la despedida ha cambiado y ya no permite esta intervención.'
+          );
+        }
+
+        if (
+          respuesta.status === 401 ||
+          respuesta.status === 403
+        ) {
+
+          throw new Error(
+            'Tu sesión ya no dispone de autorización para realizar esta intervención.'
+          );
+        }
+
+        throw new Error(
+          'No se ha podido confirmar la intervención solicitada.'
+        );
+      }
+
+
+      const resultado: ResultadoIntervencionDespedida =
+        await respuesta.json();
+
+
+      // Comprobar que el backend confirma la operación sobre la misma solicitud
+      if (
+        !resultado ||
+        resultado.solicitudId !== intervencion.solicitudId ||
+
+        (
+          detenerEnvios &&
+          resultado.enviosDetenidos !== true
+        ) ||
+
+        (
+          !detenerEnvios &&
+          (
+            resultado.estado !== 'interrumpida' ||
+            resultado.accesoRestablecido !== true
+          )
+        )
+      ) {
+
+        throw new Error(
+          'El servidor no ha confirmado correctamente la intervención.'
+        );
+      }
+
+
+      if (!this.componenteDestruido) {
+
+        this.mensajeGuardado.set(
+          resultado.mensaje ||
+          (
+            detenerEnvios
+              ? 'Se han detenido los envíos de la despedida.'
+              : 'Se ha restablecido el acceso del administrador.'
+          )
+        );
+      }
+
+
+    } catch (error) {
+
+      if (!this.componenteDestruido) {
+
+        this.errorIntervencion.set(
+          error instanceof Error
+            ? error.message
+            : 'No se ha podido confirmar la intervención.'
+        );
+      }
+
+
+    } finally {
+
+      this.procesandoIntervencion.set(false);
+
+      if (!this.componenteDestruido) {
+
+        this.cerrarFormularioIntervencion();
+
+        // Consultar el estado real incluso cuando no se ha recibido la confirmación de la operación
+        await this.actualizarCuentas();
+      }
+    }
+  }
 
   // Suspensión de cuenta
   prepararSuspension(cuenta: CuentaSuperadmin): void {
@@ -283,6 +669,9 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
     this.motivoSuspension.set('');
     this.errorSuspension.set('');
     this.cuentaParaSuspenderId.set(cuenta.id);
+
+    this.cerrarFormularioIntervencion();
+
   }
 
   cancelarSuspension(): void {
@@ -399,6 +788,7 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       return;
     }
 
+    this.cerrarFormularioIntervencion();
     this.reactivandoCuentaId.set(cuenta.id);
     this.mensajeError.set('');
     this.mensajeGuardado.set('');
@@ -476,21 +866,24 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
     );
   }
 
+  
   prepararBaja(cuenta: CuentaSuperadmin): void {
     if (
-      this.cargando() ||
-      this.cambiandoEstadoCuenta() ||
-      !this.puedeDarDeBaja(cuenta)
+        this.cargando() ||
+        this.cambiandoEstadoCuenta() ||
+        !this.puedeDarDeBaja(cuenta)
     ) {
-      return;
+        return;
     }
 
     // Dejar abierta una sola confirmación de cambio de estado
     this.cancelarSuspension();
     this.cerrarFormularioCancelacionActivacion();
+    this.cerrarFormularioIntervencion();
+
     this.errorBaja.set('');
     this.cuentaParaBajaId.set(cuenta.id);
-  }
+}
 
   cancelarBaja(): void {
     if (!this.dandoDeBaja()) {
@@ -583,11 +976,11 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
 
 
   // Preparar la cancelación de una solicitud concreta sin acceder a sus datos privados
-  prepararCancelacionActivacion(
-    cuenta: CuentaSuperadmin
-  ): void {
+prepararCancelacionActivacion(
+  cuenta: CuentaSuperadmin
+): void {
 
-    if (
+  if (
       this.cargando() ||
       this.cambiandoEstadoCuenta() ||
       this.solicitandoBloqueo() ||
@@ -595,20 +988,22 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       this.cuentaEnEdicionId() !== null ||
       !this.puedeCancelarActivacion(cuenta) ||
       !cuenta.solicitudId
-    ) {
+  ) {
       return;
-    }
-
-    this.cancelarSuspension();
-    this.cancelarBaja();
-
-    this.motivoCancelacionActivacion.set('');
-    this.confirmaCancelacionActivacion.set(false);
-    this.errorCancelacionActivacion.set('');
-
-    this.cuentaParaCancelarActivacionId.set(cuenta.id);
-    this.solicitudParaCancelarId.set(cuenta.solicitudId);
   }
+
+  // Mantener abierto un único formulario de confirmación
+  this.cancelarSuspension();
+  this.cancelarBaja();
+  this.cerrarFormularioIntervencion();
+
+  this.motivoCancelacionActivacion.set('');
+  this.confirmaCancelacionActivacion.set(false);
+  this.errorCancelacionActivacion.set('');
+
+  this.cuentaParaCancelarActivacionId.set(cuenta.id);
+  this.solicitudParaCancelarId.set(cuenta.solicitudId);
+}
 
 
   // Cerrar el formulario sin ejecutar ninguna operación
@@ -748,8 +1143,10 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       if (!this.componenteDestruido) {
 
         this.mensajeGuardado.set(
+          resultado.mensaje ||
           `Se ha cancelado la activación de la cuenta ${cuenta.id}.`
         );
+
       }
 
     } catch (error) {
@@ -788,7 +1185,8 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       this.cuentaParaCancelarActivacionId() !== null ||
       (this.suspendiendo() && this.cuentaParaSuspenderId() === cuenta.id) ||
       (this.dandoDeBaja() && this.cuentaParaBajaId() === cuenta.id) ||
-      this.cuentaEnEdicionId() !== null
+      this.cuentaEnEdicionId() !== null ||
+      this.intervencionDespedida() !== null
     ) {
       return;
     }
@@ -1270,6 +1668,15 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
           typeof cuenta.rol === 'string' &&
           typeof cuenta.accesoRestringido === 'boolean' &&
           (
+            cuenta.enviosDetenidosEn === null ||
+            (
+              typeof cuenta.enviosDetenidosEn === 'string' &&
+              Number.isFinite(
+                Date.parse(cuenta.enviosDetenidosEn)
+              )
+            )
+          ) &&
+          (
             cuenta.estadoActivacion === null ||
             [
               'pendiente_validacion',
@@ -1312,6 +1719,7 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
         const accesoRestringido =
           cuenta.accesoRestringido ||
           cuenta.estadoActivacion !== null ||
+          cuenta.enviosDetenidosEn !== null ||
           cuenta.estado === 'finalizada' ||
           cuenta.estado === 'finalizada_con_incidencias';
 
@@ -1402,6 +1810,31 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
         );
       }
 
+      // Invalidar la intervención si ha cambiado la solicitud o la operación disponible
+      const intervencion =
+        this.intervencionDespedida();
+
+      if (intervencion) {
+
+        const cuentaIntervencion =
+          cuentasActualizadas.find(
+            cuenta => cuenta.id === intervencion.cuentaId
+          );
+
+        if (
+          !cuentaIntervencion ||
+          !this.intervencionDisponible(cuentaIntervencion)
+        ) {
+
+          this.cerrarFormularioIntervencion();
+
+          this.errorIntervencion.set(
+            'La situación de la despedida ha cambiado y ya no permite esta intervención.'
+          );
+        }
+      }
+
+
     } catch {
 
       if (!this.componenteDestruido) {
@@ -1413,6 +1846,7 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
         this.cancelarSuspension();
         this.cancelarBaja();
         this.cerrarFormularioCancelacionActivacion();
+        this.cerrarFormularioIntervencion();
 
         this.motivoSuspension.set('');
 

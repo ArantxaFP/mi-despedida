@@ -130,7 +130,10 @@
         <!-- SOLICITUD DEL PRIMER CONTACTO LANZADOR -->
         <article class="espacio-lanzador__accion">
 
-            <h3>Solicitar una activación</h3>
+            <h3>{{ nuevaActivacionTrasDetencion() ?
+                'Solicitar una nueva activación' : 'Solicitar una activación'
+                }}
+            </h3>
 
             <p>
                 El primer lanzador deberá redactar una comunicación general e introducir, si dispone de ella, la
@@ -138,6 +141,17 @@
             </p>
 
             @if (puedeSolicitar()) {
+
+            @if (nuevaActivacionTrasDetencion()) {
+
+            <p class="espacio-lanzador__aviso">
+                La activación anterior permanece detenida. <br>
+                Esta nueva solicitud no reanudará los envíos anteriores.
+                Se iniciará un proceso independiente que requerirá una nueva confirmación por parte de otro lanzador
+                autorizado y un nuevo periodo mínimo de seguridad de 24 horas.
+            </p>
+
+            }
 
             <form class="espacio-lanzador__formulario" (submit)="$event.preventDefault(); enviarSolicitud()">
 
@@ -186,17 +200,16 @@
                             #campoConfirmacionSolicitud>
 
                         <span>
-                            Confirmo que {{ sesion().administradorNombre }} ha fallecido y solicito expresamente la
-                            activación de su despedida como era su deseo.
+                            Confirmo que {{ sesion().administradorNombre }} ha fallecido y solicito expresamente
+                            {{ nuevaActivacionTrasDetencion() ? 'una nueva activación' : 'la activación' }}
+                            de su despedida como era su deseo.
                         </span>
 
                     </label>
 
                     <button type="submit" [disabled]="!solicitudValida()">
-
-                        {{ procesandoActivacion()
-                        ? 'Registrando solicitud...'
-                        : 'Solicitar activación' }}
+                        {{ procesandoActivacion() ? 'Registrando solicitud...' : nuevaActivacionTrasDetencion() ?
+                        'Solicitar nueva activación' : 'Solicitar activación' }}
 
                     </button>
 

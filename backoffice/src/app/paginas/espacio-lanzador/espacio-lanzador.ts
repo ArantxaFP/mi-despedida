@@ -59,8 +59,19 @@ export class EspacioLanzador {
         return [
             this.sesion().administradorId,
             datos?.accionOrientativa ?? '',
+            datos?.estado ?? '',
+            datos?.enviosDetenidos ?? false,
             datos?.solicitud?.id ?? ''
         ].join('|');
+    });
+
+    // Identificar si se puede iniciar una nueva activación tras una detención
+    readonly nuevaActivacionTrasDetencion = computed(() => {
+
+        const datos = this.estadoActivacion();
+
+        return !!datos && datos.activacionEnCurso === true && datos.enviosDetenidos === true &&
+            ['en_procesamiento', 'con_incidencias'].includes(datos.estado) && !!datos.solicitud?.id;
     });
 
     // Comprobar si se puede mostrar el formulario del primer lanzador
@@ -68,13 +79,16 @@ export class EspacioLanzador {
 
         const datos = this.estadoActivacion();
 
-        return (
-            datos?.accionOrientativa === 'solicitar' &&
-            datos.estado === 'sin_activacion' &&
-            datos.activacionEnCurso === false &&
-            datos.disponeLanzadoresNecesarios === true
-        );
+        if (!datos || datos.accionOrientativa !== 'solicitar' ||
+            datos.disponeLanzadoresNecesarios !== true) {
+            return false;
+        }
+
+        const activacionOrdinaria = datos.estado === 'sin_activacion' && datos.activacionEnCurso === false && datos.enviosDetenidos === false && datos.solicitud === null;
+
+        return activacionOrdinaria || this.nuevaActivacionTrasDetencion();
     });
+
 
     // Comprobar si se puede mostrar el formulario del segundo lanzador
     readonly puedeConfirmar = computed(() => {
@@ -136,20 +150,23 @@ export class EspacioLanzador {
     }
 
     // Trasladar la solicitud al componente que administra la sesión
+
     enviarSolicitud(): void {
 
         if (!this.solicitudValida()) {
+            return;
+        }
 
+        const solicitudDetenidaId = this.nuevaActivacionTrasDetencion() ? this.estadoActivacion()?.solicitud?.id : undefined;
+
+        if (this.nuevaActivacionTrasDetencion() && !solicitudDetenidaId) {
             return;
         }
 
         const datos: DatosSolicitudActivacion = {
-
             mensajeGeneral: this.mensajeGeneral().trim(),
-
-            informacionCeremonia:
-                this.informacionCeremonia().trim(),
-
+            informacionCeremonia: this.informacionCeremonia().trim(),
+            ...(solicitudDetenidaId ? { solicitudDetenidaId } : {}),
             confirmaSolicitud: true
         };
 
@@ -188,6 +205,10 @@ export class EspacioLanzador {
             return 'Estado no disponible';
         }
 
+        if (datos.enviosDetenidos) {
+            return 'Activación detenida';
+        }
+
         switch (datos.estado) {
 
             case 'sin_activacion':
@@ -218,6 +239,10 @@ export class EspacioLanzador {
 
         if (!datos) {
             return 'Todavía no se dispone de información sobre la activación.';
+        }
+
+        if (datos.enviosDetenidos) {
+            return 'El procesamiento de esta despedida ha sido detenido por un superadministrador. No se autorizarán nuevos envíos ni reintentos de esta activación. Para iniciar otra despedida será necesario presentar una nueva solicitud y obtener la confirmación de otro lanzador autorizado.';
         }
 
         switch (datos.estado) {

@@ -33,10 +33,26 @@
                 Por motivos de privacidad y seguridad, el acceso a los datos de tu cuenta está restringido.
             </p>
 
+            @if (estadoDespedida()?.enviosDetenidos) {
+
             <p>
-                Desde este espacio puedes consultar el estado de la activación y cancelarla mientras no se haya iniciado
-                el procesamiento de las comunicaciones.
+                Los envíos de tu despedida han sido detenidos por superadministración. <br>
+                El acceso a los datos de tu cuenta permanecerá restringido hasta que se resuelva esta situación.
             </p>
+
+            <p>
+                Si la activación se ha producido por error, contacta con superadministración para solicitar la revisión
+                de tu caso.
+            </p>
+
+            } @else {
+
+            <p>
+                Desde este espacio puedes consultar el estado de la activación y
+                cancelarla mientras no se haya iniciado el procesamiento de las comunicaciones.
+            </p>
+
+            }
 
         </section>
 
@@ -62,6 +78,26 @@
                 {{ etiquetaEstado() }}
             </p>
 
+            @if (datos.enviosDetenidos) {
+
+            <p>
+                El procesamiento de tu despedida ha sido detenido por
+                superadministración.
+            </p>
+
+            <p>
+                No se autorizarán nuevos envíos ni reintentos de esta activación.
+                Los correos que ya estaban autorizados o en tránsito podrían llegar
+                a sus destinatarios.
+            </p>
+
+            <p>
+                Esta detención no supone la cancelación de la activación ni la
+                recuperación automática del acceso a tu cuenta.
+            </p>
+
+            } @else {
+
             @switch (datos.estado) {
 
             @case ('pendiente_validacion') {
@@ -85,8 +121,8 @@
             @case ('en_procesamiento') {
 
             <p>
-                Se ha iniciado el procesamiento de las comunicaciones de esta despedida. La activación ya no puede
-                cancelarse.
+                Se ha iniciado el procesamiento de las comunicaciones de esta despedida. <br>
+                La activación ya no puede cancelarse.
             </p>
 
             }
@@ -94,12 +130,15 @@
             @case ('con_incidencias') {
 
             <p>
-                El procesamiento presenta incidencias.
+                El procesamiento presenta incidencias. <br>
                 El sistema continuará gestionando las operaciones pendientes conforme a las condiciones de envío
                 establecidas.
             </p>
 
             }
+
+            }
+
             }
 
 
@@ -151,6 +190,18 @@
 
                 }
 
+                @if (solicitud.envios_detenidos_en) {
+
+                <div>
+                    <dt>Detención de los envíos</dt>
+                    <dd>
+                        {{ solicitud.envios_detenidos_en
+                        | date:'dd/MM/yyyy HH:mm' }}
+                    </dd>
+                </div>
+
+                }
+
             </dl>
 
             }
@@ -190,7 +241,17 @@
 
             <p>
                 Si esta activación no procede, puedes cancelarla.
-                Una vez confirmada la cancelación por el sistema, recuperarás el acceso habitual a tu espacio.
+            </p>
+
+            <p>
+                Una vez confirmada la cancelación, recuperarás el acceso habitual
+                a tu espacio siempre que no exista una detención anterior pendiente de resolver.
+            </p>
+
+            <p>
+                Si esta solicitud se ha iniciado tras una detención de emergencia,
+                su cancelación recuperará la situación de detención anterior y mantendrá restringido el acceso a tu
+                cuenta.
             </p>
 
             <label class="estado-despedida__confirmacion" for="confirmar-cancelacion-activacion">

@@ -78,6 +78,7 @@ export interface DatosSolicitudActivacion {
   mensajeGeneral: string;
   informacionCeremonia?: string;
   confirmaSolicitud: boolean;
+  solicitudDetenidaId?: string;
 }
 
 // Resultado de una operación de solicitud o confirmación
@@ -94,6 +95,7 @@ export interface RespuestaEstadoActivacion {
   administradorNombre: string;
   activacionEnCurso: boolean;
   estado: EstadoActivacionLanzador;
+  enviosDetenidos: boolean;
   solicitud: SolicitudActivacionLanzador | null;
   ultimaSolicitud: UltimaSolicitudActivacionLanzador | null;
   esSolicitante: boolean;
@@ -637,6 +639,7 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       if (
         !datos ||
         datos.administradorId !== sesionActual.administradorId ||
+        typeof datos.enviosDetenidos !== 'boolean' ||
         ![
           'sin_activacion',
           'pendiente_validacion',
@@ -714,28 +717,36 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   // -------------------------------------------------------------
 
   // Solicitar expresamente la activación como primer contacto lanzador
-  async solicitarActivacion(
-    datos: DatosSolicitudActivacion
-  ): Promise<void> {
+  async solicitarActivacion(datos: DatosSolicitudActivacion): Promise<void> {
 
     const estado = this.estadoActivacion();
-
     const mensajeGeneral = datos.mensajeGeneral.trim();
+    const informacionCeremonia = datos.informacionCeremonia?.trim() || '';
 
-    const informacionCeremonia =
-      datos.informacionCeremonia?.trim() || '';
+    if (!estado || estado.accionOrientativa !== 'solicitar' || estado.disponeLanzadoresNecesarios !== true) {
+      return;
+    }
 
+    // Diferenciar una activación ordinaria de una nueva activación tras una detención
+    const activacionOrdinaria = estado.estado === 'sin_activacion' &&
+      !estado.activacionEnCurso &&
+      !estado.enviosDetenidos && estado.solicitud === null;
+
+    const nuevaActivacionTrasDetencion = estado.activacionEnCurso &&
+      estado.enviosDetenidos && ['en_procesamiento', 'con_incidencias'].includes(estado.estado) && !!estado.solicitud?.id;
+
+    if ((!activacionOrdinaria && !nuevaActivacionTrasDetencion) ||
+      datos.confirmaSolicitud !== true || !mensajeGeneral || mensajeGeneral.length > 5000 ||
+      informacionCeremonia.length > 5000) {
+      return;
+    }
+
+    // Impedir que una confirmación anterior se aplique a una solicitud detenida diferente
     if (
-      estado?.accionOrientativa !== 'solicitar' ||
-      estado.estado !== 'sin_activacion' ||
-      estado.activacionEnCurso ||
-      estado.disponeLanzadoresNecesarios !== true ||
-      datos.confirmaSolicitud !== true ||
-      !mensajeGeneral ||
-      mensajeGeneral.length > 5000 ||
-      informacionCeremonia.length > 5000
+      (nuevaActivacionTrasDetencion && datos.solicitudDetenidaId !== estado.solicitud?.id) ||
+      (activacionOrdinaria && datos.solicitudDetenidaId !== undefined)
     ) {
-
+      this.errorActivacion.set('La situación de la activación ha cambiado. Actualiza el estado y vuelve a confirmar la solicitud.');
       return;
     }
 
@@ -743,9 +754,8 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       'acceso/activacion/solicitar',
       {
         mensajeGeneral,
-        ...(informacionCeremonia
-          ? { informacionCeremonia }
-          : {}),
+        ...(informacionCeremonia ? { informacionCeremonia } : {}),
+        ...(nuevaActivacionTrasDetencion ? { solicitudDetenidaId: datos.solicitudDetenidaId } : {}),
         confirmaSolicitud: true
       },
       'pendiente_validacion'
@@ -927,8 +937,8 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   async cerrarSesion(): Promise<void> {
 
     if (
-        this.cargando() ||
-        this.procesandoActivacion()
+      this.cargando() ||
+      this.procesandoActivacion()
     ) return;
 
     const token = this.tokenSesion();

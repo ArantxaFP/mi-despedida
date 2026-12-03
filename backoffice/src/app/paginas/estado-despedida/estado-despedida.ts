@@ -43,7 +43,13 @@ export class EstadoDespedida implements OnInit, OnDestroy {
     // Mostrar el estado de activación mediante una denominación comprensible para el administrador
     readonly etiquetaEstado = computed(() => {
 
-        switch (this.estadoDespedida()?.estado) {
+        const datos = this.estadoDespedida();
+
+        if (datos?.enviosDetenidos === true) {
+            return 'Activación detenida';
+        }
+
+        switch (datos?.estado) {
 
             case 'pendiente_validacion':
                 return 'Pendiente de segunda validación';
@@ -70,6 +76,7 @@ export class EstadoDespedida implements OnInit, OnDestroy {
 
         return (
             datos?.activacionEnCurso === true &&
+            datos.enviosDetenidos === false &&
             datos.permiteCancelar === true &&
             datos.solicitud !== null &&
             datos.solicitud.procesamiento_iniciado_en === null &&
@@ -204,7 +211,22 @@ export class EstadoDespedida implements OnInit, OnDestroy {
             // Una cancelación o un cambio concurrente puede producirse entre las dos consultas
             if (
                 datos.activacionEnCurso !== true ||
+                typeof datos.enviosDetenidos !== 'boolean' ||
                 !datos.solicitud ||
+
+                (
+                    datos.solicitud.envios_detenidos_en !== null &&
+                    (
+                        typeof datos.solicitud.envios_detenidos_en !== 'string' ||
+                        !Number.isFinite(
+                            Date.parse(datos.solicitud.envios_detenidos_en)
+                        )
+                    )
+                ) ||
+
+                datos.enviosDetenidos !==
+                (datos.solicitud.envios_detenidos_en !== null) ||
+
                 ![
                     'pendiente_validacion',
                     'periodo_seguridad',
@@ -218,13 +240,13 @@ export class EstadoDespedida implements OnInit, OnDestroy {
                 );
             }
 
-
             // Invalidar una confirmación anterior si cambia la solicitud o su estado
             const anterior = this.estadoDespedida();
 
             if (
                 anterior?.solicitud?.id !== datos.solicitud.id ||
                 anterior?.estado !== datos.estado ||
+                anterior?.enviosDetenidos !== datos.enviosDetenidos ||
                 !datos.permiteCancelar
             ) {
 
@@ -310,7 +332,9 @@ export class EstadoDespedida implements OnInit, OnDestroy {
                 );
             }
 
+            // Mostrar el resultado de la cancelación sin asumir que se recupera el acceso ordinario
             this.mensajeOperacion.set(
+                resultado.mensaje ||
                 'La activación se ha cancelado correctamente.'
             );
 

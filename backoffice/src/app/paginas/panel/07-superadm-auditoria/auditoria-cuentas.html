@@ -5,12 +5,10 @@
 
         <h1>Auditoría de cuenta</h1>
 
-        <p>
-            Consulta el historial de operaciones registradas sobre la cuenta seleccionada.
+        <p> Consulta el historial de operaciones registradas sobre la cuenta seleccionada.
         </p>
 
-        <a class="auditoria-cuentas__volver"
-            routerLink="/superadmin/cuentas">
+        <a class="auditoria-cuentas__volver" routerLink="/superadmin/cuentas">
             ← Volver a Gestión de cuentas
         </a>
 
@@ -25,22 +23,68 @@
 
         <div class="auditoria-cuentas__ficha">
 
-            <p>
-                <strong>Administrador:</strong>
-                {{ datosCuenta.nombre }} {{ datosCuenta.apellidos ?? '' }}
+            <p> <strong>Identificador de la cuenta:</strong>
+                {{ datosCuenta.id }}
             </p>
 
-            <p>
-                <strong>Correo:</strong>
-                {{ datosCuenta.correo }}
+            @if (datosCuenta.accesoRestringido) {
+
+            <p class="auditoria-cuentas__privacidad">
+                Los datos personales de esta cuenta están protegidos. <br>
+                Únicamente se muestra la información operativa autorizada.
             </p>
 
-            <p>
-                <strong>Estado actual:</strong>
+            } @else {
+
+            <p> <strong>Administrador:</strong>
+                {{ datosCuenta.nombre ?? '—' }}
+                {{ datosCuenta.apellidos ?? '' }}
+            </p>
+
+
+            <p> <strong>Correo:</strong>
+                {{ datosCuenta.correo ?? '—' }}
+
+            </p>
+
+            }
+
+
+            <p> <strong>Estado actual:</strong>
                 {{ datosCuenta.estado }}
             </p>
 
+
+            <p> <strong>Estado de activación:</strong>
+
+                {{ obtenerTituloEstadoActivacion(datosCuenta) }}
+            </p>
+
+            @if (datosCuenta.enviosDetenidosEn) {
+
+            <p>
+
+                <strong>Fecha de detención de los envíos:</strong>
+
+                {{ datosCuenta.enviosDetenidosEn
+                | date:'dd/MM/yyyy HH:mm:ss' }}
+
+            </p>
+
+            }
+
+
+            @if (datosCuenta.solicitudId) {
+
+            <p>
+                <strong>Identificador de la solicitud de activación:</strong>
+                {{ datosCuenta.solicitudId }}
+            </p>
+
+            }
+
         </div>
+
 
     </section>
 
@@ -52,8 +96,13 @@
         <h2 id="titulo-historial">Historial de operaciones</h2>
 
         <p class="panel-pagina__texto-secundario">
-            Esta información es de solo lectura.
+            Esta información es de solo lectura. <br>
             No se muestran los valores anteriores ni los nuevos de los datos personales.
+        </p>
+
+        <p class="panel-pagina__texto-secundario">
+            La información se actualiza automáticamente cada 30 segundos mientras esta pantalla permanece visible.
+            También puedes solicitar una actualización manual.
         </p>
 
         <!-- ACTUALIZAR LOS REGISTROS -->
@@ -64,9 +113,7 @@
                 <strong>{{ total() }}</strong>
             </p>
 
-            <button type="button" class="panel__boton"
-                (click)="cargarAuditoria(pagina())"
-                [disabled]="cargando()">
+            <button type="button" class="panel__boton" (click)="cargarAuditoria(pagina())" [disabled]="cargando()">
                 {{ cargando() ? 'Actualizando...' : 'Actualizar' }}
             </button>
 
@@ -98,7 +145,7 @@
                         <th scope="col">Rol</th>
                         <th scope="col">Operación</th>
                         <th scope="col">Resultado</th>
-                        <th scope="col">Motivo</th>
+                        <th scope="col">Código del motivo</th>
                         <th scope="col">Campos</th>
                         <th scope="col">Versiones</th>
                     </tr>
@@ -118,12 +165,15 @@
 
                         <td data-etiqueta="Actor">
                             <span class="tabla-auditoria__identificador">
-                                {{ registro.actor_id ?? 'Sistema' }}
+                                {{ registro.actor_id ??
+                                (registro.rol_actor === 'sistema'
+                                ? 'Sistema'
+                                : 'No disponible') }}
                             </span>
                         </td>
 
                         <td data-etiqueta="Rol">
-                            <span>{{ registro.rol_actor }}</span>
+                            <span>{{ registro.rol_actor ?? '—' }}</span>
                         </td>
 
                         <td data-etiqueta="Operación">
@@ -136,15 +186,15 @@
                             <span>{{ registro.resultado }}</span>
                         </td>
 
-                        <td data-etiqueta="Motivo">
+                        <td data-etiqueta="Código del motivo">
                             <span>{{ registro.motivo_codigo ?? '—' }}</span>
                         </td>
 
                         <td data-etiqueta="Campos">
                             <span>
                                 {{ registro.campos_modificados.length
-                                    ? registro.campos_modificados.join(', ')
-                                    : '—' }}
+                                ? registro.campos_modificados.join(', ')
+                                : '—' }}
                             </span>
                         </td>
 
@@ -179,8 +229,7 @@
 
         <nav class="auditoria-cuentas__paginacion" aria-label="Paginación de auditoría">
 
-            <button type="button" class="panel__boton"
-                (click)="cargarAuditoria(pagina() - 1)"
+            <button type="button" class="panel__boton" (click)="cargarAuditoria(pagina() - 1)"
                 [disabled]="cargando() || pagina() <= 1">
                 Anterior
             </button>
@@ -189,8 +238,7 @@
                 Página {{ pagina() }} de {{ totalPaginas() }}
             </span>
 
-            <button type="button" class="panel__boton"
-                (click)="cargarAuditoria(pagina() + 1)"
+            <button type="button" class="panel__boton" (click)="cargarAuditoria(pagina() + 1)"
                 [disabled]="cargando() || pagina() >= totalPaginas()">
                 Siguiente
             </button>

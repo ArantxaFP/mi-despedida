@@ -149,6 +149,19 @@
                                 {{ obtenerTituloEstadoActivacion(cuenta) }}
                             </p>
 
+                            @if (cuenta.enviosDetenidosEn) {
+
+                            <p class="tabla-cuentas__aviso">
+
+                                <strong>Detención de los envíos:</strong>
+
+                                {{ cuenta.enviosDetenidosEn
+                                | date:'dd/MM/yyyy HH:mm' }}
+
+                            </p>
+
+                            }
+
                             @if (cuenta.accesoRestringido) {
 
                             <p class="tabla-cuentas__privacidad">
@@ -200,10 +213,13 @@
 
                                 } @else {
 
-                                <button type="button" class="panel__boton" (click)="iniciarEdicion(cuenta)" [disabled]="cargando() || guardandoEdicion() ||
-                                        solicitandoBloqueo() ||  cambiandoEstadoCuenta() ||
-                                        cuentaEnEdicionId() !== null ||  cuentaParaCancelarActivacionId() !== null ||
-                                        !puedeEditarCuenta(cuenta)">
+                                <button type="button" class="panel__boton" (click)="iniciarEdicion(cuenta)" [disabled]="cargando() || 
+                                intervencionDespedida() !== null ||
+                                guardandoEdicion() ||  solicitandoBloqueo() ||  
+                                cambiandoEstadoCuenta() ||
+                                cuentaEnEdicionId() !== null ||  
+                                cuentaParaCancelarActivacionId() !== null ||
+                                !puedeEditarCuenta(cuenta)">
 
                                     Editar
 
@@ -276,6 +292,205 @@
                                 </button>
                                 }
 
+                                <!-- DETENCIÓN DE EMERGENCIA Y RESTABLECIMIENTO DEL ACCESO -->
+
+                                @if (intervencionDespedida(); as intervencion) {
+
+                                @if (intervencion.cuentaId === cuenta.id) {
+
+                                <form class="tabla-cuentas__formulario-cancelacion"
+                                    (submit)="$event.preventDefault(); confirmarIntervencionDespedida(cuenta)">
+
+                                    <fieldset [disabled]="procesandoIntervencion()">
+
+                                        <legend>
+
+                                            {{ intervencion.tipo === 'detener-envios'
+                                            ? 'Detención de emergencia'
+                                            : 'Restablecimiento del acceso' }}
+
+                                        </legend>
+
+                                        <p>
+                                            Identificador de la solicitud:
+                                            <strong>{{ intervencion.solicitudId }}</strong>
+                                        </p>
+
+
+                                        @if (intervencion.tipo === 'detener-envios') {
+
+                                        <p class="tabla-cuentas__aviso">
+
+                                            Esta operación impedirá que se autoricen nuevos envíos
+                                            y reintentos de la despedida.
+
+                                        </p>
+
+                                        <p>
+
+                                            Los correos que ya estaban autorizados o en tránsito
+                                            podrían llegar a sus destinatarios.
+
+                                        </p>
+
+                                        <p>
+
+                                            La cuenta del administrador continuará con acceso
+                                            restringido y la despedida no se finalizará
+                                            automáticamente.
+
+                                        </p>
+
+                                        } @else {
+
+                                        <p class="tabla-cuentas__aviso">
+
+                                            Esta operación solo debe realizarse cuando se haya
+                                            comprobado la identidad del administrador titular
+                                            y se haya determinado que la activación fue errónea.
+
+                                        </p>
+
+                                        <p>
+
+                                            La solicitud detenida quedará registrada como
+                                            interrumpida y el administrador recuperará el acceso
+                                            ordinario a su cuenta.
+
+                                        </p>
+
+                                        <p>
+
+                                            No se reanudarán los envíos anteriores ni se podrán
+                                            recuperar los correos que ya hayan sido entregados.
+
+                                        </p>
+
+                                        }
+
+
+                                        <label [attr.for]="'motivo-intervencion-' + cuenta.id">
+
+                                            Motivo de la intervención (obligatorio)
+
+                                        </label>
+
+                                        <textarea class="tabla-cuentas__campo" [id]="'motivo-intervencion-' + cuenta.id"
+                                            rows="5" maxlength="1000" required [value]="motivoIntervencion()"
+                                            (input)="motivoIntervencion.set(campoMotivoIntervencion.value)"
+                                            #campoMotivoIntervencion>
+            </textarea>
+
+                                        <small>
+                                            {{ motivoIntervencion().length }} de 1000 caracteres
+                                        </small>
+
+
+                                        @if (intervencion.tipo === 'restablecer-acceso') {
+
+                                        <label class="tabla-cuentas__confirmacion"
+                                            [attr.for]="'confirmar-identidad-' + cuenta.id">
+
+                                            <input type="checkbox" [id]="'confirmar-identidad-' + cuenta.id"
+                                                [checked]="confirmaIdentidadTitular()"
+                                                (change)="confirmaIdentidadTitular.set(campoIdentidad.checked)"
+                                                #campoIdentidad>
+
+                                            <span>
+
+                                                Confirmo que he comprobado la identidad del
+                                                administrador titular y que la activación
+                                                se produjo por error.
+
+                                            </span>
+
+                                        </label>
+
+                                        }
+
+
+                                        <label class="tabla-cuentas__confirmacion"
+                                            [attr.for]="'confirmar-intervencion-' + cuenta.id">
+
+                                            <input type="checkbox" [id]="'confirmar-intervencion-' + cuenta.id"
+                                                [checked]="confirmaIntervencion()"
+                                                (change)="confirmaIntervencion.set(campoConfirmacionIntervencion.checked)"
+                                                #campoConfirmacionIntervencion>
+
+
+                                            <span>
+
+                                                {{ intervencion.tipo === 'detener-envios'
+                                                ? 'Confirmo expresamente la detención de los envíos de esta despedida.'
+                                                : 'Confirmo expresamente el restablecimiento del acceso del administrador.' }}
+
+                                            </span>
+
+                                        </label>
+
+
+                                        <button type="submit" class="panel__boton"
+                                            [disabled]="!intervencionValida(cuenta)">
+
+                                            {{ procesandoIntervencion()
+                                            ? 'Registrando intervención...'
+                                            : intervencion.tipo === 'detener-envios'
+                                            ? 'Confirmar detención'
+                                            : 'Confirmar restablecimiento' }}
+
+                                        </button>
+
+
+                                        <button type="button" class="panel__boton"
+                                            (click)="cerrarFormularioIntervencion()"
+                                            [disabled]="procesandoIntervencion()">
+
+                                            Volver
+
+                                        </button>
+
+                                    </fieldset>
+
+                                </form>
+
+                                }
+
+                                } @else {
+
+                                @if (puedeDetenerEnvios(cuenta)) {
+
+                                <button type="button" class="panel__boton"
+                                    (click)="prepararIntervencionDespedida(cuenta, 'detener-envios')" [disabled]="cargando() ||
+                                    cambiandoEstadoCuenta() ||
+                                    solicitandoBloqueo() ||
+                                    guardandoEdicion() ||
+                                    previsualizando() ||
+                                    cuentaEnEdicionId() !== null">
+
+                                    Detener envíos
+
+                                </button>
+
+                                }
+
+                                @if (puedeRestablecerAcceso(cuenta)) {
+
+                                <button type="button" class="panel__boton"
+                                    (click)="prepararIntervencionDespedida(cuenta, 'restablecer-acceso')" [disabled]="cargando() ||
+            cambiandoEstadoCuenta() ||
+            solicitandoBloqueo() ||
+            guardandoEdicion() ||
+            previsualizando() ||
+            cuentaEnEdicionId() !== null">
+
+                                    Restablecer acceso
+
+                                </button>
+
+                                }
+
+                                }
+
                                 <!-- Cancelación justificada de una solicitud de activación -->
                                 @if (puedeCancelarActivacion(cuenta)) {
 
@@ -299,6 +514,16 @@
                                             La cancelación quedará registrada y no podrá deshacerse.
                                             Si posteriormente fuera necesario activar la despedida, deberá iniciarse una
                                             nueva solicitud.
+                                        </p>
+
+                                        <p>
+
+                                            Si esta activación sustituye a otra despedida detenida,
+                                            su cancelación recuperará la situación de detención anterior.
+
+                                            El acceso del administrador permanecerá restringido hasta que
+                                            se resuelva dicha situación.
+
                                         </p>
 
                                         <label [attr.for]="'motivo-cancelacion-' + cuenta.id">
@@ -470,6 +695,14 @@
 
         <p class="panel__aviso-error" role="alert">
             {{ errorCancelacionActivacion() }}
+        </p>
+
+        }
+
+        @if (errorIntervencion()) {
+
+        <p class="panel__aviso-error" role="alert">
+            {{ errorIntervencion() }}
         </p>
 
         }

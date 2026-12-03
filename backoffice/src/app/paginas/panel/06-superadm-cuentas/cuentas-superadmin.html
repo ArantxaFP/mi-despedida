@@ -29,13 +29,14 @@
                     Buscar cuentas
                 </label>
 
-                <input id="buscar-cuentas" type="search" placeholder="Nombre, correo, rol o estado" [value]="filtro()"
-                    (input)="filtro.set(busqueda.value)" #busqueda>
+                <input id="buscar-cuentas" type="search" placeholder="Identificador, nombre, correo o estado"
+                    [value]="filtro()" (input)="filtro.set(busqueda.value)" #busqueda>
 
             </div>
 
-            <button type="button" class="panel__boton" (click)="actualizarCuentas()"
-                [disabled]="cargando() || cambiandoEstadoCuenta() || solicitandoBloqueo() || cuentaEnEdicionId() !== null">
+            <button type="button" class="panel__boton" (click)="actualizarCuentas()" [disabled]="cargando() || 
+                cambiandoEstadoCuenta() ||  solicitandoBloqueo() || 
+                guardandoEdicion() ||  previsualizando()">
                 {{ cargando() ? 'Actualizando...' : 'Actualizar' }}
             </button>
 
@@ -81,11 +82,13 @@
 
                 <thead>
                     <tr>
+                        <th scope="col">Identificador</th>
                         <th scope="col">Nombre</th>
                         <th scope="col">Apellidos</th>
                         <th scope="col">Correo electrónico</th>
                         <th scope="col">Rol</th>
                         <th scope="col">Estado</th>
+                        <th scope="col">Activación</th>
                         <th scope="col">Auditoría</th>
                         <th scope="col">Acciones</th>
                     </tr>
@@ -99,6 +102,12 @@
 
                     <tr [class.tabla-cuentas__fila-edicion]="cuentaEnEdicionId() === cuenta.id">
 
+
+                        <!-- Identificador operativo de la cuenta -->
+                        <td class="tabla-cuentas__identificador">
+                            {{ cuenta.id }}
+                        </td>
+
                         <!-- Campo Nombre -->
                         <td>
                             @if (cuentaEnEdicionId() === cuenta.id) {
@@ -106,7 +115,7 @@
                                 [value]="borradorCuenta()?.nombre ?? ''" [readonly]="guardandoEdicion()"
                                 (input)="actualizarCampo('nombre', nombreInput.value)" #nombreInput>
                             } @else {
-                            {{ cuenta.nombre }}
+                            {{ cuenta.accesoRestringido ? 'Protegido' : (cuenta.nombre || '—') }}
                             }
                         </td>
 
@@ -118,12 +127,14 @@
                                 (input)="actualizarCampo('apellidos', apellidosInput.value)" #apellidosInput>
 
                             } @else {
-                            {{ cuenta.apellidos || '—' }}
+                            {{ cuenta.accesoRestringido ? 'Protegidos' : (cuenta.apellidos || '—') }}
                             }
                         </td>
 
                         <!-- Correo de la cuenta. El administrador titular puede cambiarlo desde Mi perfil. -->
-                        <td>{{ cuenta.correo }}</td>
+                        <td>
+                            {{ cuenta.accesoRestringido ? 'Protegido' : (cuenta.correo || '—') }}
+                        </td>
 
                         <!-- ROL: NO EDITABLE -->
                         <td>{{ cuenta.rol }}</td>
@@ -131,12 +142,29 @@
                         <!-- ESTADO: ACCIONES SEPARADAS -->
                         <td>{{ cuenta.estado }}</td>
 
+                        <!-- Estado operativo de la activación independiente del estado de la cuenta -->
+                        <td>
+
+                            <p>
+                                {{ obtenerTituloEstadoActivacion(cuenta) }}
+                            </p>
+
+                            @if (cuenta.accesoRestringido) {
+
+                            <p class="tabla-cuentas__privacidad">
+                                Acceso restringido a los datos personales
+                            </p>
+
+                            }
+
+                        </td>
+
                         <!-- AUDITORÍA: consulta cuenta individual de solo lectura -->
                         <td>
                             <button type="button" class="panel__boton"
                                 [routerLink]="['/superadmin/cuentas', cuenta.id, 'auditoria']"
                                 [disabled]="cargando() || solicitandoBloqueo() || guardandoEdicion() || cambiandoEstadoCuenta()"
-                                [attr.aria-label]="'Ver la auditoría de ' + cuenta.correo">
+                                [attr.aria-label]="'Ver la auditoría de la cuenta ' + cuenta.id">
                                 Ver
                             </button>
                         </td>
@@ -153,14 +181,15 @@
                                     {{ guardandoEdicion() ? 'Guardando...' : 'Guardar datos' }}
                                 </button>
 
-                                <!-- Lo dejo comentado porque de entrada quito el cambio de mail para el MVP                               @if (correoModificado()) {
+                                <!-- Se mantiene como comentado pero de entrada se quita el cambio de mail para el MVP                               @if (correoModificado()) {
                                 <p class="panel-pagina__texto-secundario">
                                     Restablece el correo original para guardar el nombre y los apellidos.
                                 </p>
                                 } -->
 
-                                <button type="button" class="panel__boton" (click)="previsualizarCambios()"
-                                    [disabled]="!hayCambios() || previsualizando() || guardandoEdicion()">
+                                <button type="button" class="panel__boton" (click)="previsualizarCambios()" [disabled]="!hayCambios() ||
+                                    previsualizando() || guardandoEdicion() ||
+                                    cargando() ||  cambiandoEstadoCuenta()">
                                     {{ previsualizando() ? 'Comprobando...' : 'Previsualizar cambios' }}
                                 </button>
 
@@ -171,12 +200,13 @@
 
                                 } @else {
 
-                                <button type="button" class="panel__boton" (click)="iniciarEdicion(cuenta)" [disabled]="cargando() || guardandoEdicion() || solicitandoBloqueo()
-                                || cuentaEnEdicionId() !== null
-                                || cuenta.estado === 'suspendida' || cuenta.estado === 'baja'
-                                || (suspendiendo() && cuentaParaSuspenderId() === cuenta.id)
-                                || (dandoDeBaja() && cuentaParaBajaId() === cuenta.id)">
+                                <button type="button" class="panel__boton" (click)="iniciarEdicion(cuenta)" [disabled]="cargando() || guardandoEdicion() ||
+                                        solicitandoBloqueo() ||  cambiandoEstadoCuenta() ||
+                                        cuentaEnEdicionId() !== null ||  cuentaParaCancelarActivacionId() !== null ||
+                                        !puedeEditarCuenta(cuenta)">
+
                                     Editar
+
                                 </button>
 
                                 }
@@ -184,7 +214,9 @@
                                 <!-- La suspensión está disponible aunque la fila se esté editando. -->
                                 @if (cuentaParaSuspenderId() === cuenta.id) {
                                 <form (submit)="$event.preventDefault(); confirmarSuspension(cuenta)">
-                                    <p>Vas a suspender la cuenta de {{ cuenta.correo }}.</p>
+                                    <p> Vas a suspender la cuenta
+                                        {{ cuenta.correo || cuenta.id }}.
+                                    </p>
 
                                     <label [attr.for]="'motivo-suspension-' + cuenta.id">
                                         Motivo de la suspensión
@@ -211,7 +243,7 @@
                                     </button>
                                 </form>
 
-                                } @else if (cuenta.rol === 'administrador' && cuenta.estado === 'activa') {
+                                } @else if (puedeSuspenderCuenta(cuenta)) {
 
                                 <button type="button" class="panel__boton" (click)="prepararSuspension(cuenta)"
                                     [disabled]="cargando() || cambiandoEstadoCuenta()">
@@ -221,6 +253,15 @@
                                 } @else if (cuenta.rol === 'administrador' && cuenta.estado === 'suspendida') {
 
                                 <!-- La reactivación aparece solo cuando la cuenta está suspendida -->
+
+                                @if (cuenta.estadoActivacion === 'periodo_seguridad') {
+
+                                <p class="tabla-cuentas__aviso">
+                                    Al reactivar esta cuenta comenzará un nuevo periodo mínimo de seguridad de 24 horas.
+                                </p>
+
+                                }
+
                                 <button type="button" class="panel__boton" (click)="reactivarCuenta(cuenta)"
                                     [disabled]="cargando() || cambiandoEstadoCuenta()">
                                     {{ reactivandoCuentaId() === cuenta.id ? 'Reactivando...' : 'Reactivar' }}
@@ -233,6 +274,96 @@
                                     [disabled]="cargando() || cambiandoEstadoCuenta() || guardandoEdicion()">
                                     {{ reactivandoCuentaId() === cuenta.id ? 'Recuperando...' : 'Recuperar cuenta' }}
                                 </button>
+                                }
+
+                                <!-- Cancelación justificada de una solicitud de activación -->
+                                @if (puedeCancelarActivacion(cuenta)) {
+
+                                @if (cuentaParaCancelarActivacionId() === cuenta.id) {
+
+                                <form class="tabla-cuentas__formulario-cancelacion"
+                                    (submit)="$event.preventDefault(); confirmarCancelacionActivacion(cuenta)">
+
+                                    <fieldset [disabled]="cancelandoActivacion()">
+
+                                        <legend>
+                                            Cancelar activación
+                                        </legend>
+
+                                        <p>
+                                            Identificador de la solicitud:
+                                            <strong>{{ solicitudParaCancelarId() }}</strong>
+                                        </p>
+
+                                        <p class="tabla-cuentas__aviso">
+                                            La cancelación quedará registrada y no podrá deshacerse.
+                                            Si posteriormente fuera necesario activar la despedida, deberá iniciarse una
+                                            nueva solicitud.
+                                        </p>
+
+                                        <label [attr.for]="'motivo-cancelacion-' + cuenta.id">
+
+                                            Motivo de la cancelación (obligatorio)
+
+                                        </label>
+
+                                        <textarea class="tabla-cuentas__campo" [id]="'motivo-cancelacion-' + cuenta.id"
+                                            rows="5" maxlength="1000" required [value]="motivoCancelacionActivacion()"
+                                            (input)="motivoCancelacionActivacion.set(campoMotivoCancelacion.value)"
+                                            #campoMotivoCancelacion></textarea>
+
+                                        <small>
+                                            {{ motivoCancelacionActivacion().length }}
+                                            de 1000 caracteres
+                                        </small>
+
+                                        <label class="tabla-cuentas__confirmacion"
+                                            [attr.for]="'confirmar-cancelacion-' + cuenta.id">
+
+                                            <input type="checkbox" [id]="'confirmar-cancelacion-' + cuenta.id"
+                                                [checked]="confirmaCancelacionActivacion()"
+                                                (change)="confirmaCancelacionActivacion.set(campoConfirmaCancelacion.checked)"
+                                                #campoConfirmaCancelacion>
+
+                                            <span>
+                                                Confirmo expresamente la cancelación de esta solicitud de activación.
+                                            </span>
+
+                                        </label>
+
+                                        <button type="submit" class="panel__boton"
+                                            [disabled]="!cancelacionActivacionValida(cuenta)">
+
+                                            {{ cancelandoActivacion()
+                                            ? 'Cancelando activación...'
+                                            : 'Confirmar cancelación' }}
+
+                                        </button>
+
+                                        <button type="button" class="panel__boton"
+                                            (click)="cerrarFormularioCancelacionActivacion()"
+                                            [disabled]="cancelandoActivacion()">
+
+                                            Volver
+
+                                        </button>
+
+                                    </fieldset>
+
+                                </form>
+
+                                } @else {
+
+                                <button type="button" class="panel__boton"
+                                    (click)="prepararCancelacionActivacion(cuenta)" [disabled]="cargando() ||  cambiandoEstadoCuenta() ||  solicitandoBloqueo() ||
+            guardandoEdicion() ||  cuentaEnEdicionId() !== null">
+
+                                    Cancelar activación
+
+                                </button>
+
+                                }
+
                                 }
 
                                 <!-- Confirmar la baja mostrando la cuenta y los datos que se eliminarán -->
@@ -335,6 +466,22 @@
         }
 
 
+        @if (errorCancelacionActivacion()) {
+
+        <p class="panel__aviso-error" role="alert">
+            {{ errorCancelacionActivacion() }}
+        </p>
+
+        }
+
+        @if (errorListado()) {
+
+        <p class="panel__aviso-error" role="alert">
+            {{ errorListado() }}
+        </p>
+
+        }
+
         @if (mensajeError()) {
         <p class="panel__aviso-error" role="alert">
             {{ mensajeError() }}
@@ -345,7 +492,11 @@
         <p class="panel-pagina__mensaje" role="status">
             Cargando cuentas...
         </p>
-        } @else if (!mensajeError() && cuentasFiltradas().length === 0) {
+        } @else if (
+        !mensajeError() &&
+        !errorListado() &&
+        cuentasFiltradas().length === 0
+        ) {
         <p class="panel-pagina__mensaje" role="status">
             No se han encontrado cuentas.
         </p>

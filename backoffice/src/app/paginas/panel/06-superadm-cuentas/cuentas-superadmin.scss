@@ -109,6 +109,105 @@
 }
 
 
+// Identificadores operativos de cuentas
+.tabla-cuentas__identificador {
+
+    min-width: 10rem;
+    max-width: 15rem;
+
+    font-size: var(--texto-pequeno);
+    overflow-wrap: anywhere;
+}
+
+
+// Información sobre las restricciones de privacidad
+.tabla-cuentas__privacidad,
+.tabla-cuentas__aviso {
+
+    margin-top: var(--espacio-xs);
+
+    font-size: var(--texto-pequeno);
+    line-height: 1.5;
+}
+
+
+// Formulario de cancelación justificada de una activación
+.tabla-cuentas__formulario-cancelacion {
+
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+
+    padding: var(--espacio-sm);
+
+    border: 1px solid var(--color-boton-borde);
+    border-radius: var(--radio-campo);
+
+    background: var(--color-superficie);
+
+    fieldset {
+
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    legend {
+
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+    }
+
+    textarea {
+
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+
+        resize: vertical;
+    }
+
+    small {
+
+        font-size: var(--texto-pequeno);
+        text-align: right;
+    }
+
+    button {
+
+        align-self: flex-start;
+    }
+}
+
+
+// Confirmación expresa de la cancelación
+.tabla-cuentas__confirmacion {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+
+    line-height: 1.5;
+    cursor: pointer;
+
+    input {
+
+        flex: 0 0 auto;
+
+        width: 1.25rem;
+        height: 1.25rem;
+
+        margin-top: 0.2rem;
+
+        accent-color: #476987;
+    }
+}
+
 
 
 

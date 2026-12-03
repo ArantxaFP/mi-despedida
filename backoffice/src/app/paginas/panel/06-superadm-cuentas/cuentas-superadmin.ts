@@ -3,19 +3,36 @@ import { Autenticacion, type BloqueoEdicionCuenta } from '../../../servicios/aut
 import { configuracionBackend } from '../../../configuracion/backend';
 import { RouterLink } from '@angular/router';
 
+type EstadoActivacionCuenta =
+  | 'pendiente_validacion'
+  | 'periodo_seguridad'
+  | 'en_procesamiento'
+  | 'con_incidencias';
+
 interface CuentaSuperadmin {
   id: string;
-  nombre: string;
+  nombre: string | null;
   apellidos: string | null;
-  correo: string;
+  correo: string | null;
   rol: string;
   estado: string;
+
+  accesoRestringido: boolean;
+  estadoActivacion: EstadoActivacionCuenta | null;
+  solicitudId: string | null;
+}
+
+interface ResultadoCancelacionActivacion {
+  solicitudId: string;
+  estado: string;
+  canceladaEn: string;
+  mensaje: string;
 }
 
 interface BorradorCuenta {
   nombre: string;
   apellidos: string;
- // correo: string;
+  // correo: string;
 }
 
 interface PrevisualizacionEdicion {
@@ -66,17 +83,48 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
   readonly dandoDeBaja = signal(false);
   readonly errorBaja = signal('');
 
+  // Datos necesarios para cancelar expresamente una solicitud de activación
+  readonly cuentaParaCancelarActivacionId =
+    signal<string | null>(null);
+
+  readonly solicitudParaCancelarId =
+    signal<string | null>(null);
+
+  readonly motivoCancelacionActivacion = signal('');
+  readonly confirmaCancelacionActivacion = signal(false);
+  readonly cancelandoActivacion = signal(false);
+  readonly errorCancelacionActivacion = signal('');
+
+  // Error de consulta del listado independiente de los errores de las operaciones
+  readonly errorListado = signal('');
+
+
   // Evitar que coincidan dos cambios de estado desde este panel
   readonly cambiandoEstadoCuenta = computed(() =>
     this.suspendiendo() ||
     this.reactivandoCuentaId() !== null ||
-    this.dandoDeBaja()
+    this.dandoDeBaja() ||
+    this.cancelandoActivacion()
   );
 
   private readonly usarBloqueoSuperadministrador = true;
   private bloqueoEdicion: BloqueoEdicionCuenta | null = null;
   private temporizadorRenovacion: number | undefined;
   private componenteDestruido = false;
+
+  // Actualización periódica del estado de las cuentas mientras el panel permanece visible
+  private readonly intervaloActualizacionCuentasMs = 30_000;
+
+  private temporizadorActualizacionCuentas:
+    ReturnType<typeof setInterval> | null = null;
+
+  private readonly alCambiarVisibilidad = (): void => {
+
+    if (document.visibilityState === 'visible') {
+
+      void this.actualizarCuentas();
+    }
+  };
 
   readonly borradorCuenta = signal<BorradorCuenta | null>(null);
 
@@ -96,12 +144,13 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
 
     return (
       borrador.nombre.trim() !== original.nombre ||
-      borrador.apellidos.trim() !== (original.apellidos ?? '') 
+      borrador.apellidos.trim() !== (original.apellidos ?? '')
       /* || borrador.correo.trim().toLowerCase() !== original.correo */
     );
   });
 
   readonly cuentasFiltradas = computed(() => {
+
     const texto = this.filtro().trim().toLowerCase();
 
     if (!texto) {
@@ -109,33 +158,128 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
     }
 
     return this.cuentas().filter(cuenta =>
+
       cuenta.id === this.cuentaEnEdicionId() ||
 
       cuenta.id === this.cuentaParaSuspenderId() ||
 
       cuenta.id === this.cuentaParaBajaId() ||
 
+      cuenta.id === this.cuentaParaCancelarActivacionId() ||
+
       [
-        cuenta.nombre,
+        cuenta.id,
+        cuenta.nombre ?? '',
         cuenta.apellidos ?? '',
-        cuenta.correo,
+        cuenta.correo ?? '',
         cuenta.rol,
-        cuenta.estado
+        cuenta.estado,
+        cuenta.estadoActivacion ?? '',
+        cuenta.solicitudId ?? '',
+        this.obtenerTituloEstadoActivacion(cuenta),
+        cuenta.accesoRestringido ? 'acceso restringido' : ''
+
       ].some(valor => valor.toLowerCase().includes(texto))
     );
   });
 
+  // Mostrar el estado de activación de forma comprensible
+  obtenerTituloEstadoActivacion(
+    cuenta: CuentaSuperadmin
+  ): string {
+
+    if (
+      cuenta.estado === 'finalizada' ||
+      cuenta.estado === 'finalizada_con_incidencias'
+    ) {
+      return 'Activación finalizada';
+    }
+
+    switch (cuenta.estadoActivacion) {
+
+      case 'pendiente_validacion':
+        return 'Pendiente de validación';
+
+      case 'periodo_seguridad':
+        return 'En periodo de seguridad';
+
+      case 'en_procesamiento':
+        return 'En procesamiento';
+
+      case 'con_incidencias':
+        return 'Con incidencias';
+
+      case null:
+        return 'Sin activación';
+
+      default:
+        return 'Estado no disponible';
+    }
+  }
+
+
+  // Comprobar si el estado de la cuenta permite editar sus datos personales
+  puedeEditarCuenta(cuenta: CuentaSuperadmin): boolean {
+
+    return (
+      cuenta.rol === 'administrador' &&
+      cuenta.accesoRestringido === false &&
+      cuenta.estadoActivacion === null &&
+      (
+        cuenta.estado === 'activa' ||
+        cuenta.estado === 'pendiente_verificacion'
+      )
+    );
+  }
+
+
+  // Permitir la suspensión antes del inicio del procesamiento de las comunicaciones
+  puedeSuspenderCuenta(cuenta: CuentaSuperadmin): boolean {
+
+    return (
+      cuenta.rol === 'administrador' &&
+      cuenta.estado === 'activa' &&
+      (
+        cuenta.estadoActivacion === null ||
+        cuenta.estadoActivacion === 'pendiente_validacion' ||
+        cuenta.estadoActivacion === 'periodo_seguridad'
+      )
+    );
+  }
+
+
+  // La autorización definitiva para cancelar se comprobará nuevamente en Nest
+  puedeCancelarActivacion(cuenta: CuentaSuperadmin): boolean {
+
+    return (
+      cuenta.rol === 'administrador' &&
+      cuenta.accesoRestringido === true &&
+      !!cuenta.solicitudId &&
+      (
+        cuenta.estado === 'activa' ||
+        cuenta.estado === 'suspendida'
+      ) &&
+      (
+        cuenta.estadoActivacion === 'pendiente_validacion' ||
+        cuenta.estadoActivacion === 'periodo_seguridad'
+      )
+    );
+  }
+
+
   // Suspensión de cuenta
   prepararSuspension(cuenta: CuentaSuperadmin): void {
+
     if (
       this.cargando() ||
       this.cambiandoEstadoCuenta() ||
-      cuenta.rol !== 'administrador' ||
-      cuenta.estado !== 'activa'
+      !this.puedeSuspenderCuenta(cuenta)
     ) {
       return;
     }
+
     this.cancelarBaja();
+    this.cerrarFormularioCancelacionActivacion();
     this.motivoSuspension.set('');
     this.errorSuspension.set('');
     this.cuentaParaSuspenderId.set(cuenta.id);
@@ -151,7 +295,8 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
     if (
       this.cuentaParaSuspenderId() !== cuenta.id ||
       this.cargando() ||
-      this.cambiandoEstadoCuenta()
+      this.cambiandoEstadoCuenta() ||
+      !this.puedeSuspenderCuenta(cuenta)
     ) {
       return;
     }
@@ -217,17 +362,23 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       }
 
       this.cuentaParaSuspenderId.set(null);
-      this.mensajeGuardado.set(`Se ha suspendido la cuenta de ${cuenta.correo}.`);
+      this.mensajeGuardado.set(`Se ha suspendido la cuenta ${cuenta.id}.`);
     } catch {
       this.errorSuspension.set(
         'No se ha podido confirmar la suspensión. Vuelve a intentarlo.'
       );
     } finally {
+
       this.suspendiendo.set(false);
+
+      if (!this.componenteDestruido) {
+
+        await this.actualizarCuentas();
+      }
     }
   }
-  
-  
+
+
   // Reactivar desde el listado y actualizar la fila cuando Nest lo confirme.
   // Recuperar una cuenta de baja usa una ruta distinta y comparte la actualización del listado.
   async reactivarCuenta(
@@ -294,21 +445,35 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       ));
 
       const resultadoAccion = esRecuperacion ? 'recuperado' : 'reactivado';
-      this.mensajeGuardado.set(`Se ha ${resultadoAccion} la cuenta de ${cuenta.correo}.`);
+      this.mensajeGuardado.set(`Se ha ${resultadoAccion} la cuenta ${cuenta.id}.`);
     } catch {
       this.mensajeError.set(
         `No se ha podido confirmar la ${operacion}. Vuelve a intentarlo.`
       );
     } finally {
+
       this.reactivandoCuentaId.set(null);
+
+      if (!this.componenteDestruido) {
+
+        await this.actualizarCuentas();
+      }
     }
   }
 
-  
+
   // El servidor vuelve a comprobar el rol y el estado antes de aplicar la baja
   puedeDarDeBaja(cuenta: CuentaSuperadmin): boolean {
-    return cuenta.rol === 'administrador' &&
-      (cuenta.estado === 'activa' || cuenta.estado === 'suspendida');
+
+    return (
+      cuenta.rol === 'administrador' &&
+      cuenta.accesoRestringido === false &&
+      cuenta.estadoActivacion === null &&
+      (
+        cuenta.estado === 'activa' ||
+        cuenta.estado === 'suspendida'
+      )
+    );
   }
 
   prepararBaja(cuenta: CuentaSuperadmin): void {
@@ -322,6 +487,7 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
 
     // Dejar abierta una sola confirmación de cambio de estado
     this.cancelarSuspension();
+    this.cerrarFormularioCancelacionActivacion();
     this.errorBaja.set('');
     this.cuentaParaBajaId.set(cuenta.id);
   }
@@ -399,24 +565,227 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       }
 
       this.cuentaParaBajaId.set(null);
-      this.mensajeGuardado.set(`Se ha dado de baja la cuenta de ${cuenta.correo}.`);
+      this.mensajeGuardado.set(`Se ha dado de baja la cuenta ${cuenta.id}.`);
     } catch {
       this.errorBaja.set(
         'No se ha podido confirmar la baja. Vuelve a intentarlo.'
       );
     } finally {
+
       this.dandoDeBaja.set(false);
+
+      if (!this.componenteDestruido) {
+
+        await this.actualizarCuentas();
+      }
     }
   }
-  
+
+
+  // Preparar la cancelación de una solicitud concreta sin acceder a sus datos privados
+  prepararCancelacionActivacion(
+    cuenta: CuentaSuperadmin
+  ): void {
+
+    if (
+      this.cargando() ||
+      this.cambiandoEstadoCuenta() ||
+      this.solicitandoBloqueo() ||
+      this.guardandoEdicion() ||
+      this.cuentaEnEdicionId() !== null ||
+      !this.puedeCancelarActivacion(cuenta) ||
+      !cuenta.solicitudId
+    ) {
+      return;
+    }
+
+    this.cancelarSuspension();
+    this.cancelarBaja();
+
+    this.motivoCancelacionActivacion.set('');
+    this.confirmaCancelacionActivacion.set(false);
+    this.errorCancelacionActivacion.set('');
+
+    this.cuentaParaCancelarActivacionId.set(cuenta.id);
+    this.solicitudParaCancelarId.set(cuenta.solicitudId);
+  }
+
+
+  // Cerrar el formulario sin ejecutar ninguna operación
+  cerrarFormularioCancelacionActivacion(): void {
+
+    if (this.cancelandoActivacion()) {
+      return;
+    }
+
+    this.cuentaParaCancelarActivacionId.set(null);
+    this.solicitudParaCancelarId.set(null);
+    this.motivoCancelacionActivacion.set('');
+    this.confirmaCancelacionActivacion.set(false);
+  }
+
+
+  // Validar la cancelación antes de trasladarla a Nest
+  cancelacionActivacionValida(
+    cuenta: CuentaSuperadmin
+  ): boolean {
+
+    const motivo =
+      this.motivoCancelacionActivacion().trim();
+
+    return (
+      !this.cargando() &&
+      !this.cambiandoEstadoCuenta() &&
+      !this.solicitandoBloqueo() &&
+      !this.guardandoEdicion() &&
+      this.cuentaEnEdicionId() === null &&
+      this.cuentaParaCancelarActivacionId() === cuenta.id &&
+      this.solicitudParaCancelarId() === cuenta.solicitudId &&
+      this.puedeCancelarActivacion(cuenta) &&
+      motivo.length > 0 &&
+      motivo.length <= 1000 &&
+      this.confirmaCancelacionActivacion()
+    );
+  }
+
+
+  // Solicitar la cancelación expresa y justificada de una activación
+  async confirmarCancelacionActivacion(
+    cuenta: CuentaSuperadmin
+  ): Promise<void> {
+
+    const solicitudId = this.solicitudParaCancelarId();
+
+    if (
+      !solicitudId ||
+      !this.cancelacionActivacionValida(cuenta)
+    ) {
+      return;
+    }
+
+    const motivo =
+      this.motivoCancelacionActivacion().trim();
+
+    this.cancelandoActivacion.set(true);
+    this.errorCancelacionActivacion.set('');
+    this.mensajeGuardado.set('');
+    this.mensajeError.set('');
+
+    // Exigir una nueva confirmación expresa si es necesario repetir la operación
+    this.confirmaCancelacionActivacion.set(false);
+
+    try {
+
+      const token =
+        await this.autenticacion.obtenerTokenAcceso();
+
+      if (!token) {
+
+        throw new Error(
+          'Tu sesión ha caducado. Vuelve a iniciar sesión.'
+        );
+      }
+
+      const respuesta = await fetch(
+
+        `${configuracionBackend.url}/cuentas/superadmin/cuentas/${encodeURIComponent(cuenta.id)}/activacion/cancelar`,
+
+        {
+          method: 'POST',
+
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+            solicitudId,
+            motivo,
+            confirmaCancelacion: true
+          }),
+
+          cache: 'no-store'
+        }
+      );
+
+      if (!respuesta.ok) {
+
+        if (respuesta.status === 409) {
+
+          throw new Error(
+            'La activación ha cambiado de estado y puede que ya no permita la cancelación.'
+          );
+        }
+
+        if (
+          respuesta.status === 401 ||
+          respuesta.status === 403
+        ) {
+
+          throw new Error(
+            'Tu sesión ya no dispone de autorización para cancelar esta activación.'
+          );
+        }
+
+        throw new Error(
+          'No se ha podido confirmar la cancelación de la activación.'
+        );
+      }
+
+      const resultado: ResultadoCancelacionActivacion =
+        await respuesta.json();
+
+      if (
+        resultado.estado !== 'cancelada' ||
+        resultado.solicitudId !== solicitudId
+      ) {
+
+        throw new Error(
+          'El servidor no ha confirmado la cancelación de esta solicitud.'
+        );
+      }
+
+      if (!this.componenteDestruido) {
+
+        this.mensajeGuardado.set(
+          `Se ha cancelado la activación de la cuenta ${cuenta.id}.`
+        );
+      }
+
+    } catch (error) {
+
+      if (!this.componenteDestruido) {
+
+        this.errorCancelacionActivacion.set(
+          error instanceof Error
+            ? error.message
+            : 'No se ha podido confirmar la cancelación.'
+        );
+      }
+
+    } finally {
+
+      this.cancelandoActivacion.set(false);
+
+      if (!this.componenteDestruido) {
+
+        this.cerrarFormularioCancelacionActivacion();
+
+        // Consultar el estado real sin recuperar localmente los datos privados de la cuenta
+        await this.actualizarCuentas();
+      }
+    }
+  }
+
   // Iniciar la edición de una única fila
   async iniciarEdicion(cuenta: CuentaSuperadmin): Promise<void> {
     if (
       this.cargando() ||
       this.solicitandoBloqueo() ||
       this.guardandoEdicion() ||
-      cuenta.estado === 'suspendida' ||
-      cuenta.estado === 'baja' ||
+      !this.puedeEditarCuenta(cuenta) ||
+      this.cambiandoEstadoCuenta() ||
+      this.cuentaParaCancelarActivacionId() !== null ||
       (this.suspendiendo() && this.cuentaParaSuspenderId() === cuenta.id) ||
       (this.dandoDeBaja() && this.cuentaParaBajaId() === cuenta.id) ||
       this.cuentaEnEdicionId() !== null
@@ -439,9 +808,9 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       // La cuenta puede haber cambiado de estado mientras se solicitaba el bloqueo.
       if (
         this.componenteDestruido ||
-        this.cuentas().some(actual =>
+        !this.cuentas().some(actual =>
           actual.id === cuenta.id &&
-          (actual.estado === 'suspendida' || actual.estado === 'baja')
+          this.puedeEditarCuenta(actual)
         )
       ) {
         if (bloqueo) {
@@ -483,7 +852,7 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
   private abrirEdicion(cuenta: CuentaSuperadmin): void {
     this.cuentaEnEdicionId.set(cuenta.id);
     this.borradorCuenta.set({
-      nombre: cuenta.nombre,
+      nombre: cuenta.nombre ?? '',
       apellidos: cuenta.apellidos ?? ''
       /* correo: cuenta.correo */
     });
@@ -520,14 +889,21 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
   */
 
   puedeGuardarEdicion(): boolean {
-    return !!this.bloqueoEdicion &&
+    const cuenta = this.cuentas().find(
+      actual => actual.id === this.cuentaEnEdicionId()
+    );
+    return !!cuenta &&
+      this.puedeEditarCuenta(cuenta) &&
+      !this.cargando() &&
+      !this.cambiandoEstadoCuenta() &&
+      !!this.bloqueoEdicion &&
       !this.guardandoEdicion() &&
       !this.previsualizando() &&
       !!this.borradorCuenta()?.nombre.trim() &&
       !(this.suspendiendo() && this.cuentaParaSuspenderId() === this.cuentaEnEdicionId()) &&
       !(this.dandoDeBaja() && this.cuentaParaBajaId() === this.cuentaEnEdicionId()) &&
-      this.hayCambios(); 
-     /* && !this.correoModificado();*/
+      this.hayCambios();
+    /* && !this.correoModificado();*/
   }
 
   async guardarEdicion(): Promise<void> {
@@ -569,7 +945,7 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
         this.mensajeError.set(
           conflicto
             ? 'Se ha perdido el bloqueo o la cuenta ha cambiado. ' +
-              'Copia tus cambios antes de cancelar y volver a pulsar Editar.'
+            'Copia tus cambios antes de cancelar y volver a pulsar Editar.'
             : error?.message ?? 'No se han podido guardar los datos.'
         );
         return;
@@ -579,9 +955,9 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
       this.cuentas.update(cuentas => cuentas.map(cuenta =>
         cuenta.id === cuentaId
           ? {
-              ...cuenta,
-              nombre,
-              apellidos: cuenta.estado === 'baja' ? null : apellidos || null
+            ...cuenta,
+            nombre,
+            apellidos: cuenta.estado === 'baja' ? null : apellidos || null
           }
           : cuenta
       ));
@@ -599,7 +975,13 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
 
       // Si se salió del panel durante la petición, liberar el bloqueo que quede pendiente
       if (this.componenteDestruido) {
+
         this.liberarBloqueoEdicion();
+
+      } else {
+
+        // Consultar el estado real de la cuenta después de intentar guardar los cambios
+        await this.actualizarCuentas();
       }
     }
   }
@@ -700,7 +1082,21 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+
     this.componenteDestruido = true;
+
+    document.removeEventListener(
+      'visibilitychange',
+      this.alCambiarVisibilidad
+    );
+
+    if (this.temporizadorActualizacionCuentas !== null) {
+
+      clearInterval(this.temporizadorActualizacionCuentas);
+
+      this.temporizadorActualizacionCuentas = null;
+    }
+
     this.detenerRenovacionBloqueo();
 
     if (!this.guardandoEdicion()) {
@@ -714,10 +1110,20 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
     const cuentaId = this.cuentaEnEdicionId();
     const borrador = this.borradorCuenta();
 
+    const cuenta = this.cuentas().find(
+      actual => actual.id === cuentaId
+    );
+
     if (
       !cuentaId ||
+      !cuenta ||
       !borrador ||
+      !this.bloqueoEdicion ||
+      !this.puedeEditarCuenta(cuenta) ||
       !this.hayCambios() ||
+      this.cargando() ||
+      this.cambiandoEstadoCuenta() ||
+      this.guardandoEdicion() ||
       this.previsualizando()
     ) {
       return;
@@ -788,7 +1194,18 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
 
 
   ngOnInit(): void {
+
+    document.addEventListener(
+      'visibilitychange',
+      this.alCambiarVisibilidad
+    );
+
     void this.actualizarCuentas();
+
+    this.temporizadorActualizacionCuentas = setInterval(
+      this.alCambiarVisibilidad,
+      this.intervaloActualizacionCuentasMs
+    );
   }
 
   // Consultar las cuentas a través de Nest.
@@ -796,54 +1213,216 @@ export class CuentasSuperadmin implements OnInit, OnDestroy {
   async actualizarCuentas(): Promise<void> {
 
     if (
+      this.componenteDestruido ||
       this.cargando() ||
       this.cambiandoEstadoCuenta() ||
       this.solicitandoBloqueo() ||
-      this.cuentaEnEdicionId() !== null
+      this.guardandoEdicion() ||
+      this.previsualizando()
     ) {
       return;
     }
 
     this.cargando.set(true);
-    this.mensajeError.set('');
+    this.errorListado.set('');
 
     try {
+
       const token =
         await this.autenticacion.obtenerTokenAcceso();
 
       if (!token) {
+
         throw new Error('No existe una sesión válida.');
       }
 
       const respuesta = await fetch(
+
         `${configuracionBackend.url}/cuentas/superadmin/listado`,
+
         {
           method: 'GET',
+
           headers: {
             Authorization: `Bearer ${token}`
           },
+
           cache: 'no-store'
         }
       );
 
       if (!respuesta.ok) {
-        throw new Error('No se ha podido consultar el listado.');
+
+        throw new Error(
+          'No se ha podido consultar el listado.'
+        );
       }
 
-      const datos: CuentaSuperadmin[] = await respuesta.json();
+      const datos: CuentaSuperadmin[] =
+        await respuesta.json();
 
-      if (!Array.isArray(datos)) {
-        throw new Error('La respuesta del servidor no es válida.');
+      if (
+        !Array.isArray(datos) ||
+        !datos.every(cuenta =>
+          cuenta !== null &&
+          typeof cuenta.id === 'string' &&
+          typeof cuenta.estado === 'string' &&
+          typeof cuenta.rol === 'string' &&
+          typeof cuenta.accesoRestringido === 'boolean' &&
+          (
+            cuenta.estadoActivacion === null ||
+            [
+              'pendiente_validacion',
+              'periodo_seguridad',
+              'en_procesamiento',
+              'con_incidencias'
+            ].includes(cuenta.estadoActivacion)
+          ) &&
+          (
+            cuenta.solicitudId === null ||
+            typeof cuenta.solicitudId === 'string'
+          ) &&
+          (
+            cuenta.nombre === null ||
+            typeof cuenta.nombre === 'string'
+          ) &&
+          (
+            cuenta.apellidos === null ||
+            typeof cuenta.apellidos === 'string'
+          ) &&
+          (
+            cuenta.correo === null ||
+            typeof cuenta.correo === 'string'
+          )
+        )
+      ) {
+
+        throw new Error(
+          'La respuesta del servidor no es válida.'
+        );
       }
 
-      this.cuentas.set(datos);
+      if (this.componenteDestruido) {
+        return;
+      }
+
+      // Ocultar también en el frontend cualquier dato personal de una cuenta restringida
+      const cuentasActualizadas = datos.map(cuenta => {
+
+        const accesoRestringido =
+          cuenta.accesoRestringido ||
+          cuenta.estadoActivacion !== null ||
+          cuenta.estado === 'finalizada' ||
+          cuenta.estado === 'finalizada_con_incidencias';
+
+        return accesoRestringido
+          ? {
+            ...cuenta,
+            accesoRestringido: true,
+            nombre: null,
+            apellidos: null,
+            correo: null
+          }
+          : cuenta;
+      });
+
+      this.cuentas.set(cuentasActualizadas);
+
+      // Cerrar una edición si la cuenta ha dejado de permitir el acceso a sus datos privados
+      const cuentaEditadaId = this.cuentaEnEdicionId();
+
+      if (cuentaEditadaId) {
+
+        const cuentaEditada = cuentasActualizadas.find(
+          cuenta => cuenta.id === cuentaEditadaId
+        );
+
+        if (
+          !cuentaEditada ||
+          !this.puedeEditarCuenta(cuentaEditada)
+        ) {
+
+          this.cancelarEdicion();
+
+          this.mensajeError.set(
+            'La cuenta ha cambiado de estado y la edición ya no está disponible.'
+          );
+        }
+      }
+
+      // Cerrar una confirmación si la suspensión ya no está permitida
+      const cuentaSuspensionId =
+        this.cuentaParaSuspenderId();
+
+      if (
+        cuentaSuspensionId &&
+        !cuentasActualizadas.some(cuenta =>
+          cuenta.id === cuentaSuspensionId &&
+          this.puedeSuspenderCuenta(cuenta)
+        )
+      ) {
+
+        this.cancelarSuspension();
+        this.motivoSuspension.set('');
+        this.errorSuspension.set('');
+      }
+
+      // Cerrar una confirmación si la baja ya no está permitida
+      const cuentaBajaId = this.cuentaParaBajaId();
+
+      if (
+        cuentaBajaId &&
+        !cuentasActualizadas.some(cuenta =>
+          cuenta.id === cuentaBajaId &&
+          this.puedeDarDeBaja(cuenta)
+        )
+      ) {
+
+        this.cancelarBaja();
+        this.errorBaja.set('');
+      }
+
+      // No reutilizar el motivo o la confirmación de una solicitud que ha cambiado
+      const cuentaCancelacionId =
+        this.cuentaParaCancelarActivacionId();
+
+      if (
+        cuentaCancelacionId &&
+        !cuentasActualizadas.some(cuenta =>
+          cuenta.id === cuentaCancelacionId &&
+          cuenta.solicitudId === this.solicitudParaCancelarId() &&
+          this.puedeCancelarActivacion(cuenta)
+        )
+      ) {
+
+        this.cerrarFormularioCancelacionActivacion();
+
+        this.errorCancelacionActivacion.set(
+          'La solicitud ha cambiado y ya no permite esta cancelación.'
+        );
+      }
 
     } catch {
-      this.mensajeError.set(
-        'No se han podido cargar las cuentas. Inténtalo de nuevo dentro de un rato.'
-      );
+
+      if (!this.componenteDestruido) {
+
+        // No conservar datos personales cuando no se ha podido verificar nuevamente su disponibilidad
+        this.cuentas.set([]);
+
+        this.cancelarEdicion();
+        this.cancelarSuspension();
+        this.cancelarBaja();
+        this.cerrarFormularioCancelacionActivacion();
+
+        this.motivoSuspension.set('');
+
+        this.errorListado.set(
+          'No se han podido consultar las cuentas. Actualiza el listado para recuperar la información.'
+        );
+      }
 
     } finally {
+
       this.cargando.set(false);
     }
   }

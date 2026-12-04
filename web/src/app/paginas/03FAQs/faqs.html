@@ -2,13 +2,71 @@
 
     <h1>Preguntas frecuentes</h1>
 
-    <p class="web-pagina__proximamente">
-        Coming soon
+    <p>
+        Resolvemos las dudas más habituales sobre el funcionamiento de Mi Despedida, la preparación de tus mensajes personales y el proceso de activación de una despedida.
     </p>
 
-    <p>
-        Apartado en preparación. Aquí se mostrarán las preguntas y las respuestas a las preguntas más habituales sobre
-        el funcionamiento de Mi Despedida.
-    </p>
+    <!-- Grupos temáticos de preguntas frecuentes -->
+    @for (grupo of grupos; track grupo.titulo; let indiceGrupo = $index) {
+
+        <section class="faq-grupo" [attr.aria-labelledby]="'faq-grupo-' + indiceGrupo">
+
+            <h2 [id]="'faq-grupo-' + indiceGrupo">
+                {{ grupo.titulo }}
+            </h2>
+
+            <div class="faq-listado">
+
+                @for (faq of grupo.preguntas; track faq.pregunta; let indicePregunta = $index) {
+
+                    <!-- Pregunta desplegable -->
+                    <details class="faq-item">
+
+                        <summary class="faq-pregunta">
+
+                            <span class="faq-pregunta__texto">
+                                {{ faq.pregunta }}
+                            </span>
+
+                            <!-- Iconos de apertura y cierre con el degradado corporativo -->
+                            <svg class="faq-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+
+                                <defs>
+                                    <linearGradient [attr.id]="'faq-degradado-' + indiceGrupo + '-' + indicePregunta" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24">
+                                        <stop offset="0%" stop-color="#59f0dd" />
+                                        <stop offset="33%" stop-color="#ffa38c" />
+                                        <stop offset="66%" stop-color="#476987" />
+                                        <stop offset="100%" stop-color="#59f0dd" />
+                                    </linearGradient>
+                                </defs>
+
+                                <g [attr.stroke]="'url(#faq-degradado-' + indiceGrupo + '-' + indicePregunta + ')'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+
+                                    <!-- Flecha hacia abajo -->
+                                    <path class="faq-icono__abrir" d="M4 8 L12 16 L20 8" />
+
+                                    <!-- Cruz de cierre -->
+                                    <path class="faq-icono__cerrar" d="M5 5 L19 19 M19 5 L5 19" />
+
+                                </g>
+
+                            </svg>
+
+                        </summary>
+
+                        <!-- Respuesta de la pregunta frecuente -->
+                        <div class="faq-respuesta">
+                            <p>{{ faq.respuesta }}</p>
+                        </div>
+
+                    </details>
+
+                }
+
+            </div>
+
+        </section>
+
+    }
 
 </section>

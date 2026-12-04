@@ -1,0 +1,154 @@
+// FAQs agrupadas según temática
+.faq-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-md);
+
+    h2 {
+        margin: 0;
+        color: var(--color-principal);
+    }
+}
+
+// Lista de FAQs
+.faq-listado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-sm);
+}
+
+// Recuadro para cada pregunta de las FAQs
+.faq-item {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-boton);
+    background: var(--color-superficie);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover,
+    &[open] {
+        border-color: var(--color-secundario);
+    }
+
+    &:hover {
+        box-shadow: 0 3px 10px rgba(37, 43, 55, 0.08);
+    }
+}
+
+// Cabecera de cada pregunta
+.faq-pregunta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-md);
+    min-height: 3.75rem;
+    padding: var(--espacio-md);
+    border-radius: var(--radio-boton);
+    list-style: none;
+    cursor: pointer;
+
+    // Eliminar el indicador desplegable del navegador
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::marker {
+        content: '';
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--color-secundario);
+        outline-offset: 3px;
+    }
+
+    &__texto {
+        flex: 1;
+        min-width: 0;
+        color: #476987;
+        font-family: var(--fuente-general);
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Iconos de despliegue y de cierre
+.faq-icono {
+    display: block;
+    flex: 0 0 1.6rem;
+    width: 1.6rem;
+    height: 1.6rem;
+
+    &__abrir {
+        display: block;
+    }
+
+    &__cerrar {
+        display: none;
+    }
+}
+
+// Cambiar flecha de despliegue por cruz cuando se abre y cierra la pregunta
+.faq-item[open] {
+    .faq-icono__abrir {
+        display: none;
+    }
+
+    .faq-icono__cerrar {
+        display: block;
+    }
+}
+
+// Texto desplegado
+.faq-respuesta {
+    padding: 0 var(--espacio-md) var(--espacio-lg);
+
+    p {
+        margin: 0;
+        padding-top: var(--espacio-md);
+        border-top: 1px solid var(--color-borde);
+        color: var(--color-principal);
+        font-size: 1.05rem;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+    }
+}
+
+
+// TABLET Y DESKTOP
+@media (min-width: 48rem) {
+    .faq-grupo {
+        gap: var(--espacio-lg);
+    }
+
+    .faq-pregunta {
+        padding: var(--espacio-lg);
+
+        &__texto {
+            font-size: 1.2rem;
+        }
+    }
+
+    .faq-icono {
+        flex-basis: 1.9rem;
+        width: 1.9rem;
+        height: 1.9rem;
+    }
+
+    .faq-respuesta {
+        padding: 0 var(--espacio-lg) var(--espacio-lg);
+
+        p {
+            font-size: var(--texto-parrafo);
+        }
+    }
+}
+
+// ACCESIBILIDAD
+@media (prefers-reduced-motion: reduce) {
+    .faq-item {
+        transition: none;
+    }
+}

@@ -1,0 +1,283 @@
+<section class="panel-pagina consultas-superadmin">
+
+    <!-- CABECERA DE LA PÁGINA -->
+    <header class="panel-pagina__bloque panel-pagina__cabecera">
+
+        <h1>
+            {{ tabla()?.titulo ?? 'Consulta de tablas' }}
+        </h1>
+
+        <p>
+            {{ tabla()?.descripcion ??
+            'Selecciona la tabla que deseas consultar.' }}
+        </p>
+
+    </header>
+
+
+    <!-- SELECCIÓN DE LA TABLA -->
+    <section class="panel-pagina__bloque">
+
+        <h2>Seleccionar tabla</h2>
+
+        <div class="consultas-superadmin__seleccion">
+
+            <label for="seleccionar-tabla-superadmin">
+                Tabla que deseas consultar
+            </label>
+
+            <select id="seleccionar-tabla-superadmin"
+                [value]="tabla()?.id ?? ''"
+                (change)="seleccionarTabla(selectorTabla.value)"
+                #selectorTabla>
+
+                <option value="" disabled>
+                    Selecciona una tabla
+                </option>
+
+                @for (opcion of tablas; track opcion.id) {
+
+                <option [value]="opcion.id">
+                    {{ opcion.titulo }}
+                </option>
+
+                }
+
+            </select>
+
+        </div>
+
+    </section>
+
+
+    @if (tabla(); as configuracion) {
+
+    <!-- CONSULTA DE REGISTROS -->
+    <section class="panel-pagina__bloque"
+        aria-labelledby="titulo-registros-superadmin">
+
+        <h2 id="titulo-registros-superadmin">
+            Registros de la tabla
+        </h2>
+
+        <p class="panel-pagina__texto-secundario">
+            Tabla: {{ configuracion.id }}
+        </p>
+
+        <p class="panel-pagina__texto-secundario">
+            Esta información es solo de lectura.
+            La consulta se actualiza automáticamente cada 30 segundos mientras la pantalla permanece visible.
+        </p>
+
+
+        <!-- BUSCADOR Y ACTUALIZACIÓN -->
+        <div class="consultas-superadmin__herramientas">
+
+            <form class="consultas-superadmin__buscador"
+                (submit)="$event.preventDefault(); aplicarFiltro()">
+
+                <label for="buscar-registros-superadmin">
+                    Buscar registros
+                </label>
+
+                <input id="buscar-registros-superadmin"
+                    type="search"
+                    maxlength="254"
+                    [value]="filtro()"
+                    [placeholder]="configuracion.ayudaBusqueda"
+                    (input)="filtro.set(campoBusqueda.value)"
+                    #campoBusqueda>
+
+                <small>
+                    {{ configuracion.ayudaBusqueda }}
+                </small>
+
+                <button type="submit"
+                    class="panel__boton"
+                    [disabled]="cargando()">
+
+                    Buscar
+
+                </button>
+
+            </form>
+
+
+            <button type="button"
+                class="panel__boton"
+                (click)="cargarRegistros(pagina())"
+                [disabled]="cargando()">
+
+                {{ cargando()
+                ? 'Actualizando...'
+                : 'Actualizar' }}
+
+            </button>
+
+        </div>
+
+
+        <!-- INFORMACIÓN SOBRE EL FILTRO APLICADO -->
+        @if (filtroAplicado()) {
+
+        <div class="consultas-superadmin__filtro">
+
+            <p>
+                <strong>Filtro aplicado:</strong>
+                {{ filtroAplicado() }}
+            </p>
+
+            <button type="button"
+                class="panel__boton"
+                (click)="quitarFiltro()"
+                [disabled]="cargando()">
+
+                Quitar filtro
+
+            </button>
+
+        </div>
+
+        }
+
+        @if (!error()) {
+
+        <p>
+            Registros encontrados:
+            <strong>{{ total() }}</strong>
+        </p>
+
+        }
+
+        @if (ultimaActualizacion(); as fecha) {
+
+        <p class="panel-pagina__texto-secundario">
+
+            Última actualización:
+            {{ fecha | date:'dd/MM/yyyy HH:mm:ss' }}
+
+        </p>
+
+        }
+
+        <!-- ESTADO DE LA CONSULTA -->
+        @if (cargando()) {
+
+        <p class="panel-pagina__mensaje" role="status">
+            Consultando registros...
+        </p>
+
+        }
+
+        <!-- TABLA DE REGISTROS AUTORIZADOS -->
+        @if (registros().length > 0) {
+
+        <div class="panel-pagina__tabla-responsive consultas-superadmin__tabla-contenedor"
+            role="region"
+            [attr.aria-label]="configuracion.titulo"
+            tabindex="0">
+
+            <table class="tabla-consulta-superadmin">
+
+                <thead>
+
+                    <tr>
+
+                        @for (columna of configuracion.columnas; track columna.campo) {
+
+                        <th scope="col">
+                            {{ columna.titulo }}
+                        </th>
+
+                        }
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for (registro of registros(); track registro.id) {
+
+                    <tr>
+
+                        @for (columna of configuracion.columnas; track columna.campo) {
+
+                        <td [attr.data-etiqueta]="columna.titulo">
+
+                            <span>
+                                {{ registro.valores[columna.campo] }}
+                            </span>
+
+                        </td>
+
+                        }
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        } @else if (!cargando() && !error()) {
+
+        <p class="panel-pagina__mensaje" role="status">
+            No se han encontrado registros.
+        </p>
+
+        }
+
+
+        <!-- PAGINACIÓN DE LOS REGISTROS -->
+        @if (total() > 0) {
+
+        <nav class="consultas-superadmin__paginacion"
+            aria-label="Paginación de registros">
+
+            <button type="button"
+                class="panel__boton"
+                (click)="cargarRegistros(pagina() - 1)"
+                [disabled]="cargando() || pagina() <= 1">
+
+                Anterior
+
+            </button>
+
+            <span>
+                Página {{ pagina() }} de {{ totalPaginas() }}
+            </span>
+
+            <button type="button"
+                class="panel__boton"
+                (click)="cargarRegistros(pagina() + 1)"
+                [disabled]="cargando() || pagina() >= totalPaginas()">
+
+                Siguiente
+
+            </button>
+
+        </nav>
+
+        }
+
+    </section>
+
+    }
+
+
+    <!-- MENSAJES DE ERROR -->
+    @if (error()) {
+
+    <p class="panel__aviso-error" role="alert">
+        {{ error() }}
+    </p>
+
+    }
+
+</section>

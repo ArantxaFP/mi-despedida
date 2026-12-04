@@ -138,12 +138,27 @@ export const routes: Routes = [
       },
 
       // Gestión exclusiva de usuarios superadministradores
-      {
-        path: 'superadministradores',
-        loadComponent: () =>
-          import('./paginas/panel/08-superadm-superadministradores/superadministradores')
-            .then(m => m.Superadministradores)
-      }
+{
+  path: 'superadministradores',
+  loadComponent: () =>
+      import('./paginas/panel/08-superadm-superadministradores/superadministradores')
+          .then(m => m.Superadministradores)
+},
+
+// Acceder inicialmente a la consulta de contactos lanzadores
+{
+  path: 'consultas',
+  redirectTo: 'consultas/lanzadores',
+  pathMatch: 'full'
+},
+
+// Consultar las tablas autorizadas mediante un componente reutilizable
+{
+  path: 'consultas/:tabla',
+  loadComponent: () =>
+      import('./paginas/panel/09-superadm-consultas/consultas-superadmin')
+          .then(m => m.ConsultasSuperadmin)
+}
 
     ]
 

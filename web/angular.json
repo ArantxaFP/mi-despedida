@@ -65,7 +65,8 @@
               "buildTarget": "web:build:production"
             },
             "development": {
-              "buildTarget": "web:build:development"
+              "buildTarget": "web:build:development",
+              "port": 4201
             }
           },
           "defaultConfiguration": "development"

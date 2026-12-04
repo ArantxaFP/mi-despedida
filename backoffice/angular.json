@@ -53,7 +53,13 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/configuracion/supabase.ts",
+                  "with": "src/app/configuracion/supabase.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -65,7 +71,8 @@
               "buildTarget": "backoffice:build:production"
             },
             "development": {
-              "buildTarget": "backoffice:build:development"
+              "buildTarget": "backoffice:build:development",
+              "port": 4200
             }
           },
           "defaultConfiguration": "development"

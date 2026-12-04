@@ -1,0 +1,244 @@
+// Hay estilos compartidos para todo el panel.
+// Aquí se definen únicamente los estilos específicos de las consultas de superadministración.
+
+.consultas-superadmin {
+
+    &__seleccion,
+    &__buscador {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+        min-width: 0;
+    }
+
+    &__seleccion select,
+    &__buscador input {
+        width: 100%;
+        min-width: 0;
+        padding: var(--espacio-sm);
+
+        border: 1px solid var(--color-boton-borde);
+        border-radius: var(--radio-campo);
+
+        background: var(--color-superficie);
+        color: var(--color-principal);
+
+        font: inherit;
+    }
+
+    &__herramientas {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-md);
+
+        margin-block: var(--espacio-md);
+    }
+
+    &__filtro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+
+        margin-block: var(--espacio-md);
+
+        overflow-wrap: anywhere;
+    }
+
+    &__tabla-contenedor {
+        max-width: 100%;
+        overflow-x: auto;
+
+        &:focus-visible {
+            outline: 3px solid var(--color-foco);
+            outline-offset: 3px;
+        }
+    }
+
+    &__paginacion {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: var(--espacio-md);
+
+        margin-top: var(--espacio-md);
+    }
+
+    small {
+        color: var(--color-secundario);
+        font-size: var(--texto-pequeno);
+    }
+}
+
+
+// -------------------------------------------------------------
+// Presentación de los registros en móvil
+// -------------------------------------------------------------
+.tabla-consulta-superadmin {
+
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+
+    // Ocultar visualmente las cabeceras manteniendo su presencia semántica
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    tbody,
+    tr {
+        display: block;
+    }
+
+    tr {
+        margin-block: var(--espacio-md);
+        padding: var(--espacio-sm);
+
+        border: 1px solid var(--color-boton-borde);
+        border-radius: var(--radio-campo);
+
+        background: var(--color-superficie);
+    }
+
+    td {
+        display: grid;
+
+        grid-template-columns:
+            minmax(6rem, 40%)
+            minmax(0, 1fr);
+
+        gap: var(--espacio-sm);
+
+        padding: var(--espacio-sm);
+
+        border-bottom: 1px solid var(--color-boton-borde);
+
+        color: var(--color-principal);
+
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    td::before {
+        content: attr(data-etiqueta);
+        font-weight: 600;
+    }
+
+    td:last-child {
+        border-bottom: 0;
+    }
+
+}
+
+
+// -------------------------------------------------------------
+// Tablet
+// -------------------------------------------------------------
+@media (min-width: 48rem) {
+
+    .consultas-superadmin {
+
+        &__herramientas {
+            flex-direction: row;
+            align-items: flex-end;
+        }
+
+        &__buscador {
+            flex: 1;
+        }
+
+        &__buscador button {
+            align-self: flex-start;
+        }
+
+        &__seleccion {
+            max-width: 35rem;
+        }
+
+        &__filtro {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+
+}
+
+
+// -------------------------------------------------------------
+// Escritorio
+// -------------------------------------------------------------
+@media (min-width: 72rem) {
+
+    .tabla-consulta-superadmin {
+
+        thead {
+            position: static;
+
+            width: auto;
+            height: auto;
+
+            overflow: visible;
+            clip-path: none;
+
+            white-space: normal;
+
+            display: table-header-group;
+        }
+
+        tbody {
+            display: table-row-group;
+        }
+
+        tr {
+            display: table-row;
+
+            margin: 0;
+            padding: 0;
+
+            border: 0;
+            border-radius: 0;
+
+            background: transparent;
+        }
+
+        th,
+        td {
+            min-width: 9rem;
+            max-width: 25rem;
+
+            padding: var(--espacio-md);
+
+            border-bottom: 1px solid var(--color-boton-borde);
+
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            color: var(--color-principal);
+            font-weight: 600;
+        }
+
+        td {
+            display: table-cell;
+        }
+
+        td::before {
+            content: none;
+        }
+
+        tbody tr:hover {
+            background: var(--color-fondo);
+        }
+    }
+
+}
+

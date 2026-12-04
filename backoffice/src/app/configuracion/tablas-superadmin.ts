@@ -1,0 +1,594 @@
+// Tipos de datos que pueden mostrarse en las consultas de superadministración
+export type TipoColumnaSuperadmin =
+    | 'texto'
+    | 'fecha'
+    | 'booleano'
+    | 'numero';
+
+
+// Configuración de una columna expresamente autorizada
+export interface ColumnaSuperadmin {
+    campo: string;
+    titulo: string;
+    tipo: TipoColumnaSuperadmin;
+}
+
+
+// Configuración de cada pantalla de consulta
+export interface TablaSuperadmin {
+    id: string;
+    titulo: string;
+    descripcion: string;
+    ayudaBusqueda: string;
+    columnas: readonly ColumnaSuperadmin[];
+}
+
+
+// Facilitar la definición de las columnas sin repetir sus propiedades
+function columna(
+    campo: string,
+    titulo: string,
+    tipo: TipoColumnaSuperadmin = 'texto'
+): ColumnaSuperadmin {
+
+    return {
+        campo,
+        titulo,
+        tipo
+    };
+}
+
+
+// -------------------------------------------------------------
+// Tablas autorizadas para consulta desde superadministración
+// -------------------------------------------------------------
+// Mostrar solo las columnas definidas en esta configuración.
+// No incorporar mensajes privados, hashes, tokens ni credenciales.
+// Las autorizaciones de acceso y las consultas a Postgre corresponden a Nest.
+
+export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
+
+    // -------------------------------------------------------------
+    // 1. Contactos lanzadores
+    // -------------------------------------------------------------
+    {
+        id: 'lanzadores',
+
+        titulo: 'Contactos lanzadores',
+
+        descripcion:
+            'Consulta las identidades de los contactos lanzadores registrados en la plataforma.',
+
+        ayudaBusqueda:
+            'Identificador, nombre, correo o identificador de usuario',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('nombre', 'Nombre'),
+
+            columna('correo', 'Correo electrónico'),
+
+            columna('usuario_id', 'Usuario vinculado'),
+
+            columna('created_at', 'Fecha de creación', 'fecha'),
+
+            columna('updated_at', 'Última modificación', 'fecha')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 2. Asignaciones de lanzadores
+    // -------------------------------------------------------------
+    {
+        id: 'asignaciones_lanzadores',
+
+        titulo: 'Asignaciones de lanzadores',
+
+        descripcion:
+            'Consulta las relaciones entre administradores y contactos lanzadores y el estado de cada asignación.',
+
+        ayudaBusqueda:
+            'Identificador, administrador, lanzador, nombre, correo o estado',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('administrador_id', 'Administrador'),
+
+            columna('lanzador_id', 'Lanzador'),
+
+            columna('lanzador_nombre', 'Nombre del lanzador'),
+
+            columna('lanzador_correo', 'Correo del lanzador'),
+
+            columna('estado', 'Estado'),
+
+            columna('fecha_invitacion', 'Fecha de invitación', 'fecha'),
+
+            columna('fecha_caducidad', 'Fecha de caducidad', 'fecha'),
+
+            columna('fecha_aceptacion', 'Fecha de aceptación', 'fecha'),
+
+            columna('fecha_revocacion', 'Fecha de revocación', 'fecha'),
+
+            columna('created_at', 'Fecha de creación', 'fecha'),
+
+            columna('updated_at', 'Última modificación', 'fecha')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 3. Invitaciones de lanzadores
+    // -------------------------------------------------------------
+    {
+        id: 'invitaciones_lanzadores',
+
+        titulo: 'Invitaciones de lanzadores',
+
+        descripcion:
+            'Consulta las invitaciones registradas sin acceder a sus credenciales de seguridad.',
+
+        ayudaBusqueda:
+            'Identificador, asignación o estado de envío',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('asignacion_id', 'Asignación'),
+
+            columna('estado_envio', 'Estado de envío'),
+
+            columna('fecha_creacion', 'Fecha de creación', 'fecha'),
+
+            columna('fecha_caducidad', 'Fecha de caducidad', 'fecha'),
+
+            columna('fecha_utilizacion', 'Fecha de utilización', 'fecha'),
+
+            columna('fecha_invalidacion', 'Fecha de invalidación', 'fecha'),
+
+            columna('intentos_verificacion', 'Intentos de verificación', 'numero')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 4. Verificaciones de invitaciones
+    // -------------------------------------------------------------
+    {
+        id: 'verificaciones_invitaciones_lanzadores',
+
+        titulo: 'Verificaciones de invitaciones',
+
+        descripcion:
+            'Consulta los procesos de verificación de las invitaciones sin acceder a los códigos ni a las credenciales.',
+
+        ayudaBusqueda:
+            'Identificador de verificación o de invitación',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('invitacion_id', 'Invitación'),
+
+            columna('intentos_fallidos', 'Intentos fallidos', 'numero'),
+
+            columna('fecha_creacion', 'Fecha de creación', 'fecha'),
+
+            columna('fecha_caducidad', 'Fecha de caducidad', 'fecha'),
+
+            columna('fecha_verificacion', 'Fecha de verificación', 'fecha'),
+
+            columna('fecha_caducidad_credencial', 'Caducidad de credencial', 'fecha'),
+
+            columna('fecha_utilizacion', 'Fecha de utilización', 'fecha'),
+
+            columna('fecha_invalidacion', 'Fecha de invalidación', 'fecha')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 5. Historial de asignaciones
+    // -------------------------------------------------------------
+    {
+        id: 'historial_asignaciones',
+
+        titulo: 'Historial de asignaciones',
+
+        descripcion:
+            'Consulta las operaciones y los cambios de estado registrados sobre las asignaciones de lanzadores.',
+
+        ayudaBusqueda:
+            'Identificador, asignación, actor, evento o estado',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('asignacion_id', 'Asignación'),
+
+            columna('actor_usuario_id', 'Actor'),
+
+            columna('evento', 'Evento'),
+
+            columna('estado_anterior', 'Estado anterior'),
+
+            columna('estado_nuevo', 'Estado nuevo'),
+
+            columna('descripcion', 'Descripción'),
+
+            columna('fecha_evento', 'Fecha del evento', 'fecha')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 6. Peticiones de activación
+    // -------------------------------------------------------------
+    {
+        id: 'solicitudes_activacion',
+
+        titulo: 'Solicitudes de activación',
+
+        descripcion:
+            'Consulta el estado y el historial de las activaciones, las intervenciones registradas y los resultados de envío sin acceder al contenido de los mensajes.',
+
+        ayudaBusqueda:
+            'Identificador, administrador, asignación, actor o estado',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('administrador_id', 'Administrador'),
+
+            columna('estado', 'Estado'),
+
+            columna('asignacion_solicitante_id', 'Asignación solicitante'),
+
+            columna('nombre_lanzador_solicitante', 'Nombre del primer lanzador'),
+
+            columna('correo_lanzador_solicitante', 'Correo del primer lanzador'),
+
+            columna('asignacion_validador_id', 'Asignación validadora'),
+
+            columna('nombre_lanzador_validador', 'Nombre del segundo lanzador'),
+
+            columna('correo_lanzador_validador', 'Correo del segundo lanzador'),
+
+            columna('solicitada_en', 'Fecha de solicitud', 'fecha'),
+
+            columna('validada_en', 'Fecha de confirmación', 'fecha'),
+
+            columna('procesar_desde', 'Fin del periodo de seguridad', 'fecha'),
+
+            columna('procesamiento_iniciado_en', 'Inicio del procesamiento', 'fecha'),
+
+            columna('cancelada_en', 'Fecha de cancelación', 'fecha'),
+
+            columna('cancelada_por_id', 'Actor de la cancelación'),
+
+            columna('cancelada_por_tipo', 'Tipo de actor'),
+
+            columna('motivo_cancelacion', 'Motivo de cancelación'),
+
+            columna('envios_detenidos_en', 'Fecha de detención', 'fecha'),
+
+            columna('envios_detenidos_por_id', 'Actor de la detención'),
+
+            columna('motivo_detencion_envios', 'Motivo de detención'),
+
+            columna('interrumpida_en', 'Fecha de interrupción', 'fecha'),
+
+            columna('tipo_interrupcion', 'Tipo de interrupción'),
+
+            columna('interrumpida_por_id', 'Actor de la interrupción'),
+
+            columna('motivo_interrupcion', 'Motivo de interrupción'),
+
+            columna('solicitud_previa_detenida_id', 'Solicitud anterior detenida'),
+
+            columna('estado_previo_detenido', 'Estado de la solicitud anterior'),
+
+            columna('finalizada_en', 'Fecha de finalización', 'fecha'),
+
+            columna(
+                'resumenEnvio.datosDisponibles',
+                'Datos operativos disponibles',
+                'booleano'
+            ),
+
+            columna(
+                'resumenEnvio.enviosDetenidos',
+                'Envíos detenidos',
+                'booleano'
+            ),
+
+            columna(
+                'resumenEnvio.mensajeGeneralRedactado',
+                'Comunicación general redactada',
+                'booleano'
+            ),
+
+            columna(
+                'resumenEnvio.totalContactosDestinatarios',
+                'Total de destinatarios',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalMensajesPersonales',
+                'Total de mensajes personales',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalContactosSinMensajePersonal',
+                'Destinatarios sin mensaje personal',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalComunicacionesEntregadas',
+                'Comunicaciones entregadas',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalMensajesGeneralesEntregados',
+                'Mensajes generales entregados',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalMensajesPersonalesEntregados',
+                'Mensajes personales entregados',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalComunicacionesFallidasDefinitivas',
+                'Comunicaciones fallidas definitivamente',
+                'numero'
+            ),
+
+            columna(
+                'resumenEnvio.totalComunicacionesSinEntregaConfirmada',
+                'Comunicaciones sin entrega confirmada',
+                'numero'
+            )
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 7. Comunicaciones del lote congelado
+    // -------------------------------------------------------------
+    {
+        id: 'comunicaciones_lote',
+
+        titulo: 'Comunicaciones de despedida',
+
+        descripcion:
+            'Consulta las comunicaciones de cada lote y su estado de entrega sin recuperar los mensajes privados.',
+
+        ayudaBusqueda:
+            'Identificador, solicitud, administrador, destinatario, correo, estado o referencia de Brevo',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('solicitud_id', 'Solicitud de activación'),
+
+            columna('destinatario_nombre', 'Destinatario'),
+
+            columna('destinatario_correo', 'Correo del destinatario'),
+
+            columna('estado_envio', 'Estado de envío'),
+
+            columna('numero_intentos', 'Número de intentos', 'numero'),
+
+            columna('referencia_proveedor', 'Referencia de Brevo'),
+
+            columna('mensajeGeneralRedactado', 'Mensaje general redactado', 'booleano'),
+
+            columna('mensajePersonalRedactado', 'Mensaje personal redactado', 'booleano'),
+
+            columna('entregaConfirmada', 'Entrega confirmada', 'booleano'),
+
+            columna(
+                'entregaMensajeGeneralConfirmada',
+                'Entrega del mensaje general confirmada',
+                'booleano'
+            ),
+
+            columna(
+                'entregaMensajePersonalConfirmada',
+                'Entrega del mensaje personal confirmada',
+                'booleano'
+            ),
+
+            columna('creado_en', 'Fecha de creación', 'fecha'),
+
+            columna('proximo_intento_en', 'Próximo intento registrado', 'fecha'),
+
+            columna('aceptado_por_brevo_en', 'Aceptación por Brevo', 'fecha'),
+
+            columna('entregado_en', 'Fecha de entrega', 'fecha'),
+
+            columna('actualizado_en', 'Última modificación', 'fecha'),
+
+            columna(
+                'resumenEnvio.enviosDetenidos',
+                'Envíos de la despedida detenidos',
+                'booleano'
+            )
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 8. Intentos de envío
+    // -------------------------------------------------------------
+    {
+        id: 'intentos_envio',
+
+        titulo: 'Intentos de envío',
+
+        descripcion:
+            'Consulta el historial individual de los intentos de envío de las comunicaciones de despedida.',
+
+        ayudaBusqueda:
+            'Identificador, comunicación, solicitud, administrador, estado o referencia de Brevo',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('comunicacion_id', 'Comunicación'),
+
+            columna('numero_intento', 'Número de intento', 'numero'),
+
+            columna('estado', 'Estado'),
+
+            columna('referencia_proveedor', 'Referencia de Brevo'),
+
+            columna('codigo_error', 'Código de error'),
+
+            columna('iniciado_en', 'Inicio del intento', 'fecha'),
+
+            columna('aceptado_por_brevo_en', 'Aceptación por Brevo', 'fecha'),
+
+            columna('entregado_en', 'Fecha de entrega', 'fecha'),
+
+            columna('finalizado_en', 'Fecha de finalización', 'fecha'),
+
+            columna('proxima_consulta_en', 'Próxima comprobación', 'fecha')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 9. Eventos de Brevo
+    // -------------------------------------------------------------
+    {
+        id: 'eventos_brevo',
+
+        titulo: 'Eventos de Brevo',
+
+        descripcion:
+            'Consulta los eventos registrados por Brevo y su vinculación con los intentos de envío.',
+
+        ayudaBusqueda:
+            'Identificador, intento, tipo de comunicación, tipo de evento o referencia de Brevo',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('tipo_comunicacion', 'Tipo de comunicación'),
+
+            columna('intento_aviso_id', 'Intento de aviso'),
+
+            columna('intento_comunicacion_id', 'Intento de comunicación'),
+
+            columna('referencia_proveedor', 'Referencia de Brevo'),
+
+            columna('tipo_evento', 'Tipo de evento'),
+
+            columna('ocurrido_en', 'Fecha del evento', 'fecha'),
+
+            columna('recibido_en', 'Fecha de recepción', 'fecha'),
+
+            columna('procesado_en', 'Fecha de procesamiento', 'fecha')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 10. Histórico de cierre de cuentas
+    // -------------------------------------------------------------
+    {
+        id: 'historico_cierre_cuentas',
+
+        titulo: 'Histórico de cierre de cuentas',
+
+        descripcion:
+            'Consulta la información histórica mínima conservada tras la eliminación de los datos de las cuentas finalizadas.',
+
+        ayudaBusqueda:
+            'Identificador, nombre, correo o estado final',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('nombre_administrador', 'Nombre del administrador'),
+
+            columna('correo_administrador', 'Correo del administrador'),
+
+            columna('nombre_lanzador_solicitante', 'Nombre del primer lanzador'),
+
+            columna('correo_lanzador_solicitante', 'Correo del primer lanzador'),
+
+            columna('nombre_lanzador_validador', 'Nombre del segundo lanzador'),
+
+            columna('correo_lanzador_validador', 'Correo del segundo lanzador'),
+
+            columna('estado_final', 'Estado final'),
+
+            columna('fecha_cierre', 'Fecha de cierre', 'fecha'),
+
+            columna('fecha_eliminacion_datos', 'Fecha de eliminación de datos', 'fecha'),
+
+            columna('retencion_legal', 'Retención legal', 'booleano')
+        ]
+    },
+
+
+    // -------------------------------------------------------------
+    // 11. Contactos destinatarios
+    // -------------------------------------------------------------
+    {
+        id: 'contactos_destinatarios',
+
+        titulo: 'Contactos destinatarios',
+
+        descripcion:
+            'Consulta los contactos destinatarios de los administradores y comprueba si disponen de un mensaje personal sin acceder a su contenido.',
+
+        ayudaBusqueda:
+            'Identificador, administrador, nombre o correo',
+
+        columnas: [
+
+            columna('id', 'Identificador'),
+
+            columna('administrador_id', 'Administrador'),
+
+            columna('nombre', 'Nombre'),
+
+            columna('correo', 'Correo electrónico'),
+
+            columna('tieneMensaje', 'Mensaje personal redactado', 'booleano'),
+
+            columna('estadoCuenta', 'Estado de la cuenta'),
+
+            columna('estadoActivacion', 'Estado de activación'),
+
+            columna('solicitudId', 'Solicitud de activación'),
+
+            columna('fecha_creacion', 'Fecha de creación', 'fecha'),
+
+            columna('fecha_actualizacion', 'Última modificación', 'fecha')
+        ]
+    }
+];

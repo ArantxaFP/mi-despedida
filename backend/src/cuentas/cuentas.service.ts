@@ -1752,7 +1752,7 @@ export class CuentasService {
             );
         }
 
-        // Las invitaciones de superadministradores siempre dirigen al backoffice publicado en Netlify, aunque se generen desde local.
+        // Las invitaciones de superadministradores dirigen al backoffice correspondiente al entorno de ejecución.
         // La URL se obtiene de la configuración privada del backend.
         const urlBackoffice = this.configService
             .getOrThrow<string>('BACKOFFICE_URL_SUPERADMIN')

@@ -1,7 +1,7 @@
 # Mi Despedida
 
 **Trabajo Final de Máster (TFM) — Universitat Oberta de Catalunya (UOC)**  
-**Entrega: PAC2 — 2 de noviembre de 2026**
+**Entrega: PAC3 — 2 de diciembre de 2026**
 
 **AVISO IMPORTANTE.** Mi Despedida es un proyecto académico en fase de desarrollo y pruebas. 
 **No es una aplicación operativa abierta al público.** No se deben introducir datos personales reales, contactos de terceros ni mensajes privados, ni confiar en esta aplicación para el envío futuro de mensajes.

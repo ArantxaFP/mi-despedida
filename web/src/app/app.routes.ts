@@ -47,6 +47,16 @@ export const routes: Routes = [
                 .then(m => m.PoliticaPrivacidad)
     },
 
+      // 06 - AVISO LEGAL
+      {
+        path: 'aviso-legal',
+        title: 'Mi Despedida | Aviso legal',
+        loadComponent: () =>
+            import('./paginas/06aviso_legal/aviso-legal')
+                .then(m => m.AvisoLegal)
+    },
+
+
     // RUTAS NO ENCONTRADAS
     {
         path: '**',

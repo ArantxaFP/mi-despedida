@@ -1,3 +1,68 @@
+<!-- SLIDER PRINCIPAL DE LA WEB COMERCIAL -->
+<section class="slider-home" aria-label="Presentación de Mi Despedida" aria-roledescription="carrusel"
+    (mouseenter)="controlarPunteroSlider(true)" (mouseleave)="controlarPunteroSlider(false)"
+    (focusin)="controlarFocoSlider()" (focusout)="salirFocoSlider($event)">
+
+    <!-- DIAPOSITIVAS DEL SLIDER DE PRESENTACIÓN-->
+    @for (diapositiva of diapositivas; track diapositiva.imagenDesktop; let indice = $index) {
+
+    <div class="slider-home__diapositiva" [class.slider-home__diapositiva--activa]="sliderActual() === indice"
+        [class.slider-home__diapositiva--entrando]="sliderActual() === indice && sliderAnterior() !== null"
+        [class.slider-home__diapositiva--saliendo]="sliderAnterior() === indice"
+        [attr.aria-hidden]="sliderActual() !== indice" role="group" aria-roledescription="diapositiva"
+        [attr.aria-label]="(indice + 1) + ' de ' + diapositivas.length">
+
+        <picture class="slider-home__imagen">
+            <source [attr.srcset]="diapositiva.imagenMobile" media="(max-width: 600px)">
+            <source [attr.srcset]="diapositiva.imagenTablet" media="(max-width: 1024px)">
+            <img [src]="diapositiva.imagenDesktop" [alt]="diapositiva.alt" loading="eager"
+                [attr.fetchpriority]="indice === 0 ? 'high' : 'low'">
+        </picture>
+
+        <div class="slider-home__contenido">
+            <p class="slider-home__texto">
+                {{ diapositiva.texto }}
+            </p>
+        </div>
+
+    </div>
+
+    }
+
+    <!-- CONTROLES DE NAVEGACIÓN DEL SLIDER -->
+    <div class="slider-home__controles">
+
+        <div class="slider-home__bullets" role="group" aria-label="Seleccionar diapositiva">
+
+            @for (diapositiva of diapositivas; track diapositiva.imagenDesktop; let indice = $index) {
+
+            <button type="button" class="slider-home__bullet"
+                [class.slider-home__bullet--activo]="sliderActual() === indice"
+                [attr.aria-current]="sliderActual() === indice ? 'true' : null"
+                [attr.aria-label]="'Ir a la diapositiva ' + (indice + 1)" (click)="seleccionarDiapositiva(indice)">
+            </button>
+
+            }
+
+        </div>
+
+        <button type="button" class="slider-home__reproduccion"
+            [attr.aria-label]="sliderPausado() ? 'Reanudar reproducción automática' : 'Pausar reproducción automática'"
+            (click)="alternarReproduccionSlider()">
+
+            @if (sliderPausado()) {
+            <span aria-hidden="true">&#9654;</span>
+            } @else {
+            <span aria-hidden="true">&#10074;&#10074;</span>
+            }
+
+        </button>
+
+    </div>
+
+</section>
+
+
 <section class="home">
 
     <!-- CABECERA WEB COMERCIAL -->
@@ -5,12 +70,8 @@
 
         <div class="home__hero-contenido">
 
-            <p class="home__etiqueta">
-                MI DESPEDIDA
-            </p>
-
-            <h1>Coming soon</h1>
-            <h2> MI DESPEDIDA - AVISO IMPORTANTE: ES UN PROYECTO ACADÉMICO EN DESARROLLO</h2>
+            <h1>MI DESPEDIDA</h1>
+            <p class="home__etiqueta">AVISO IMPORTANTE: ES UN PROYECTO ACADÉMICO EN DESARROLLO</p>
 
             <p>
                 Un espacio para preparar tus palabras de despedida, organizar tu despedida con mucho tiempo de
@@ -84,7 +145,7 @@
                 <button type="button" class="home__imagen home__imagen--ampliable"
                     [attr.aria-label]="'Ampliar imagen: ' + captura.titulo" (click)="abrirVisor('desktop', indice)">
 
-                    <img [src]="captura.src" [alt]="captura.alt" loading="lazy">
+                    <img [src]="rutaMiniatura(captura)" [alt]="captura.alt" loading="lazy">
 
                 </button>
 
@@ -144,7 +205,7 @@
                 <button type="button" class="home__imagen home__imagen--ampliable"
                     [attr.aria-label]="'Ampliar imagen: ' + captura.titulo" (click)="abrirVisor('mobile', indice)">
 
-                    <img [src]="captura.src" [alt]="captura.alt" loading="lazy">
+                    <img [src]="rutaMiniatura(captura)" [alt]="captura.alt" loading="lazy">
 
                 </button>
 
@@ -253,6 +314,34 @@
 
         </header>
 
+
+        <!-- CONTROLES DE AMPLIACIÓN DE LA IMAGEN -->
+        <div class="visor-capturas__zoom" role="group" aria-label="Controles de ampliación de imagen">
+
+            <button type="button" class="visor-capturas__zoom-boton" aria-label="Reducir imagen" title="Reducir imagen"
+                (click)="cambiarZoomVisor(-1)">
+                &minus;
+            </button>
+
+            <button type="button" class="visor-capturas__zoom-boton" aria-label="Ampliar imagen" title="Ampliar imagen"
+                (click)="cambiarZoomVisor(1)">
+                +
+            </button>
+
+            <button type="button" class="visor-capturas__zoom-boton" aria-label="Mostrar imagen a tamaño original"
+                title="Mostrar imagen a tamaño original" (click)="mostrarTamanoOriginal()">
+                100 %
+            </button>
+
+            <button type="button" class="visor-capturas__zoom-boton"
+                [class.visor-capturas__zoom-boton--activo]="anchoZoomVisor() === null"
+                [attr.aria-pressed]="anchoZoomVisor() === null" aria-label="Ajustar imagen a la pantalla"
+                title="Ajustar imagen a la pantalla" (click)="ajustarImagenVisor()">
+                Ajustar
+            </button>
+
+        </div>
+
         <!-- IMAGEN Y NAVEGACIÓN -->
         <div class="visor-capturas__principal">
 
@@ -261,13 +350,19 @@
                 &#10094;
             </button>
 
-            <div class="visor-capturas__imagen">
+            <div #zonaImagenVisor class="visor-capturas__imagen"
+                [class.visor-capturas__imagen--ampliada]="anchoZoomVisor() !== null" tabindex="0" role="region"
+                aria-label="Área de visualización de la captura">
 
-                @if (capturaActual; as captura) {
+                <div class="visor-capturas__lienzo">
 
-                <img [src]="captura.src" [alt]="captura.alt">
+                    @if (capturaActual; as captura) {
 
-                }
+                    <img #imagenVisor [src]="captura.src" [alt]="captura.alt" [style.width.px]="anchoZoomVisor()">
+
+                    }
+
+                </div>
 
             </div>
 

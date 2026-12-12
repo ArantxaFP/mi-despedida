@@ -29,7 +29,7 @@
             url('/imagenes/cabecera.jpg') center / cover no-repeat,
             #476987;*/
 
-        color: #fff;
+        color: #17212b;
         text-align: center;
 
         &-contenido {
@@ -52,6 +52,7 @@
         margin-bottom: var(--espacio-md) !important;
         font-weight: 600;
         letter-spacing: 0.15em;
+        color: rgba(255, 163, 140)
     }
 
     // SECCIONES
@@ -449,10 +450,62 @@
         }
     }
 
+    // CONTROLES DE AMPLIACIÓN DE LA IMAGEN
+    &__zoom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+
+        background: rgba(0, 0, 0, 0.15);
+    }
+
+    &__zoom-boton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 0.5rem;
+
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1;
+
+        cursor: pointer;
+
+        &:nth-child(-n+2) {
+            font-size: 1.5rem;
+        }
+
+        &:hover,
+        &--activo {
+            border-color: #59f0dd;
+            color: #59f0dd;
+            background: rgba(89, 240, 221, 0.08);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #59f0dd;
+            outline-offset: 2px;
+        }
+    }
+
     // ZONA CENTRAL
     &__principal {
         display: grid;
         grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+        grid-template-rows: minmax(0, 1fr);
         align-items: center;
         gap: 0.4rem;
 
@@ -464,20 +517,53 @@
     }
 
     // IMAGEN AMPLIADA
+    // ÁREA DE VISUALIZACIÓN Y DESPLAZAMIENTO DE LA IMAGEN
     &__imagen {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: relative;
 
         width: 100%;
         height: 100%;
         min-width: 0;
         min-height: 0;
 
-        overflow: hidden;
+        overflow: auto;
+        overscroll-behavior: contain;
+
+        scrollbar-width: thin;
+        scrollbar-color: #59f0dd #17212b;
+
+        &:focus-visible {
+            outline: 2px solid #59f0dd;
+            outline-offset: -2px;
+        }
+
+        &--ampliada {
+            .visor-capturas__lienzo {
+                width: max-content;
+                height: max-content;
+                min-width: 100%;
+                min-height: 100%;
+            }
+
+            img {
+                max-width: none;
+                max-height: none;
+            }
+        }
+    }
+
+    // FONDO PARA CENTRAR LA IMAGEN Y PERMITIR SU AMPLIACIÓN
+    &__lienzo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        height: 100%;
 
         img {
             display: block;
+            flex-shrink: 0;
 
             max-width: 100%;
             max-height: 100%;
@@ -573,5 +659,267 @@
 
     .home__imagen--ampliable:hover img {
         transform: none;
+    }
+}
+
+
+// ======================================================
+// SLIDER PRINCIPAL DE PRESENTACIÓN DE LA WEB COMERCIAL
+// ======================================================
+
+.slider-home {
+    --slider-duracion-transicion: 500ms;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    width: 100%;
+    min-height: clamp(360px, 110vw, 520px);
+
+    overflow: hidden;
+    isolation: isolate;
+    background: #19242f;
+
+    // DIAPOSITIVAS
+    &__diapositiva {
+        position: relative;
+        display: grid;
+        grid-area: 1 / 1;
+        place-items: center;
+        min-width: 0;
+        overflow: hidden;
+
+        visibility: hidden;
+        pointer-events: none;
+
+        &--activa {
+            z-index: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        &--entrando {
+            animation: slider-entrada var(--slider-duracion-transicion) ease-in-out both;
+        }
+
+        &--saliendo {
+            z-index: 2;
+            visibility: visible;
+            animation: slider-salida var(--slider-duracion-transicion) ease-in-out both;
+        }
+    }
+
+    // IMÁGENES RESPONSIVE
+    &__imagen {
+        position: absolute;
+        inset: 0;
+        display: block;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+    }
+
+    // CAPA SEMITRANSPARENTE PARA AYUDAR A VISUALIZAR EL TEXTO
+    &__diapositiva::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+
+        background: linear-gradient(to bottom,
+                rgba(15, 23, 31, 0.20),
+                rgba(15, 23, 31, 0.55) 50%,
+                rgba(15, 23, 31, 0.40));
+
+        pointer-events: none;
+    }
+
+    // TEXTO CENTRADO SOBRE LA IMAGEN
+    &__contenido {
+        position: relative;
+        z-index: 1;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        padding: 5rem 1.5rem;
+
+        text-align: center;
+        color: #ffffff;
+    }
+
+    &__texto {
+        max-width: 850px;
+        margin: 0;
+
+        font-size: clamp(1.5rem, 5vw, 2rem);
+        font-weight: 500;
+        line-height: 1.4;
+
+        text-wrap: balance;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    // CONTROLES INFERIORES DEL SLIDER
+    &__controles {
+        position: absolute;
+        z-index: 3;
+        right: 0;
+        bottom: 1rem;
+        left: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--espacio-sm);
+
+        padding-inline: var(--espacio-md);
+    }
+
+    // NAVEGACIÓN MEDIANTE BULLETS
+    &__bullets {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &__bullet {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+        padding: 0;
+
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+
+        &::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.25);
+
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        &:hover::before {
+            background: #ffffff;
+            transform: scale(1.2);
+        }
+
+        &--activo::before {
+            border-color: #59f0dd;
+            background: #59f0dd;
+            transform: scale(1.3);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #59f0dd;
+            outline-offset: 2px;
+        }
+    }
+
+    // CONTROL DE REPRODUCCIÓN AUTOMÁTICA
+    &__reproduccion {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+        padding: 0;
+
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 50%;
+
+        background: rgba(0, 0, 0, 0.25);
+        color: #ffffff;
+
+        font: inherit;
+        font-size: 0.85rem;
+
+        cursor: pointer;
+
+        &:hover {
+            border-color: #59f0dd;
+            color: #59f0dd;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #59f0dd;
+            outline-offset: 3px;
+        }
+    }
+}
+
+
+// TABLET Y PANTALLAS INTERMEDIAS
+@media (min-width: 48rem) {
+    .slider-home {
+        min-height: clamp(420px, 49vw, 500px);
+
+        &__contenido {
+            padding-inline: 3rem;
+        }
+
+        &__texto {
+            font-size: clamp(2rem, 3.5vw, 2.75rem);
+        }
+
+        &__controles {
+            bottom: 1.5rem;
+        }
+    }
+}
+
+// DESKTOP
+@media (min-width: 80rem) {
+    .slider-home {
+        min-height: clamp(500px, 40vw, 760px);
+
+        &__contenido {
+            padding-inline: 4rem;
+        }
+
+        &__texto {
+            font-size: clamp(2.5rem, 3vw, 3.5rem);
+        }
+
+        &__controles {
+            bottom: 2rem;
+        }
+    }
+}
+
+// ACCESIBILIDAD
+@media (prefers-reduced-motion: reduce) {
+    .slider-home {
+
+        &__diapositiva--entrando {
+            animation: none;
+        }
+
+        &__diapositiva--saliendo {
+            animation: none;
+            visibility: hidden;
+        }
+
+        &__bullet::before {
+            transition: none;
+        }
     }
 }

@@ -65,7 +65,79 @@
         p {
             margin: 0;
         }
+
+        &--centrada {
+            align-items: center;
+            text-align: center;
+
+            .home__acciones {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     }
+
+
+
+    // PRESENTACIÓN DE LA APLICACIÓN
+    &__presentacion {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "imagen"
+            "texto";
+        align-items: stretch;
+        gap: var(--espacio-xl);
+    }
+
+    &__presentacion-texto {
+        grid-area: texto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: var(--espacio-md);
+        min-width: 0;
+        text-align: left;
+
+        h2 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+        }
+
+        p {
+            line-height: 1.7;
+        }
+    }
+
+    &__presentacion-figura {
+        grid-area: imagen;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--espacio-sm);
+        min-width: 0;
+        margin: 0;
+
+        figcaption {
+            color: var(--color-secundario);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    }
+
+    &__presentacion-imagen {
+        display: block;
+        width: 100%;
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: var(--radio-boton);
+        }
+    }
+
 
     // CABECERA DE CADA CARRUSEL
     &__carrusel-cabecera {
@@ -301,9 +373,23 @@
 }
 
 
+// PRESENTACIÓN EN DOS COLUMNAS
+@media (min-width: 64rem) {
+    .home {
+        &__presentacion {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-areas: "texto imagen";
+            column-gap: clamp(3rem, 5vw, 6rem);
+        }
+    }
+}
+
 // DESKTOP
 @media (min-width: 80rem) {
     .home {
+        width: var(--ancho-contenido-amplio);
+        max-width: none;
+        padding-inline: 0;
 
         &__hero {
             min-height: 500px;

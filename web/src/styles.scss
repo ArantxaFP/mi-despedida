@@ -23,8 +23,9 @@
     --texto-parrafo: 1.2rem;
     --texto-lista: 1.2rem;
 
-    // CONTENEDOR
+    // CONTENEDORES
     --ancho-contenido: 1200px;
+    --ancho-contenido-amplio: min(calc(100% - 4rem), max(var(--ancho-contenido), 77%));
 
     // ESPACIADOS
     --espacio-xs: 0.5rem;
@@ -239,6 +240,15 @@ a:not(.transicion-button):not(.cabecera a) {
     }
 }
 
+
+
+// PÁGINAS INTERIORES CON CONTENIDO AMPLIO
+@media (min-width: 80rem) {
+    .web-pagina--amplia {
+        width: var(--ancho-contenido-amplio);
+        max-width: none;
+    }
+}
 
 
 // ACCESIBILIDAD

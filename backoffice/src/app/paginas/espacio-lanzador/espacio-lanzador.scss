@@ -157,7 +157,7 @@
         border-radius: 0.8rem;
         background: #dff3f1;
         color: #3e4653;
-        font: inherit;
+        font-size: 1.2rem;
         cursor: pointer;
 
         &:hover:not(:disabled) {
@@ -253,7 +253,8 @@
 
     padding-block: 0.75rem;
 
-    line-height: 1.5;
+    font-size: 1.2rem;
+    line-height: 1.6;
     cursor: pointer;
 
     input {
@@ -358,3 +359,12 @@
         padding: 1.5rem;
     }
 }
+
+
+// Ampliación del contenedor de acceso y actuación de los lanzadores en escritorio
+@media (min-width: 80rem) {
+    .tarjeta-acceso {
+        width: 77vw;
+        max-width: none;
+    }
+  }

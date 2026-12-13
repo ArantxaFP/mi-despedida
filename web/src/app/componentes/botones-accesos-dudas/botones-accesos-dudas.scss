@@ -1,0 +1,55 @@
+// CONTENEDOR DEL COMPONENTE
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    width: 100%;
+    min-width: 0;
+}
+
+.botones-accesos-dudas {
+
+    // SECCIONES CENTRADAS
+    &__seccion {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espacio-md);
+        text-align: center;
+
+        h2,
+        p {
+            margin: 0;
+        }
+    }
+
+    // BOTONES DE ACCESO Y AYUDA
+    &__acciones {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: var(--espacio-md);
+        width: 100%;
+        margin-top: var(--espacio-sm);
+    }
+
+    // NOTA INFORMATIVA
+    &__nota {
+        color: var(--color-secundario);
+        font-size: 0.9rem;
+    }
+}
+
+
+// TABLET Y ESCRITORIO
+@media (min-width: 48rem) {
+    .botones-accesos-dudas {
+
+        &__acciones {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+    }
+}

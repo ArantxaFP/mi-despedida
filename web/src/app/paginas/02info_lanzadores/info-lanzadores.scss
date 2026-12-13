@@ -1,0 +1,257 @@
+.lanzadores.web-pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-xl);
+    padding: 0;
+}
+
+.lanzadores {
+
+    // PRESENTACIÓN DE LA GUÍA
+    &__cabecera {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espacio-md);
+        text-align: center;
+
+        p {
+            max-width: 1000px;
+            line-height: 1.7;
+        }
+    }
+
+    // NAVEGACIÓN ENTRE LOS BLOQUES DE INFORMACIÓN
+    &__navegacion {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--espacio-md);
+    }
+
+    // BLOQUES DE INFORMACIÓN
+    &__bloque {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-xl);
+        min-width: 0;
+        scroll-margin-top: 6rem;
+    }
+
+    &__bloque-cabecera {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espacio-md);
+        padding: var(--espacio-xl) var(--espacio-md);
+        text-align: center;
+
+        h2 {
+            margin: 0;
+            font-size: clamp(1.7rem, 3vw, 2.5rem);
+        }
+
+        p {
+            max-width: 1000px;
+            line-height: 1.7;
+        }
+    }
+
+    // TARJETAS DE LAS FASES
+    &__fase {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-xl);
+        min-width: 0;
+    }
+
+    // TÍTULO CENTRADO DE CADA FASE
+    &__fase-titulo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espacio-xs);
+        margin: 0;
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        color: #ffa38c;
+        text-align: center;
+
+        span {
+            color: var(--color-secundario);
+            font-family: var(--fuente-general);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+    }
+
+    // DISTRIBUCIÓN DEL CONTENIDO DE CADA FASE
+    &__fase-contenido {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: var(--espacio-xl);
+        min-width: 0;
+    }
+
+    // COLUMNA DE TEXTO
+    &__fase-texto {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--espacio-md);
+        min-width: 0;
+        text-align: left;
+
+        p {
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        h4 {
+            margin: var(--espacio-sm) 0 0;
+            font-family: var(--fuente-titulos);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+    }
+
+
+    // Enlaces para visualizar las imágenes a tamaño real
+    &__fase-imagen {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+        background: none;
+        border-radius: var(--radio-boton);
+        cursor: zoom-in;
+
+        img {
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: none;
+
+            img {
+                transform: scale(1.015);
+                box-shadow: 0 4px 15px rgba(255, 163, 140, 0.4);
+            }
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--color-secundario);
+            outline-offset: 4px;
+        }
+    }
+
+    // COLUMNA DE IMAGEN
+    &__fase-figura {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--espacio-sm);
+        min-width: 0;
+        margin: 0;
+
+        img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--color-borde);
+            border-radius: var(--radio-boton);
+        }
+
+        figcaption {
+            figcaption {
+                color: var(--color-secundario);
+                font-size: 0.9rem;
+                text-align: center;
+
+                &::after {
+                    content: 'Pulsa sobre la imagen para ampliarla';
+                    display: block;
+                    margin-top: var(--espacio-xs);
+                    font-size: 0.8rem;
+                    font-style: italic;
+                }
+            }
+        }
+    }
+}
+
+
+// TABLET
+@media (min-width: 48rem) {
+    .lanzadores {
+
+        &__navegacion {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        &__fase {
+            padding: var(--espacio-xl);
+        }
+
+        &__bloque-cabecera {
+            padding-block: 3rem;
+        }
+    }
+}
+
+
+// ESCRITORIO PEQUEÑO
+@media (min-width: 64rem) {
+    .lanzadores {
+
+        &__fase-contenido {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: clamp(3rem, 5vw, 6rem);
+        }
+
+        &__fase {
+            padding: 3rem;
+        }
+    }
+}
+
+
+// ESCRITORIO
+@media (min-width: 80rem) {
+    .lanzadores.web-pagina {
+        width: 77%;
+        max-width: none;
+    }
+
+    .lanzadores {
+
+        &__fase {
+            padding: 3rem;
+            gap: 3rem;
+        }
+
+        &__bloque {
+            gap: 3rem;
+        }
+    }
+}
+
+// ACCESIBILIDAD
+@media (prefers-reduced-motion: reduce) {
+    .lanzadores__fase-imagen {
+        img {
+            transition: none;
+        }
+
+        &:hover img,
+        &:focus-visible img {
+            transform: none;
+        }
+    }
+}

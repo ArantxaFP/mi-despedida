@@ -1,6 +1,5 @@
 import { Component, ElementRef, ViewChild, HostListener, signal, afterNextRender, DestroyRef, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { enlaces } from '../../configuracion/enlaces';
+import { BotonesAccesosDudas } from '../../componentes/botones-accesos-dudas/botones-accesos-dudas';
 
 interface Captura {
     src: string;
@@ -18,15 +17,12 @@ interface Diapositiva {
 
 @Component({
     selector: 'app-home',
-    imports: [RouterLink],
+    imports: [BotonesAccesosDudas],
     templateUrl: './home.html',
     styleUrl: './home.scss'
 })
 
 export class Home {
-
-    // Acceso a la aplicación de gestión
-    readonly enlaces = enlaces;
 
     // SLIDER PRINCIPAL DE LA WEB COMERCIAL
     readonly diapositivas: Diapositiva[] = [
@@ -231,7 +227,7 @@ export class Home {
         if (!this.dialogoCapturas?.nativeElement.open) return;
 
         if (this.anchoZoomVisor() !== null &&
-        this.zonaImagenVisor?.nativeElement.contains(evento.target as Node)) return;
+            this.zonaImagenVisor?.nativeElement.contains(evento.target as Node)) return;
 
         if (evento.key === 'ArrowLeft') {
             evento.preventDefault();

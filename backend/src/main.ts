@@ -10,12 +10,13 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
 
-  // Permitir peticiones desde el backoffice en desarrollo y en prod
+  // Permitir peticiones desde el backoffice en desarrollo y en prod y desde la web comercial
   app.enableCors({
     origin: [
       'http://localhost:4200',
       'http://localhost:4201',
-      'https://gestion-mi-despedida.netlify.app'
+      'https://gestion-mi-despedida.netlify.app',
+      'https://mi-despedida.netlify.app'
     ],
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-lanzador-session']

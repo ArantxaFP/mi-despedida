@@ -6,6 +6,10 @@ const urlBackoffice = esLocal
     ? 'http://localhost:4200'
     : 'https://gestion-mi-despedida.netlify.app';
 
+const urlBackend = esLocal
+    ? 'http://localhost:3000'
+    : 'https://mi-despedida-backend.onrender.com';
+
 export const enlaces = {
 
     // BACKOFFICE
@@ -18,6 +22,9 @@ export const enlaces = {
     // WEB COMERCIAL
     politicaPrivacidad: '/politica-de-privacidad',
     preguntasFrecuentes: '/faq',
-    contacto: '/contacto'
+    contacto: '/contacto',
+
+    // ENDPOINTS DEL BACKEND
+    contactoApi: `${urlBackend}/contacto`
 
 };

@@ -1,0 +1,27 @@
+<!-- VERIFICACIÓN DE SEGURIDAD MEDIANTE CLOUDFLARE TURNSTILE -->
+<div class="turnstile">
+
+    <div #contenedorTurnstile class="turnstile__contenedor"></div>
+
+    @if (cargando()) {
+
+    <p class="turnstile__nota" role="status">
+        Cargando la verificación de seguridad...
+    </p>
+
+    }
+
+    @if (error()) {
+
+    <p class="turnstile__error" role="alert">
+        No se ha podido completar la verificación de seguridad.
+        Vuelve a intentarlo de nuevo.
+    </p>
+
+    <button type="button" class="transicion-button" (click)="reiniciar()">
+        Reintentar verificación
+    </button>
+
+    }
+
+</div>

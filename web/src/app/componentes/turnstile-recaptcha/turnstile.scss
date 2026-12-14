@@ -1,0 +1,39 @@
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.turnstile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-md);
+    width: 100%;
+    min-width: 0;
+
+    // CONTENEDOR DEL WIDGET DE VERIFICACIÓN
+    &__contenedor {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        max-width: 600px;
+    }
+
+    // MENSAJE INFORMATIVO DURANTE LA CARGA
+    &__nota {
+        margin: 0;
+        color: var(--color-secundario);
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    // MENSAJE DE ERROR DE LA VERIFICACIÓN
+    &__error {
+        margin: 0;
+        color: #a43b48;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+}

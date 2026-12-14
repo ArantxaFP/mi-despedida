@@ -1,0 +1,248 @@
+.contacto {
+
+    // PRESENTACIÓN DEL FORMULARIO
+    &__cabecera {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espacio-md);
+        text-align: center;
+
+        p {
+            max-width: 850px;
+            line-height: 1.7;
+        }
+    }
+
+    // FORMULARIO DE CONTACTO
+    &__formulario {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-lg);
+        width: 100%;
+        max-width: 850px;
+        min-width: 0;
+        margin: var(--espacio-xl) auto 0;
+    }
+
+    // CAMPOS DEL FORMULARIO
+    &__campo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+        width: 100%;
+        min-width: 0;
+
+        label {
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        input:not([type="checkbox"]),
+        select,
+        textarea {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            min-height: 3.25rem;
+            padding: 0.85rem 1rem;
+
+            border: 1px solid var(--color-secundario);
+            border-radius: var(--radio-boton);
+            background: var(--color-superficie);
+            color: var(--color-principal);
+
+            font: inherit;
+            font-size: 1rem;
+            line-height: 1.6;
+
+            &::placeholder {
+                color: var(--color-secundario);
+                opacity: 1;
+            }
+
+            &:focus {
+                border-color: var(--color-destacado);
+                outline: 2px solid var(--color-destacado);
+                outline-offset: 2px;
+            }
+
+            &[aria-invalid="true"] {
+                border-color: #a43b48;
+            }
+        }
+
+        textarea {
+            min-height: 180px;
+            resize: vertical;
+        }
+
+        select {
+            cursor: pointer;
+        }
+    }
+
+    // DISTRIBUCIÓN DE CORREO ELECTRÓNICO Y TELÉFONO
+    &__columnas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--espacio-lg);
+    }
+
+    // INDICACIONES Y CONTADOR DE CARACTERES
+    &__nota,
+    &__contador {
+        color: var(--color-secundario);
+        font-size: 0.9rem;
+    }
+
+    &__contador {
+        text-align: right;
+    }
+
+    // MENSAJES DE VALIDACIÓN
+    &__error {
+        color: #a43b48;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    // AVISO PARA SOLICITUDES URGENTES
+    &__aviso-urgente {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+        padding: var(--espacio-lg);
+
+        border-left: 4px solid #ffa38c;
+        border-radius: var(--radio-boton);
+        background: #fff0eb;
+
+        strong {
+            font-size: 1.1rem;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+    }
+
+    // ACEPTACIÓN DE LA POLÍTICA DE PRIVACIDAD
+    &__privacidad {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--espacio-sm);
+
+        input {
+            flex: 0 0 auto;
+            width: 1.25rem;
+            height: 1.25rem;
+            margin: 0.25rem 0 0;
+            accent-color: var(--color-secundario);
+            cursor: pointer;
+        }
+
+        label {
+            font-size: 1rem;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: var(--espacio-xs);
+            color: var(--color-secundario);
+            font-size: 0.9rem;
+        }
+    }
+
+    // VERIFICACIÓN DE SEGURIDAD MEDIANTE CLOUDFLARE TURNSTILE
+    &__turnstile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espacio-sm);
+        width: 100%;
+        min-width: 0;
+        text-align: center;
+    }
+
+    // BOTÓN DE ENVÍO
+    &__acciones {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+
+        button {
+            width: 100%;
+
+            &:disabled {
+                opacity: 0.6;
+                cursor: wait;
+                box-shadow: none;
+
+                &::after {
+                    animation: none;
+                    transform: translateY(100%);
+                }
+            }
+        }
+    }
+
+    // RESULTADO DEL FORMULARIO
+    &__resultado {
+        padding: var(--espacio-md);
+        border-radius: var(--radio-boton);
+        background: var(--color-fondo);
+        font-size: 1rem;
+        text-align: center;
+
+        &--error {
+            background: #fff0eb;
+            color: #a43b48;
+        }
+
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+
+        strong {
+            font-size: 1.2rem;
+        }
+
+        p {
+            margin: 0;
+            font-size: 1rem;
+        }
+    }
+}
+
+
+// TABLET
+@media (min-width: 48rem) {
+    .contacto {
+
+        &__columnas {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        &__acciones {
+            button {
+                width: auto;
+                min-width: 200px;
+            }
+        }
+    }
+}
+
+
+// ESCRITORIO
+@media (min-width: 80rem) {
+    .contacto {
+
+        &__formulario {
+            gap: var(--espacio-xl);
+        }
+    }
+}

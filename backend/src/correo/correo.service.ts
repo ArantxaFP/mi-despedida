@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger, ServiceUnavailableException, BadGatewayException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BrevoClient, BrevoError, BrevoTimeoutError } from '@getbrevo/brevo';
 import { BREVO_TIMEOUT_ENVIO_SEGUNDOS, BREVO_TIMEOUT_CONSULTA_SEGUNDOS, BREVO_MAX_REINTENTOS_SDK, BREVO_TIEMPO_MINIMO_CONSULTA_MS } from '../configuracion/tiempos-brevo';
@@ -80,6 +80,16 @@ export type DatosEnvioComunicacionDespedida = {
     informacionCeremonia: string | null;
 };
 
+// Datos de una consulta recibida desde el formulario de contacto general
+export type DatosEnvioContacto = {
+    nombre: string;
+    email: string;
+    telefono: string;
+    asunto: string;
+    mensaje: string;
+    correoDestinatario: string;
+    urgente: boolean;
+};
 
 @Injectable()
 export class CorreoService {
@@ -123,6 +133,145 @@ export class CorreoService {
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
     }
+
+
+    // --------------------------------------------------
+    // Enviar una consulta del formulario de contacto
+    // --------------------------------------------------
+    // La aceptación del correo por Brevo no supone una confirmación de entrega.
+    // No registrar datos personales ni el contenido de la consulta en los logs.
+    async enviarFormularioContacto(datos: DatosEnvioContacto): Promise<string> {
+
+        const asunto = datos.urgente
+            ? `Mi despedida - URGENTE - ${datos.asunto}`
+            : `Mi despedida - Contacto - ${datos.asunto}`;
+
+        const nombreSeguro = this.escaparHtml(datos.nombre);
+        const emailSeguro = this.escaparHtml(datos.email);
+        const telefonoSeguro = this.escaparHtml(datos.telefono || 'No facilitado');
+        const asuntoSeguro = this.escaparHtml(datos.asunto);
+        const mensajeSeguro = this.escaparHtml(datos.mensaje).replace(/\r\n|\r|\n/g, '<br>');
+
+        const avisoUrgente = datos.urgente
+            ? `<p style="padding:16px;background-color:#fff0eb;border-left:4px solid #ffa38c;">
+            <strong>ATENCIÓN: Solicitud urgente para frenar un envío.</strong>
+            Esta consulta requiere revisión prioritaria por parte de superadministración.
+            Su recepción no modifica automáticamente ninguna activación.
+           </p>`
+            : '';
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>${asuntoSeguro}</title>
+        </head>
+        <body style="margin:0;padding:24px 12px;background-color:#f5f7fa;font-family:Arial,Helvetica,sans-serif;color:#273244;font-size:15px;line-height:1.7;">
+            <div style="max-width:600px;margin:0 auto;padding:32px 28px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;">
+
+                <h1 style="margin:0 0 24px;color:#071d49;font-size:24px;">Mi despedida</h1>
+                <h2 style="color:#071d49;font-size:20px;">Nueva consulta de contacto</h2>
+
+                ${avisoUrgente}
+
+                <p><strong>Asunto:</strong> ${asuntoSeguro}</p>
+                <p><strong>Nombre y apellidos:</strong> ${nombreSeguro}</p>
+                <p><strong>Correo electrónico:</strong> ${emailSeguro}</p>
+                <p><strong>Teléfono de contacto:</strong> ${telefonoSeguro}</p>
+
+                <hr style="border:0;border-top:1px solid #e5e7eb;margin:28px 0;">
+
+                <h2 style="color:#071d49;font-size:18px;">Mensaje</h2>
+                <p>${mensajeSeguro}</p>
+
+                <hr style="border:0;border-top:1px solid #e5e7eb;margin:28px 0;">
+
+                <p style="font-size:13px;color:#667085;">
+                    La persona que ha enviado esta consulta ha aceptado la política de privacidad
+                    y ha superado la verificación de seguridad del formulario.
+                </p>
+
+                <p style="font-size:13px;color:#667085;">
+                    Los datos han sido facilitados por la persona remitente.
+                    Su identidad y la titularidad del correo electrónico no han sido verificadas.
+                </p>
+
+                <p style="font-size:13px;color:#667085;">
+                    Puedes responder directamente a este correo para contactar con la persona remitente.
+                </p>
+
+            </div>
+        </body>
+        </html>
+    `;
+
+        const textContent = [
+            'Mi despedida - Nueva consulta de contacto',
+            ...(datos.urgente ? [
+                'ATENCIÓN: Solicitud urgente para frenar un envío.',
+                'Esta consulta no modifica automáticamente ninguna activación.'
+            ] : []),
+            `Asunto: ${datos.asunto}`,
+            `Nombre y apellidos: ${datos.nombre}`,
+            `Correo electrónico: ${datos.email}`,
+            `Teléfono de contacto: ${datos.telefono || 'No facilitado'}`,
+            `Mensaje:\n${datos.mensaje}`,
+            'La persona remitente ha aceptado la política de privacidad y ha superado la verificación de seguridad.',
+            'Su identidad y la titularidad de su correo electrónico no han sido verificadas.'
+        ].join('\n\n');
+
+        try {
+            const resultado = await this.brevo.transactionalEmails.sendTransacEmail({
+                sender: {
+                    name: this.remitenteNombre,
+                    email: this.remitenteEmail
+                },
+                to: [{
+                    email: datos.correoDestinatario
+                }],
+                replyTo: {
+                    email: datos.email
+                },
+                subject: asunto,
+                htmlContent,
+                textContent,
+                tags: [
+                    'formulario-contacto',
+                    datos.urgente ? 'contacto-urgente' : 'contacto-general'
+                ]
+            }, {
+                timeoutInSeconds: BREVO_TIMEOUT_ENVIO_SEGUNDOS,
+                maxRetries: 0
+            });
+
+            if (typeof resultado.messageId !== 'string' || !resultado.messageId.trim()) {
+                throw new ErrorEnvioAvisoActivacion(
+                    'resultado_incierto',
+                    'BREVO_SIN_REFERENCIA'
+                );
+            }
+
+            return resultado.messageId;
+
+        } catch (error) {
+
+            // Diferenciar un rechazo confirmado de un resultado de envío incierto
+            const errorClasificado = this.clasificarErrorEnvioAvisoActivacion(error);
+
+            this.logger.warn(
+                `Formulario de contacto. Resultado: ${errorClasificado.tipo}. Código: ${errorClasificado.codigoError}.`
+            );
+
+            if (errorClasificado.tipo === 'fallo_confirmado') {
+                throw new ServiceUnavailableException('No se ha podido solicitar el envío de la consulta.');
+            }
+
+            throw new BadGatewayException('No se ha podido confirmar el envío de la consulta.');
+        }
+    }
+
 
     // --------------------------------------------------
     // 1. Enviar una invitación para actuar como lanzador

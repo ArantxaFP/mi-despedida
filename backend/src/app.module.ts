@@ -15,6 +15,8 @@ import { isIP } from 'node:net';
 import { ComunicacionesDespedidaModule } from './comunicaciones-despedida/comunicaciones-despedida.module';
 import { TareasProgramadasModule } from './tareas-programadas/tareas-programadas.module';
 import { RetencionDatosModule } from './retencion-datos-historico/retencion-datos.module';
+import { TurnstileModule } from './turnstile-recaptcha/turnstile.module';
+import { ContactoGeneralModule } from './contacto-general/contacto-general.module';
 
 @Module({
   imports: [
@@ -56,7 +58,9 @@ import { RetencionDatosModule } from './retencion-datos-historico/retencion-dato
     CuentasModule,
     ContactosDestinatariosModule,
     AvisosActivacionDespedidaModule,
-    ComunicacionesDespedidaModule
+    ComunicacionesDespedidaModule,
+    TurnstileModule,
+    ContactoGeneralModule
   ],
   controllers: [AppController],
   providers: [AppService]

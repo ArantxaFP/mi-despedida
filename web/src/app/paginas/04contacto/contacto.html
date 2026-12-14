@@ -1,13 +1,230 @@
-<section class="web-pagina web-tarjeta">
+<!-- CABECERA DE LA PÁGINA DE CONTACTO -->
+<header class="web-hero">
 
-    <h1>Contacto</h1>
+    <picture class="web-hero__imagen">
+        <source media="(max-width: 37.5rem)" srcset="/imagenes/img_hero_contacto_cielo_ocaso_mob.webp">
+        <source media="(max-width: 64rem)" srcset="/imagenes/img_hero_contacto_cielo_ocaso_desk.webp">
+        <img src="/imagenes/img_hero_contacto_cielo_ocaso.webp" alt="Cielo iluminado por la puesta de sol"
+            loading="eager" fetchpriority="high">
+    </picture>
 
-    <p class="web-pagina__proximamente">
-        Coming soon
-    </p>
+    <div class="web-hero__contenido">
+        <h1 id="titulo-contacto" class="web-hero__titulo">
+            Formulario de contacto
+        </h1>
+    </div>
 
-    <p>
-        Aquí se mostrará el formulario de contacto para que puedas enviar tus consultas.
-    </p>
+</header>
+
+<section class="web-pagina web-tarjeta contacto" aria-labelledby="titulo-contacto">
+
+    <!-- PRESENTACIÓN -->
+    <header class="contacto__cabecera">
+
+        <h2>¿En qué podemos ayudarte?</h2>
+
+        <p>
+            Si tienes alguna duda sobre la aplicación Mi Despedida o estarías interesado en comprar el servicio que
+            ofrece esta aplicación,
+            puedes ponerte en contacto con nosotros a través del siguiente formulario.
+        </p>
+
+    </header>
+
+    <!-- FORMULARIO DE CONTACTO -->
+    <form class="contacto__formulario" [formGroup]="formulario" (ngSubmit)="enviar()" [attr.aria-busy]="enviando()">
+
+        <p class="contacto__nota">
+            Los campos marcados con * son obligatorios.
+        </p>
+
+        <!-- NOMBRE Y APELLIDOS -->
+        <div class="contacto__campo">
+
+            <label for="nombre">Nombre y apellidos *</label>
+
+            <input id="nombre" type="text" formControlName="nombre" autocomplete="name" maxlength="150" required
+                placeholder="Introduce tu nombre y apellidos" [attr.aria-invalid]="campoInvalido('nombre')"
+                [attr.aria-describedby]="campoInvalido('nombre') ? 'error-nombre' : null">
+
+            @if (campoInvalido('nombre')) {
+            <small id="error-nombre" class="contacto__error">
+                Introduce tu nombre y apellidos.
+            </small>
+            }
+
+        </div>
+
+        <!-- DATOS DE CONTACTO -->
+        <div class="contacto__columnas">
+
+            <div class="contacto__campo">
+
+                <label for="email">Correo electrónico *</label>
+
+                <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="254" required
+                    placeholder="correo@ejemplo.com" [attr.aria-invalid]="campoInvalido('email')"
+                    [attr.aria-describedby]="campoInvalido('email') ? 'error-email' : null">
+
+                @if (campoInvalido('email')) {
+                <small id="error-email" class="contacto__error">
+                    Introduce una dirección de correo electrónico válida.
+                </small>
+                }
+
+            </div>
+
+            <div class="contacto__campo">
+
+                <label for="telefono">Teléfono de contacto</label>
+
+                <input id="telefono" type="tel" formControlName="telefono" autocomplete="tel" maxlength="30"
+                    placeholder="Opcional">
+
+            </div>
+
+        </div>
+
+        <!-- ASUNTO DE LA CONSULTA -->
+        <div class="contacto__campo">
+
+            <label for="asunto">Asunto *</label>
+
+            <select id="asunto" formControlName="asunto" required [attr.aria-invalid]="campoInvalido('asunto')"
+                [attr.aria-describedby]="campoInvalido('asunto') ? 'error-asunto' : null">
+
+                <option value="" disabled>Selecciona el motivo de tu consulta</option>
+                <option value="informacion_general">Información general</option>
+                <option value="soporte_lanzadores">Soporte para lanzadores</option>
+                <option value="soporte_usuario">Soporte para usuario</option>
+                <option value="urgente_frenar_envio">Urgente: frenar envío</option>
+
+            </select>
+
+            @if (campoInvalido('asunto')) {
+            <small id="error-asunto" class="contacto__error">
+                Selecciona el motivo de tu consulta.
+            </small>
+            }
+
+        </div>
+
+        <!-- AVISO PARA CONSULTAS URGENTES -->
+        @if (formulario.controls.asunto.value === 'urgente_frenar_envio') {
+
+        <div class="contacto__aviso-urgente" role="status">
+
+            <strong>Solicitud urgente para frenar un envío</strong>
+
+            <p>
+                Facilita la información necesaria para que podamos identificar la incidencia.
+                No incluyas contraseñas ni códigos de acceso.
+            </p>
+
+            <p>
+                El envío de este formulario no detiene automáticamente una despedida en curso.
+                Si puedes acceder a tu cuenta y la activación todavía permite su cancelación,
+                utiliza la opción correspondiente del panel de gestión.
+            </p>
+
+        </div>
+
+        }
+
+        <!-- MENSAJE -->
+        <div class="contacto__campo">
+
+            <label for="mensaje">Mensaje *</label>
+
+            <textarea id="mensaje" formControlName="mensaje" rows="7" maxlength="500" required
+                placeholder="Escribe aquí tu consulta..." [attr.aria-invalid]="campoInvalido('mensaje')"
+                [attr.aria-describedby]="campoInvalido('mensaje') ? 'contador-mensaje error-mensaje' : 'contador-mensaje'"></textarea>
+
+            <small id="contador-mensaje" class="contacto__contador">
+                {{ formulario.controls.mensaje.value.length }} de 500 caracteres
+            </small>
+
+            @if (campoInvalido('mensaje')) {
+            <small id="error-mensaje" class="contacto__error">
+                Introduce un mensaje de entre 1 y 500 caracteres.
+            </small>
+            }
+
+        </div>
+
+        <!-- POLÍTICA DE PRIVACIDAD Y TRATAMIENTO DE DATOS -->
+        <div class="contacto__campo">
+
+            <div class="contacto__privacidad">
+
+                <input id="privacidad" type="checkbox" formControlName="privacidad" required
+                    [attr.aria-invalid]="campoInvalido('privacidad')"
+                    [attr.aria-describedby]="campoInvalido('privacidad') ? 'error-privacidad' : null">
+
+                <div>
+                    <label for="privacidad">
+                        He leído y acepto la política de privacidad y el tratamiento
+                        de mis datos personales para gestionar esta consulta. *
+                    </label>
+
+                    <a [routerLink]="enlaces.politicaPrivacidad" target="_blank" rel="noopener noreferrer">
+                        Consultar la política de privacidad
+                        (en pestaña nueva)
+                    </a>
+                </div>
+
+            </div>
+
+            @if (campoInvalido('privacidad')) {
+            <small id="error-privacidad" class="contacto__error">
+                Debes aceptar la política de privacidad para continuar.
+            </small>
+            }
+
+        </div>
+
+        <!-- VERIFICACIÓN DE SEGURIDAD MEDIANTE CLOUDFLARE TURNSTILE -->
+        <div class="contacto__turnstile">
+
+            <app-turnstile accion="enviar_contacto" (tokenChange)="actualizarTokenTurnstile($event)">
+            </app-turnstile>
+
+            @if (intentoEnvio() && !turnstileToken()) {
+            <small class="contacto__error" role="status">
+                Debes completar la verificación de seguridad.
+            </small>
+            }
+
+        </div>
+
+        <!-- BOTÓN DE ENVÍO -->
+        <div class="contacto__acciones">
+
+            <button type="submit" class="transicion-button" [disabled]="enviando()">
+
+                @if (enviando()) {
+                Enviando consulta...
+                } @else {
+                Enviar
+                }
+
+            </button>
+
+        </div>
+
+        <!-- RESULTADO DEL FORMULARIO -->
+        @if (mensajeFormulario()) {
+        <div class="contacto__resultado" [class.contacto__resultado--error]="errorEnvio()" role="status">
+
+            @if (!errorEnvio()) {
+            <strong>Formulario enviado correctamente</strong>
+            }
+
+            <p>{{ mensajeFormulario() }}</p>
+
+        </div>
+        }
+
+    </form>
 
 </section>

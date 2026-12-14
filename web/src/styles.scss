@@ -316,3 +316,101 @@ a:not(.transicion-button):not(.cabecera a) {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+
+// IMÁGENES DE CABECERA DE LAS PÁGINAS DE INFO PARA LANZADORES Y DE CONTACTO
+.web-hero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: clamp(360px, 110vw, 520px);
+    overflow: hidden;
+    isolation: isolate;
+    background: #19242f;
+
+    // IMÁGENES RESPONSIVE
+    &__imagen {
+        position: absolute;
+        inset: 0;
+        display: block;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center bottom;
+        }
+    }
+
+    // CAPA SEMITRANSPARENTE PARA AYUDAR A VISUALIZAR EL TEXTO
+    &::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+        background: linear-gradient(to bottom,
+                rgba(15, 23, 31, 0.20),
+                rgba(15, 23, 31, 0.55) 50%,
+                rgba(15, 23, 31, 0.40));
+        pointer-events: none;
+    }
+
+    // CONTENIDO CENTRADO SOBRE LA IMAGEN
+    &__contenido {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 5rem 1.5rem;
+        text-align: center;
+        color: #ffffff;
+    }
+
+    // TÍTULO PRINCIPAL DE LA PÁGINA
+    &__titulo {
+        max-width: 850px;
+        margin: 0;
+        font-family: var(--fuente-general);
+        font-size: clamp(1.5rem, 5vw, 2rem);
+        font-weight: 500;
+        line-height: 1.4;
+        text-wrap: balance;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+}
+
+
+// TABLET Y PANTALLAS INTERMEDIAS
+@media (min-width: 48rem) {
+    .web-hero {
+        min-height: clamp(420px, 49vw, 500px);
+
+        &__contenido {
+            padding-inline: 3rem;
+        }
+
+        &__titulo {
+            font-size: clamp(2rem, 3.5vw, 2.75rem);
+        }
+    }
+}
+
+
+// ESCRITORIO
+@media (min-width: 80rem) {
+    .web-hero {
+        min-height: clamp(500px, 40vw, 760px);
+
+        &__contenido {
+            padding-inline: 4rem;
+        }
+
+        &__titulo {
+            font-size: clamp(2.5rem, 3vw, 3.5rem);
+        }
+    }
+}

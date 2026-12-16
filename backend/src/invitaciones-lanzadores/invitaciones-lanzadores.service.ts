@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { bloquearCuentas } from '../cuentas/bloqueo-cuentas';
+import { prepararVinculacionLanzador } from '../cuentas/vinculacion-lanzadores';
 import type { Prisma } from '../generated/prisma/client';
 import { obtenerActivacionEnCurso } from '../cuentas/acceso-privado-cuentas';
 import { CorreoService } from '../correo/correo.service';
@@ -84,9 +85,13 @@ export class InvitacionesLanzadoresService {
     ): Promise<boolean> {
         const [vinculo] = await tx.$queryRaw<Array<{
             administrador_id: string;
-            usuario_id: string | null;
+            lanzador_id: string;
+            correo: string;
         }>>`
-            SELECT a.administrador_id, l.usuario_id
+            SELECT
+                a.administrador_id,
+                l.id AS lanzador_id,
+                l.correo
             FROM public.invitaciones_lanzadores AS i
             JOIN public.asignaciones_lanzadores AS a ON a.id = i.asignacion_id
             JOIN public.lanzadores AS l ON l.id = a.lanzador_id
@@ -97,10 +102,26 @@ export class InvitacionesLanzadoresService {
             return false;
         }
 
+        // Comprobar si el destinatario de la invitación dispone de una identidad verificada
+        const vinculacion =
+            await prepararVinculacionLanzador(
+                tx,
+                vinculo.correo,
+                vinculo.administrador_id
+            );
+
+        if (
+            !vinculacion.lanzador ||
+            vinculacion.lanzador.id !== vinculo.lanzador_id ||
+            vinculacion.usuarioId === vinculo.administrador_id
+        ) {
+            return false;
+        }
+
         const { titularActiva, estadoLanzador } = await bloquearCuentas(
             tx,
             vinculo.administrador_id,
-            vinculo.usuario_id
+            vinculacion.usuarioId
         );
 
 

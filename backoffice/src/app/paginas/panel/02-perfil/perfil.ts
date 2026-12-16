@@ -424,7 +424,8 @@ export class Perfil implements OnInit, OnDestroy {
 
             this.mensaje.set(
                 'Solicitud enviada. Revisa los correos de verificación ' +
-                'y sigue las instrucciones para confirmar el cambio.'
+                'y sigue las instrucciones para confirmar el cambio. ' +
+                'Hasta que se complete la verificación, se mantendrá tu correo actual.'
             );
 
         } catch {

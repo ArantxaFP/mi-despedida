@@ -56,7 +56,10 @@
 
         <p class="lanzadores__advertencia" role="status">
             Tu cuenta todavía no dispone de los lanzadores necesarios. <br>
-            Invita por lo menos a dos personas distintas y comprueba que hayan aceptado su invitación.
+            Invita por lo menos a dos personas distintas y comprueba que hayan aceptado su invitación y que se mantenga
+            vigente.
+            Si no dispones de ellas, invita a otras personas de confianza.
+            No hay un límite máximo de personas a las que puedas invitar como lanzadoras de tu despedida.
         </p>
 
         } @else {
@@ -222,16 +225,17 @@
                                 </button>
                                 }
 
-                                @if (lanzador.estado === 'aceptada' &&
-                                lanzador.habilitada) {
+                                @if (lanzador.estado === 'aceptada') {
 
-                                <button type="button" (click)="abrirRevocacion(lanzador)">
+                                <button type="button" [disabled]="modificandoAsignacion()"
+                                    (click)="abrirRevocacion(lanzador)">
                                     Revocar
                                 </button>
+
                                 }
 
-                                <button type="button" disabled title="Pendiente de conexión con el backend">
-                                    Eliminar
+                                <button type="button" disabled>
+                                    Eliminar lanzador
                                 </button>
 
                             </div>
@@ -288,11 +292,12 @@
 
                     }
 
-                    @if (lanzador.estado === 'aceptada' &&
-                    lanzador.habilitada) {
-                    <button type="button" (click)="abrirRevocacion(lanzador)">
+                    @if (lanzador.estado === 'aceptada') {
+
+                    <button type="button" [disabled]="modificandoAsignacion()" (click)="abrirRevocacion(lanzador)">
                         Revocar autorización
                     </button>
+
                     }
 
                     <button type="button" disabled>

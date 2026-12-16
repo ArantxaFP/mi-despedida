@@ -566,6 +566,16 @@ export class CuentasController {
         return this.cuentasService.obtenerDatosPerfil(autorizacion);
     }
 
+    // Consultar las autorizaciones del administrador como lanzador de otras cuentas
+    @Get('perfil/autorizaciones')
+    async obtenerMisAutorizaciones(
+        @Headers('authorization')
+        autorizacion?: string
+    ) {
+        return this.cuentasService.obtenerMisAutorizaciones(
+            autorizacion
+        );
+    }
 
     // Baja voluntaria solicitada desde Mi perfil.
     // El backend identifica al titular mediante su sesión, sin aceptar el identificador de otra cuenta desde el frontend.

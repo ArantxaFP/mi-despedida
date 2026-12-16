@@ -45,6 +45,21 @@
   margin: 0 0 1.25rem;
 }
 
+// Confirmación de las operaciones completadas
+.acceso-lanzador__mensaje-exito {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+
+  border-left: 4px solid var(--color-exito);
+  border-radius: var(--radio-campo);
+
+  background: var(--color-fondo);
+  color: var(--color-exito);
+
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 // Lista de administradores autorizados
 .acceso-lanzador__opciones {
   display: flex;

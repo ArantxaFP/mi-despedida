@@ -26,7 +26,7 @@
 
         <p>
             @if (nombreSaludo()) {
-                Hola, {{ nombreSaludo() }}<br>
+            Hola, {{ nombreSaludo() }}<br>
             }
             Este es el avance de tu despedida.
         </p>
@@ -84,7 +84,7 @@
 
                 <p>
                     <strong>{{ lanzadoresConfirmados() }}</strong>
-                    autorizaciones confirmadas
+                    lanzadores habilitados
                 </p>
 
                 <p>
@@ -100,12 +100,13 @@
 
                 <strong>
                     Faltan {{ faltanLanzadores() }}
-                    autorizaciones para alcanzar el mínimo.
+                    lanzadores habilitados para alcanzar el mínimo.
                 </strong>
 
                 <p>
                     Necesitas al menos dos personas distintas que hayan aceptado su invitación y mantengan su
-                    autorización vigente.
+                    autorización habilitada.
+                    Puedes invitar a todos los contactos que quieras.
                 </p>
 
             </div>
@@ -174,7 +175,7 @@
 
                 <p>
                     <strong>{{ destinatariosConMensaje() }}</strong>
-                    con despedida personaliza
+                    con despedida personalizada
                 </p>
 
                 <p>
@@ -241,7 +242,7 @@
             </div>
 
             <p class="panel-pagina__texto-secundario">
-                Autorizaciones aceptadas y registradas de otras cuentas.
+                Autorizaciones aceptadas y habilitadas de otras cuentas.
             </p>
 
             <button class="panel__boton dashboard__enlace" type="button" [attr.aria-expanded]="mostrarAutorizaciones()"
@@ -261,7 +262,7 @@
                 @if (autorizacionesExternas().length === 0) {
 
                 <p>
-                    No tienes autorizaciones registradas de otras cuentas.
+                    No tienes autorizaciones habilitadas para lanzar la despedida de otras cuentas.
                 </p>
 
                 } @else {
@@ -339,13 +340,13 @@
             @if (minimoLanzadoresCumplido()) {
 
             <p class="panel-pagina__mensaje dashboard__estado">
-                Mínimo de autorizaciones confirmado
+                Mínimo de lanzadores habilitados alcanzado
             </p>
 
             } @else {
 
             <p class="panel-pagina__mensaje dashboard__estado">
-                Autorizaciones pendientes
+                Lanzadores habilitados insuficientes
             </p>
 
             }
@@ -394,7 +395,7 @@
                 ) {
 
                 <a routerLink="/panel/contactos-lanzadores">
-                    Confirmar las autorizaciones necesarias
+                    Revisar las autorizaciones de tus lanzadores
                 </a>
 
                 }

@@ -100,11 +100,16 @@ export class ContactosLanzadores implements OnInit {
         ]]
     });
 
+    // Contabilizar lanzadores distintos con autorizaciones habilitadas
     lanzadoresHabilitados = computed(() =>
-        this.lanzadores().filter(
-            lanzador => lanzador.estado === 'aceptada' &&
-                lanzador.habilitada
-        ).length
+        new Set(
+            this.lanzadores().filter(
+                lanzador => lanzador.estado === 'aceptada' &&
+                    lanzador.habilitada
+            ).map(
+                lanzador => lanzador.correo.trim().toLowerCase()
+            )
+        ).size
     );
 
     invitacionesPendientes = computed(() =>
@@ -117,6 +122,7 @@ export class ContactosLanzadores implements OnInit {
         this.lanzadoresHabilitados() >= 2
     );
 
+    // Contabilizar los lanzadores que permanecerán habilitados después de la revocación
     habilitadosTrasRevocar = computed(() => {
         const seleccionado = this.lanzadorSeleccionado();
 
@@ -124,16 +130,16 @@ export class ContactosLanzadores implements OnInit {
             return this.lanzadoresHabilitados();
         }
 
-        const cuentaActualmente =
-            seleccionado.estado === 'aceptada' &&
-            seleccionado.habilitada;
-
-        return Math.max(
-            0,
-            this.lanzadoresHabilitados() - (cuentaActualmente ? 1 : 0)
-        );
+        return new Set(
+            this.lanzadores().filter(
+                lanzador => lanzador.id !== seleccionado.id &&
+                    lanzador.estado === 'aceptada' &&
+                    lanzador.habilitada
+            ).map(
+                lanzador => lanzador.correo.trim().toLowerCase()
+            )
+        ).size;
     });
-
 
     ngOnInit(): void {
         void this.cargarTitular();
@@ -204,7 +210,6 @@ export class ContactosLanzadores implements OnInit {
             this.mensajeError.set(
                 'No puedes ser lanzador de tu propia cuenta.'
             );
-            this.vistaActual.set('revisar');
             return;
         }
 
@@ -219,7 +224,6 @@ export class ContactosLanzadores implements OnInit {
                 'Este correo ya tiene una invitación o autorización vigente. ' +
                 'Revisa su estado en el listado.'
             );
-            this.vistaActual.set('revisar');
             return;
         }
 
@@ -232,7 +236,10 @@ export class ContactosLanzadores implements OnInit {
     }
 
     abrirRevocacion(lanzador: AsignacionLanzador): void {
-        if (lanzador.estado !== 'aceptada' || !lanzador.habilitada) {
+        if (
+            lanzador.estado !== 'aceptada' ||
+            this.modificandoAsignacion()
+        ) {
             return;
         }
 
@@ -282,7 +289,7 @@ export class ContactosLanzadores implements OnInit {
                     nombre: asignacion.lanzadores.nombre,
                     correo: asignacion.lanzadores.correo,
                     estado: asignacion.estado,
-                    habilitada: asignacion.estado === 'aceptada'
+                    habilitada: asignacion.habilitada === true
                 }))
             );
 

@@ -8,6 +8,8 @@ import { obtenerUrlBackoffice } from '../configuracion/urls-backoffice';
 import { EditarCuentaSuperadminDto } from './dto/editar-cuenta-superadmin.dto';
 import { BloqueosEdicionCuentasService } from './bloqueos-edicion-cuentas.service';
 import { bloquearFilasCuentas } from './bloqueo-cuentas';
+import { bloquearCorreoLanzador, prepararVinculacionLanzador } from './vinculacion-lanzadores';
+
 import { obtenerActivacionEnCurso, comprobarAccesoPrivadoPermitido } from './acceso-privado-cuentas';
 
 import { CorreoService } from '../correo/correo.service';
@@ -2265,6 +2267,106 @@ export class CuentasService {
         return usuario.id;
     }
 
+    // Consultar las autorizaciones del administrador como lanzador de otras cuentas
+    async obtenerMisAutorizaciones(
+        autorizacion?: string
+    ) {
+
+        const titularId =
+            await this.verificarTitularEdicionPerfil(
+                autorizacion
+            );
+
+        return this.prisma.$transaction(async tx => {
+
+            const [cuenta] =
+                await bloquearFilasCuentas(
+                    tx,
+                    titularId
+                );
+
+            if (
+                !cuenta ||
+                cuenta.rol !== 'administrador' ||
+                cuenta.estado !== 'activa'
+            ) {
+                throw new ForbiddenException(
+                    'Tu cuenta no está habilitada para consultar las autorizaciones.'
+                );
+            }
+
+            // Impedir la consulta desde una cuenta con acceso restringido
+            await comprobarAccesoPrivadoPermitido(
+                tx,
+                titularId
+            );
+
+            // Consultar solo las autorizaciones aceptadas vinculadas a la identidad verificada
+            return tx.$queryRaw<Array<{
+                id: string;
+                administradorNombre: string;
+                estado: string;
+            }>>`
+    
+                    SELECT
+                        asignacion.id,
+                        concat_ws(
+                            ' ',
+                            administrador.nombre,
+                            administrador.apellidos
+                        ) AS "administradorNombre",
+                        asignacion.estado
+    
+                    FROM public.asignaciones_lanzadores AS asignacion
+    
+                    JOIN public.lanzadores AS lanzador
+                        ON lanzador.id = asignacion.lanzador_id
+    
+                    JOIN public.cuentas AS administrador
+                        ON administrador.id = asignacion.administrador_id
+    
+                    WHERE lanzador.usuario_id = ${titularId}::uuid
+                    AND EXISTS (
+
+                        SELECT 1
+
+                        FROM auth.users AS usuario
+
+                        JOIN public.cuentas AS cuenta_propia
+                            ON cuenta_propia.id = usuario.id
+
+                        WHERE usuario.id = lanzador.usuario_id
+
+                            AND cuenta_propia.rol = 'administrador'
+
+                            AND cuenta_propia.estado = 'activa'
+
+                            AND usuario.email_confirmed_at IS NOT NULL
+
+                            AND lower(btrim(usuario.email)) = lanzador.correo
+
+                            AND cuenta_propia.correo = lanzador.correo
+                    )
+    
+                        AND asignacion.administrador_id <> ${titularId}::uuid
+    
+                        AND asignacion.estado = 'aceptada'
+    
+                        AND administrador.rol = 'administrador'
+    
+                        AND administrador.estado = 'activa'
+    
+                    ORDER BY administrador.nombre,
+                        administrador.apellidos,
+                        asignacion.id
+    
+                `;
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+    }
+
     // Leer los datos personales del administrador autenticado cuando no existe una activación en curso
     async obtenerDatosPerfil(autorizacion?: string) {
 
@@ -3300,139 +3402,169 @@ export class CuentasService {
             );
         }
 
-        const cuenta =
-            await this.prisma.cuentas.findUnique({
-                where: {
-                    id: usuario.id
-                }
-            });
+        const correo = usuario.email.trim().toLowerCase();
 
-        if (cuenta) {
+        const resultado = await this.prisma.$transaction(async tx => {
 
-            // Los superadministradores tienen un procedimiento de activación independiente mediante invitación.
-            // Verificar el correo no activa automáticamente su cuenta.
-            if (cuenta.rol === 'superadministrador') {
-                return {
-                    estado: cuenta.estado
-                };
-            }
+            // Coordinar la sincronización con la creación y vinculación de lanzadores
+            const lanzador =
+                await bloquearCorreoLanzador(
+                    tx,
+                    correo
+                );
 
-            // Solo las cuentas pendientes pueden pasar automáticamente al estado activa
-            if (cuenta.estado === 'pendiente_verificacion') {
-
-                // Activar únicamente si la cuenta sigue pendiente.
-                // Evita sobrescribir una suspensión o finalización realizada por otra petición simultánea.
-                const resultado =
-                    await this.prisma.cuentas.updateMany({
-                        where: {
-                            id: usuario.id,
-                            estado: 'pendiente_verificacion'
-                        },
-                        data: {
-                            estado: 'activa'
-                        }
-                    });
-
-
-                if (resultado.count === 0) {
-                    const cuentaActual =
-                        await this.prisma.cuentas.findUnique({
-                            where: {
-                                id: usuario.id
-                            },
-                            select: {
-                                estado: true
-                            }
-                        });
-
-                    if (!cuentaActual) {
-                        throw new ForbiddenException(
-                            'No existe una cuenta operativa válida.'
-                        );
-                    }
-
-                    // Otra operación ha cambiado el estado.
-                    // Devuelve el estado real sin modificarlo.
-                    return {
-                        estado: cuentaActual.estado
-                    };
-                }
-
-                // La actualización se ha realizado correctamente
-                await this.retirarMarcaRegistro(usuario.id);
-
-                return {
-                    estado: 'activa'
-                };
-
-            }
-
-            // No reactivar cuentas suspendidas o finalizadas
-            return {
-                estado: cuenta.estado
-            };
-        }
-
-        // Si falta la cuenta, exigir una prueba creada por NestJS de que el alta está pendiente
-        if (
-            usuario.app_metadata?.[
-            this.marcaRegistroPendiente
-            ] !== true
-        ) {
-            throw new ForbiddenException(
-                'No existe una cuenta operativa válida.'
+            await bloquearFilasCuentas(
+                tx,
+                usuario.id
             );
-        }
 
-        const nombre =
-            typeof usuario.user_metadata?.nombre === 'string'
-                ? usuario.user_metadata.nombre.trim()
-                : '';
-
-        if (!nombre) {
-            throw new ServiceUnavailableException(
-                'No se dispone de los datos necesarios ' +
-                'para recuperar el registro.'
-            );
-        }
-
-        // Recuperación de un registro pendiente acreditado
-        try {
-            await this.prisma.cuentas.create({
-                data: {
-                    id: usuario.id,
-                    nombre,
-                    correo: usuario.email.toLowerCase(),
-                    rol: 'administrador',
-                    estado: 'activa'
-                }
-            });
-        } catch {
-            // Si otra petición concurrente ya lo creó, no es necesario repetir la inserción
-            const recuperada =
-                await this.prisma.cuentas.findUnique({
+            let cuenta =
+                await tx.cuentas.findUnique({
                     where: {
                         id: usuario.id
                     }
                 });
 
-            if (!recuperada) {
-                throw new ServiceUnavailableException(
-                    'No se ha podido recuperar el registro.'
+            let limpiarMarca = false;
+
+            // Recuperar únicamente los registros pendientes acreditados por NestJS
+            if (!cuenta) {
+
+                if (
+                    usuario.app_metadata?.[
+                    this.marcaRegistroPendiente
+                    ] !== true
+                ) {
+                    throw new ForbiddenException(
+                        'No existe una cuenta operativa válida.'
+                    );
+                }
+
+                const nombre =
+                    typeof usuario.user_metadata?.nombre === 'string'
+                        ? usuario.user_metadata.nombre.trim()
+                        : '';
+
+                if (!nombre) {
+                    throw new ServiceUnavailableException(
+                        'No se dispone de los datos necesarios ' +
+                        'para recuperar el registro.'
+                    );
+                }
+
+                // Evitar inserciones duplicadas si otra petición completa el registro
+                await tx.cuentas.createMany({
+                    data: {
+                        id: usuario.id,
+                        nombre,
+                        correo,
+                        rol: 'administrador',
+                        estado: 'activa'
+                    },
+                    skipDuplicates: true
+                });
+
+                cuenta = await tx.cuentas.findUnique({
+                    where: {
+                        id: usuario.id
+                    }
+                });
+
+                if (!cuenta) {
+                    throw new ServiceUnavailableException(
+                        'No se ha podido recuperar el registro.'
+                    );
+                }
+
+                limpiarMarca = true;
+            }
+
+            // Los superadministradores disponen de su propio procedimiento de activación
+            if (cuenta.rol === 'superadministrador') {
+                return {
+                    estado: cuenta.estado,
+                    limpiarMarca: false
+                };
+            }
+
+            // Vincular al administrador con su registro previo de lanzador
+            if (
+                lanzador &&
+                cuenta.correo === correo
+            ) {
+
+                if (
+                    lanzador.usuario_id !== null &&
+                    lanzador.usuario_id !== usuario.id
+                ) {
+                    throw new ConflictException(
+                        'No se ha podido comprobar la identidad vinculada al lanzador.'
+                    );
+                }
+
+                await prepararVinculacionLanzador(
+                    tx,
+                    correo,
+                    usuario.id
                 );
             }
 
-            await this.retirarMarcaRegistro(usuario.id);
+            // Solo las cuentas pendientes pueden activarse automáticamente
+            if (cuenta.estado === 'pendiente_verificacion') {
+
+                await tx.cuentas.updateMany({
+                    where: {
+                        id: usuario.id,
+                        estado: 'pendiente_verificacion'
+                    },
+                    data: {
+                        estado: 'activa'
+                    }
+                });
+
+                limpiarMarca = true;
+            }
+
+            // Consultar el estado definitivo sin reactivar cuentas suspendidas, de baja o finalizadas
+            const cuentaActual =
+                await tx.cuentas.findUnique({
+                    where: {
+                        id: usuario.id
+                    },
+                    select: {
+                        estado: true
+                    }
+                });
+
+            if (!cuentaActual) {
+                throw new ForbiddenException(
+                    'No existe una cuenta operativa válida.'
+                );
+            }
 
             return {
-                estado: recuperada.estado
+                estado: cuentaActual.estado,
+                limpiarMarca:
+                    limpiarMarca ||
+                    (
+                        cuentaActual.estado === 'activa' &&
+                        usuario.app_metadata?.[
+                        this.marcaRegistroPendiente
+                        ] === true
+                    )
             };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+
+        // Limpiar la marca en Supabase Auth después de confirmar los cambios en PostgreSQL
+        if (resultado.limpiarMarca) {
+            await this.retirarMarcaRegistro(usuario.id);
         }
 
-        await this.retirarMarcaRegistro(usuario.id);
-
         return {
-            estado: 'activa'
+            estado: resultado.estado
         };
     }
 

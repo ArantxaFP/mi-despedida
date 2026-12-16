@@ -5,8 +5,8 @@ import { configuracionBackend } from '../configuracion/backend';
 export interface LanzadorResumen {
     id: string;
     estado: string;
-    habilitada?: boolean;
-    lanzadores?: {
+    habilitada: boolean;
+    lanzadores: {
         id: string;
         nombre: string;
         correo: string;
@@ -75,7 +75,7 @@ export class DashboardApi {
 
     obtenerAutorizacionesExternas(): Promise<AutorizacionExterna[]> {
         return this.obtener<AutorizacionExterna[]>(
-            '/dashboard/autorizaciones'
+            '/cuentas/perfil/autorizaciones'
         );
     }
 }

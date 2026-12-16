@@ -88,6 +88,13 @@ interface ResultadoOperacionActivacion {
   mensaje: string;
 }
 
+// Resultado de la renuncia voluntaria a una autorización como lanzador
+interface ResultadoRenuncia {
+  estado: 'renunciada';
+  activacionCancelada: boolean;
+  mensaje: string;
+}
+
 // Respuesta de Nest al consultar el estado de activación.
 // No contiene destinatarios ni mensajes privados.
 export interface RespuestaEstadoActivacion {
@@ -141,6 +148,10 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   // Estado de las peticiones
   readonly cargando = signal(false);
   readonly errorAcceso = signal('');
+  readonly mensajeAcceso = signal('');
+
+  // Identificar si se está tramitando la renuncia a una autorización como lanzador
+  readonly renunciando = signal(false);
 
   // Identificar si se está cerrando la sesión del lanzador
   readonly cerrandoSesion = signal(false);
@@ -227,6 +238,7 @@ export class AccesoLanzador implements OnInit, OnDestroy {
 
     this.cargando.set(true);
     this.errorAcceso.set('');
+    this.mensajeAcceso.set('');
 
     try {
       const correo = this.formularioCorreo.controls.correo.value
@@ -606,6 +618,7 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       !sesionActual ||
       this.cargandoEstadoActivacion() ||
       this.procesandoActivacion() ||
+      this.renunciando() ||
       this.cerrandoSesion() ||
       this.componenteDestruido
     ) {
@@ -819,6 +832,7 @@ export class AccesoLanzador implements OnInit, OnDestroy {
       this.pantalla() !== 'sesion' ||
       this.componenteDestruido ||
       this.procesandoActivacion() ||
+      this.renunciando() ||
       this.cargandoEstadoActivacion() ||
       this.cerrandoSesion() ||
       this.cargando() ||
@@ -933,13 +947,136 @@ export class AccesoLanzador implements OnInit, OnDestroy {
   }
 
 
+
+  // Renunciar voluntariamente a la autorización correspondiente a la sesión actual
+  async renunciarAutorizacion(
+    confirmaRenuncia: boolean
+  ): Promise<void> {
+
+    const token = this.tokenSesion();
+
+    if (
+      confirmaRenuncia !== true ||
+      !token ||
+      !this.sesion() ||
+      this.pantalla() !== 'sesion' ||
+      this.componenteDestruido ||
+      this.cargando() ||
+      this.cargandoEstadoActivacion() ||
+      this.procesandoActivacion() ||
+      this.cerrandoSesion() ||
+      this.renunciando()
+    ) {
+      return;
+    }
+
+    this.renunciando.set(true);
+    this.errorAcceso.set('');
+    this.mensajeAcceso.set('');
+
+    try {
+
+      const resultado =
+        await this.peticion<ResultadoRenuncia>(
+          'acceso/renunciar',
+          'POST',
+          {
+            confirmaRenuncia: true
+          },
+          token
+        );
+
+      // Ignorar respuestas de sesiones anteriores
+      if (
+        this.componenteDestruido ||
+        this.tokenSesion() !== token ||
+        this.pantalla() !== 'sesion'
+      ) {
+        return;
+      }
+
+      // Comprobar que Nest ha confirmado expresamente la renuncia
+      if (
+        !resultado ||
+        resultado.estado !== 'renunciada' ||
+        resultado.activacionCancelada !== false
+      ) {
+        throw new Error(
+          'El servidor no ha confirmado el resultado de la renuncia.'
+        );
+      }
+
+      // Nest ya ha revocado la sesión al registrar la renuncia
+      this.detenerActualizacionEstadoActivacion();
+
+      this.tokenSesion.set(null);
+      this.sesion.set(null);
+      this.eliminarTokenSesion();
+
+      this.tokenSeleccion.set(null);
+      this.administradores.set([]);
+
+      this.formularioCorreo.reset();
+      this.formularioCodigo.reset();
+
+      this.pantalla.set('correo');
+
+      this.mensajeAcceso.set(
+        'Has renunciado correctamente a esta autorización. ' +
+        'Si tienes otras autorizaciones como contacto lanzador, ' +
+        'podrás seguir accediendo a ellas.'
+      );
+
+      return;
+
+    } catch (error) {
+
+      if (
+        this.componenteDestruido ||
+        this.tokenSesion() !== token
+      ) {
+        return;
+      }
+
+      this.errorAcceso.set(
+        'No se ha podido confirmar el resultado de la renuncia. ' +
+        (error instanceof Error ? error.message : '')
+      );
+
+    } finally {
+
+      this.renunciando.set(false);
+    }
+
+    // Comprobar la sesión si no se ha podido confirmar el resultado de la operación
+    if (
+      !this.componenteDestruido &&
+      this.tokenSesion() === token &&
+      this.pantalla() === 'sesion'
+    ) {
+
+      await this.consultarEstadoActivacion();
+
+      if (
+        !this.componenteDestruido &&
+        this.tokenSesion() === null
+      ) {
+        this.errorAcceso.set(
+          'No se ha podido confirmar el resultado de la renuncia. ' +
+          'Tu sesión ya no está disponible. Solicita un nuevo acceso ' +
+          'para consultar las autorizaciones que sigan vigentes.'
+        );
+      }
+    }
+  }
   // Cerrar la sesión de lanzador
   async cerrarSesion(): Promise<void> {
 
-    if (
-      this.cargando() ||
-      this.procesandoActivacion()
-    ) return;
+      if (
+        this.cargando() ||
+        this.procesandoActivacion() ||
+        this.renunciando()
+      ) return;
 
     const token = this.tokenSesion();
     if (!token) return;
@@ -986,7 +1123,8 @@ export class AccesoLanzador implements OnInit, OnDestroy {
 
     if (
       this.cargando() ||
-      this.procesandoActivacion()
+      this.procesandoActivacion() ||
+      this.renunciando()
     ) return;
 
     this.errorAcceso.set('');

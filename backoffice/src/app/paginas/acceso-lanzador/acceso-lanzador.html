@@ -27,6 +27,14 @@
       </p>
       }
 
+      <!-- Confirmación de las operaciones completadas -->
+      @if (mensajeAcceso()) {
+
+      <p class="acceso-lanzador__mensaje-exito" role="status" aria-live="polite">
+        {{ mensajeAcceso() }}
+      </p>
+
+      }
 
       <!-- ERRORES DEL ACCESO -->
       @if (errorAcceso()) {
@@ -214,15 +222,17 @@
       <app-espacio-lanzador [sesion]="datosSesion" [estadoActivacion]="estadoActivacion()"
         [cargandoEstado]="cargandoEstadoActivacion() || cerrandoSesion()" [errorEstado]="errorEstadoActivacion()"
         [ultimaActualizacion]="ultimaActualizacionEstado()" [procesandoActivacion]="procesandoActivacion()"
-        [mensajeActivacion]="mensajeActivacion()" [errorActivacion]="errorActivacion()"
+        [mensajeActivacion]="mensajeActivacion()" [errorActivacion]="errorActivacion()" [renunciando]="renunciando()"
         (actualizarEstado)="consultarEstadoActivacion()" (solicitarActivacion)="solicitarActivacion($event)"
-        (confirmarActivacion)="confirmarActivacion($event)" />
+        (confirmarActivacion)="confirmarActivacion($event)" (renunciarAutorizacion)="renunciarAutorizacion($event)" />
 
       <button class="boton-principal" type="button" (click)="cerrarSesion()"
-        [disabled]="cargando() || procesandoActivacion()">
+        [disabled]="cargando() || procesandoActivacion() || renunciando()">
+
         {{ cargando()
         ? 'Cerrando sesión...'
         : 'Cerrar sesión de lanzador' }}
+
       </button>
 
       }

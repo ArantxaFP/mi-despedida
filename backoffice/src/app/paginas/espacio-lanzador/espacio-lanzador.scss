@@ -176,6 +176,21 @@
     }
 }
 
+// Diferenciar la renuncia voluntaria del resto de operaciones
+.espacio-lanzador__accion--renuncia {
+    grid-column: 1 / -1;
+
+    .espacio-lanzador__boton--peligro {
+        border-color: #a43b48;
+        background: var(--color-superficie);
+        color: #a43b48;
+
+        &:hover:not(:disabled) {
+            background: #fcecef;
+        }
+    }
+}
+
 .espacio-lanzador__aviso {
     margin: 1rem 0;
     color: #476987;
@@ -367,4 +382,4 @@
         width: 77vw;
         max-width: none;
     }
-  }
+}

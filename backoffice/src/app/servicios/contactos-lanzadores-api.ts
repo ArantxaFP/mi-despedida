@@ -15,6 +15,7 @@ export type EstadoAsignacion =
 export interface AsignacionLanzadorApi {
     id: string;
     estado: EstadoAsignacion;
+    habilitada: boolean;
     fecha_invitacion: string;
     fecha_caducidad: string;
     fecha_aceptacion: string | null;

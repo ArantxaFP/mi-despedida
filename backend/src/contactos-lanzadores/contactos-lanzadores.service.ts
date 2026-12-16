@@ -4,6 +4,7 @@ import { randomBytes, createHash, createHmac, randomInt, randomUUID, timingSafeE
 import { PrismaService } from '../prisma/prisma.service';
 import { bloquearCuentaActiva, bloquearCuentas } from '../cuentas/bloqueo-cuentas';
 import { comprobarAccesoPrivadoPermitido } from '../cuentas/acceso-privado-cuentas';
+import { prepararVinculacionLanzador, obtenerIdentidadesLanzadoresHabilitadas } from '../cuentas/vinculacion-lanzadores';
 
 import { CorreoService } from '../correo/correo.service';
 import { CrearInvitacionDto } from './dto/crear-invitacion.dto';
@@ -50,38 +51,56 @@ export class ContactosLanzadoresService {
                 );
 
 
-                return tx.asignaciones_lanzadores.findMany({
+                const asignaciones =
 
-                    where: {
-                        administrador_id: administradorId
-                    },
+                    await tx.asignaciones_lanzadores.findMany({
 
-                    select: {
+                        where: {
+                            administrador_id: administradorId
+                        },
 
-                        id: true,
+                        select: {
 
-                        estado: true,
+                            id: true,
 
-                        fecha_invitacion: true,
+                            estado: true,
 
-                        fecha_caducidad: true,
+                            fecha_invitacion: true,
 
-                        fecha_aceptacion: true,
+                            fecha_caducidad: true,
 
-                        lanzadores: {
+                            fecha_aceptacion: true,
 
-                            select: {
-                                id: true,
-                                nombre: true,
-                                correo: true
+                            lanzadores: {
+
+                                select: {
+                                    id: true,
+                                    nombre: true,
+                                    correo: true
+                                }
                             }
-                        }
-                    },
+                        },
 
-                    orderBy: {
-                        fecha_invitacion: 'desc'
-                    }
-                });
+                        orderBy: {
+                            fecha_invitacion: 'desc'
+                        }
+                    });
+
+                // Identificar las asignaciones realmente habilitadas
+                const habilitadas =
+                    await this.obtenerLanzadoresHabilitadosAdministrador(
+                        administradorId,
+                        tx
+                    );
+
+                const idsHabilitadas = new Set(
+                    habilitadas.map(asignacion => asignacion.id)
+                );
+
+                return asignaciones.map(asignacion => ({
+                    ...asignacion,
+                    habilitada: idsHabilitadas.has(asignacion.id)
+                }));
 
             }, {
                 isolationLevel: 'ReadCommitted'
@@ -117,7 +136,8 @@ export class ContactosLanzadoresService {
         administradorId: string,
         correoAdministrador: string,
         datos: CrearInvitacionDto,
-        permitirReenvio = false
+        permitirReenvio = false,
+        asignacionReenvioId?: string
     ) {
         const nombre = datos.nombre.trim();
         const correo = datos.correo.trim().toLowerCase();
@@ -151,16 +171,21 @@ export class ContactosLanzadoresService {
             const resultado = await this.prisma.$transaction(
                 async (tx) => {
 
-                    // 1. Localizar o crear al lanzador
-                    let lanzador = await tx.lanzadores.findFirst({
-                        where: { correo }
-                    });
+                    // 1. Localizar al lanzador y comprobar si dispone de una identidad verificada
+                    const vinculacion =
+                        await prepararVinculacionLanzador(
+                            tx,
+                            correo,
+                            administradorId
+                        );
+
+                    let lanzador = vinculacion.lanzador;
 
                     // Coordinar el alta o reenvío con la baja de cualquiera de las dos cuentas
                     const { titularActiva, estadoLanzador } = await bloquearCuentas(
                         tx,
                         administradorId,
-                        lanzador?.usuario_id ?? null
+                        vinculacion.usuarioId
                     );
 
                     if (!titularActiva) {
@@ -185,11 +210,43 @@ export class ContactosLanzadoresService {
                         );
                     }
 
+                    // Impedir que un reenvío genere una invitación para una identidad diferente
+                    if (asignacionReenvioId !== undefined) {
+
+                        if (!lanzador) {
+                            throw new ConflictException(
+                                'Los datos del lanzador han cambiado. Actualiza el listado.'
+                            );
+                        }
+
+                        const asignacionReenvio =
+                            await tx.asignaciones_lanzadores.findFirst({
+                                where: {
+                                    id: asignacionReenvioId,
+                                    administrador_id: administradorId,
+                                    lanzador_id: lanzador.id,
+                                    estado: {
+                                        in: ['pendiente', 'caducada']
+                                    }
+                                },
+                                select: {
+                                    id: true
+                                }
+                            });
+
+                        if (!asignacionReenvio) {
+                            throw new ConflictException(
+                                'La invitación ha cambiado. Actualiza el listado.'
+                            );
+                        }
+                    }
+
                     if (!lanzador) {
                         lanzador = await tx.lanzadores.create({
                             data: {
                                 nombre,
-                                correo
+                                correo,
+                                usuario_id: vinculacion.usuarioId
                             }
                         });
                     }
@@ -215,6 +272,17 @@ export class ContactosLanzadoresService {
                                 fecha_invitacion: 'desc'
                             }
                         });
+
+                    // Impedir que el reenvío de una invitación antigua afecte a otra asignación vigente
+                    if (
+                        asignacionReenvioId !== undefined &&
+                        asignacionExistente &&
+                        asignacionExistente.id !== asignacionReenvioId
+                    ) {
+                        throw new ConflictException(
+                            'Existe una asignación más reciente para este lanzador. Actualiza el listado.'
+                        );
+                    }
 
                     let asignacion = asignacionExistente;
                     let esReintento = false;
@@ -416,7 +484,8 @@ export class ContactosLanzadoresService {
         correoAdministrador: string,
         datos: CrearInvitacionDto,
         origen?: string,
-        permitirReenvio = false
+        permitirReenvio = false,
+        asignacionReenvioId?: string
     ) {
         // Impide crear invitaciones sin tener preparado el recorrido público de aceptación
         if (
@@ -438,10 +507,11 @@ export class ContactosLanzadoresService {
             administradorId,
             correoAdministrador,
             datos,
-            permitirReenvio
+            permitirReenvio,
+            asignacionReenvioId
         );
 
-        // OJO URL de la futura pantalla pública de invitaciones
+        // URL de la pantalla de invitaciones
         const enlace = new URL(
             '/invitacion-lanzador',
             frontendUrl
@@ -797,7 +867,8 @@ export class ContactosLanzadoresService {
                 correo: asignacion.lanzadores.correo
             },
             origen,
-            permitirReenvio
+            permitirReenvio,
+            asignacionId
         );
     }
 
@@ -962,13 +1033,15 @@ export class ContactosLanzadoresService {
         });
         if (!lanzador) return [];
 
-        // Una persona con cuenta propia suspendida, de baja o finalizada no puede eludir ese estado accediendo como lanzador
-        if (lanzador.usuario_id) {
-            const cuentaPropia = await this.prisma.cuentas.findUnique({
-                where: { id: lanzador.usuario_id },
-                select: { estado: true }
-            });
-            if (!cuentaPropia || cuentaPropia.estado !== 'activa') return [];
+        // Comprobar el estado de la cuenta vinculada y la vigencia de su correo verificado
+        const identidadesHabilitadas =
+            await obtenerIdentidadesLanzadoresHabilitadas(
+                this.prisma,
+                [lanzador.id]
+            );
+
+        if (!identidadesHabilitadas.has(lanzador.id)) {
+            return [];
         }
 
         const asignaciones = await this.prisma.asignaciones_lanzadores.findMany({
@@ -997,6 +1070,37 @@ export class ContactosLanzadoresService {
             }] : [];
         });
     }
+
+    // Comprobar que el correo del lanzador sigue vigente después de bloquear su registro
+    private async comprobarCorreoLanzadorVigente(
+        tx: Prisma.TransactionClient,
+        lanzadorId: string,
+        correo: string
+    ): Promise<boolean> {
+
+        const lanzador = await tx.lanzadores.findFirst({
+            where: {
+                id: lanzadorId,
+                correo: correo.trim().toLowerCase()
+            },
+            select: {
+                id: true
+            }
+        });
+
+        if (!lanzador) {
+            return false;
+        }
+
+        const identidadesHabilitadas =
+            await obtenerIdentidadesLanzadoresHabilitadas(
+                tx,
+                [lanzador.id]
+            );
+
+        return identidadesHabilitadas.has(lanzador.id);
+    }
+
 
     // Petición pública: nunca revelar si el correo está registrado por tema de privacidad de datos
     async solicitarAccesoComoLanzador(correo: string) {
@@ -1037,6 +1141,15 @@ export class ContactosLanzadoresService {
         // Bloquear el registro del lanzador para serializar solicitudes concurrentes e impedir crear credenciales duplicadas
         const emitida = await this.prisma.$transaction(async tx => {
             await tx.$queryRaw`SELECT id FROM public.lanzadores WHERE id = ${lanzador.id}::uuid FOR UPDATE`;
+
+            // Comprobar otra vez el correo antes de generar una credencial de acceso
+            if (!await this.comprobarCorreoLanzadorVigente(
+                tx,
+                lanzador.id,
+                correoNormalizado
+            )) {
+                return false;
+            }
 
             // Contabilizar solo las credenciales que generan un envío de correo
             const ultimaSolicitud = await tx.credenciales_acceso_lanzadores.findFirst({
@@ -1172,6 +1285,17 @@ export class ContactosLanzadoresService {
 
         await this.prisma.$transaction(async tx => {
             await tx.$queryRaw`SELECT id FROM public.lanzadores WHERE id = ${lanzador.id}::uuid FOR UPDATE`;
+
+            // Comprobar que el correo utilizado para verificar el código sigue vigente
+            if (!await this.comprobarCorreoLanzadorVigente(
+                tx,
+                lanzador.id,
+                correo
+            )) {
+                throw new UnauthorizedException(
+                    'Código incorrecto o caducado.'
+                );
+            }
 
             // Bloquear la verificación si se han acumulado siete fallos entre los códigos emitidos durante la última hora
             const intentosUltimaHora =
@@ -1346,8 +1470,16 @@ export class ContactosLanzadoresService {
                 lanzador.usuario_id
             );
 
+            // Volver a comprobar la identidad del lanzador dentro de la transacción
+            const identidadesHabilitadas =
+                await obtenerIdentidadesLanzadoresHabilitadas(
+                    tx,
+                    [lanzador.id]
+                );
+
             if (
                 !titularActiva ||
+                !identidadesHabilitadas.has(lanzador.id) ||
                 (
                     lanzador.usuario_id !== null &&
                     estadoLanzador !== 'activa'
@@ -1528,6 +1660,123 @@ export class ContactosLanzadoresService {
         };
     }
 
+    // Renunciar voluntariamente a la autorización de la sesión actual
+    async renunciarAutorizacionLanzador(
+        confirmaRenuncia: boolean,
+        tokenSesion?: string
+    ) {
+
+        // Exigir una sesión válida y una confirmación expresa
+        if (!this.tokenValido(tokenSesion)) {
+            throw new UnauthorizedException(
+                'Sesión de lanzador no válida.'
+            );
+        }
+
+        if (confirmaRenuncia !== true) {
+            throw new BadRequestException(
+                'Debes confirmar expresamente la renuncia a la autorización.'
+            );
+        }
+
+        return this.prisma.$transaction(async tx => {
+
+            // Comprobar la identidad, la asignación y la sesión utilizando los bloqueos existentes
+            const contexto =
+                await this.comprobarSesionParaActivacion(
+                    tx,
+                    tokenSesion
+                );
+
+            const ahora = new Date();
+
+            // Identificar al actor cuando dispone de una identidad vinculada
+            const lanzador = await tx.lanzadores.findUnique({
+                where: {
+                    id: contexto.lanzadorId
+                },
+                select: {
+                    usuario_id: true
+                }
+            });
+
+            if (!lanzador) {
+                throw new UnauthorizedException(
+                    'La identidad del lanzador no está disponible.'
+                );
+            }
+
+            // Modificar exclusivamente la autorización correspondiente a la sesión
+            const resultado =
+                await tx.asignaciones_lanzadores.updateMany({
+                    where: {
+                        id: contexto.asignacionId,
+                        administrador_id: contexto.administradorId,
+                        lanzador_id: contexto.lanzadorId,
+                        estado: 'aceptada'
+                    },
+                    data: {
+                        estado: 'renunciada',
+                        updated_at: ahora
+                    }
+                });
+
+            if (resultado.count !== 1) {
+                throw new ConflictException(
+                    'La autorización ya no está disponible para renunciar.'
+                );
+            }
+
+            // Invalidar las credenciales pendientes de esta asignación
+            await tx.credenciales_acceso_lanzadores.updateMany({
+                where: {
+                    asignacion_id: contexto.asignacionId,
+                    lanzador_id: contexto.lanzadorId,
+                    utilizado_en: null,
+                    invalidado_en: null
+                },
+                data: {
+                    invalidado_en: ahora
+                }
+            });
+
+            // Revocar las sesiones correspondientes a la autorización renunciada
+            await tx.sesiones_lanzadores.updateMany({
+                where: {
+                    asignacion_id: contexto.asignacionId,
+                    lanzador_id: contexto.lanzadorId,
+                    revocado_en: null
+                },
+                data: {
+                    revocado_en: ahora
+                }
+            });
+
+            // Registrar la renuncia conservando el historial de intervenciones por si hay auditoría
+            await tx.historial_asignaciones.create({
+                data: {
+                    asignacion_id: contexto.asignacionId,
+                    actor_usuario_id: lanzador.usuario_id,
+                    evento: 'autorizacion_renunciada',
+                    estado_anterior: 'aceptada',
+                    estado_nuevo: 'renunciada',
+                    descripcion:
+                        'El lanzador ha renunciado voluntariamente a la autorización.',
+                    fecha_evento: ahora
+                }
+            });
+
+            return {
+                estado: 'renunciada',
+                activacionCancelada: false,
+                mensaje: 'Has renunciado correctamente a esta autorización.'
+            };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+    }
+
     async cerrarSesionLanzador(tokenSesion?: string) {
         if (!this.tokenValido(tokenSesion)) throw new UnauthorizedException('Sesión de lanzador no válida.');
         await this.prisma.sesiones_lanzadores.updateMany({
@@ -1546,7 +1795,7 @@ export class ContactosLanzadoresService {
         administradorId: string,
         db: Pick<
             Prisma.TransactionClient,
-            'asignaciones_lanzadores' | 'cuentas'
+            'asignaciones_lanzadores' | '$queryRaw'
         > = this.prisma
     ) {
 
@@ -1568,46 +1817,23 @@ export class ContactosLanzadoresService {
                 }
             });
 
-        // Identificar los lanzadores que también tienen una cuenta propia
-        const usuariosIds = asignaciones
-            .map(asignacion => asignacion.lanzadores.usuario_id)
-            .filter((id): id is string => id !== null);
+        // Consultar las identidades habilitadas de todos los lanzadores aceptados
+        const identidadesHabilitadas =
+            await obtenerIdentidadesLanzadoresHabilitadas(
+                db,
+                asignaciones.map(asignacion => asignacion.lanzador_id)
+            );
 
-        // Comprobar qué cuentas propias están activas
-        const cuentasActivas =
-            await db.cuentas.findMany({
-                where: {
-                    id: {
-                        in: usuariosIds
-                    },
-                    estado: 'activa'
-                },
-                select: {
-                    id: true
-                }
-            });
-
-        const cuentasActivasIds = new Set(
-            cuentasActivas.map(cuenta => cuenta.id)
-        );
-
-        // Excluir al titular y a los lanzadores cuya cuenta propia no esté habilitada para actuar
+        // Excluir al titular y a los lanzadores cuya identidad no esté habilitada
         return asignaciones.filter(asignacion => {
 
-            const usuarioId = asignacion.lanzadores.usuario_id;
-
-            if (usuarioId === administradorId) {
+            if (asignacion.lanzadores.usuario_id === administradorId) {
                 return false;
             }
 
-            if (
-                usuarioId !== null &&
-                !cuentasActivasIds.has(usuarioId)
-            ) {
-                return false;
-            }
-
-            return true;
+            return identidadesHabilitadas.has(
+                asignacion.lanzador_id
+            );
         });
     }
 
@@ -1736,17 +1962,28 @@ export class ContactosLanzadoresService {
                                 ->> 'usuario_id_solicitante'
                             )
 
-                        AND EXISTS (
+                            AND EXISTS (
 
-                            SELECT 1
-
-                            FROM public.cuentas AS cuenta_propia
-
-                            WHERE cuenta_propia.id =
-                                validador.usuario_id
-
-                            AND cuenta_propia.estado = 'activa'
-                        )
+                                SELECT 1
+    
+                                FROM public.cuentas AS cuenta_propia
+    
+                                JOIN auth.users AS usuario
+                                    ON usuario.id = cuenta_propia.id
+    
+                                WHERE cuenta_propia.id =
+                                    validador.usuario_id
+    
+                                AND cuenta_propia.rol = 'administrador'
+    
+                                AND cuenta_propia.estado = 'activa'
+    
+                                AND usuario.email_confirmed_at IS NOT NULL
+    
+                                AND lower(btrim(usuario.email)) = validador.correo
+    
+                                AND cuenta_propia.correo = validador.correo
+                            )
                     )
                 )
 
@@ -2065,8 +2302,16 @@ export class ContactosLanzadoresService {
                 lanzador.usuario_id
             );
 
+        // Comprobar que la identidad vinculada tiene un correo verificado y vigente
+        const identidadesHabilitadas =
+            await obtenerIdentidadesLanzadoresHabilitadas(
+                tx,
+                [lanzador.id]
+            );
+
         if (
             !titularActiva ||
+            !identidadesHabilitadas.has(lanzador.id) ||
             lanzador.usuario_id === asignacionInicial.administrador_id ||
             (
                 lanzador.usuario_id !== null &&

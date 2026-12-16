@@ -44,12 +44,19 @@ export class EspacioLanzador {
     readonly solicitarActivacion = output<DatosSolicitudActivacion>();
     readonly confirmarActivacion = output<string>();
 
+    // Estado de la renuncia proporcionado por el componente de acceso
+    readonly renunciando = input(false);
+
+    // Trasladar la confirmación de renuncia al componente de acceso
+    readonly renunciarAutorizacion = output<boolean>();
+
     // Datos introducidos en los formularios de activación
     readonly mensajeGeneral = signal('');
     readonly informacionCeremonia = signal('');
 
     readonly confirmaSolicitud = signal(false);
     readonly confirmaValidacion = signal(false);
+    readonly confirmaRenuncia = signal(false);
 
     // Identificar el contexto del formulario para no reutilizar confirmaciones de otra solicitud
     private readonly contextoFormulario = computed(() => {
@@ -107,12 +114,29 @@ export class EspacioLanzador {
         );
     });
 
-    // Deshabilitar las operaciones mientras no se disponga de información actualizada
+    // Deshabilitar las operaciones mientras no se dispone de información actualizada
     readonly accionesBloqueadas = computed(() =>
 
         this.cargandoEstado() ||
         this.procesandoActivacion() ||
+        this.renunciando() ||
         !!this.errorEstado()
+    );
+
+
+    // Impedir operaciones simultáneas durante la renuncia
+    readonly renunciaBloqueada = computed(() =>
+
+        this.cargandoEstado() ||
+        this.procesandoActivacion() ||
+        this.renunciando()
+    );
+
+    // Exigir la confirmación expresa de la renuncia por seguridad
+    readonly renunciaValida = computed(() =>
+
+        !this.renunciaBloqueada() &&
+        this.confirmaRenuncia()
     );
 
     // Validar los datos del formulario de solicitud
@@ -146,6 +170,7 @@ export class EspacioLanzador {
 
             this.confirmaSolicitud.set(false);
             this.confirmaValidacion.set(false);
+            this.confirmaRenuncia.set(false);
         });
     }
 
@@ -195,6 +220,21 @@ export class EspacioLanzador {
 
         this.confirmarActivacion.emit(solicitudId);
     }
+
+
+    // Trasladar la renuncia al componente que administra la sesión
+    enviarRenuncia(): void {
+
+        if (!this.renunciaValida()) {
+            return;
+        }
+
+        // Exigir una nueva confirmación expresa si es necesario repetir la operación
+        this.confirmaRenuncia.set(false);
+
+        this.renunciarAutorizacion.emit(true);
+    }
+
 
     // Nombre del estado de activación que se mostrará al lanzador
     readonly tituloEstado = computed(() => {

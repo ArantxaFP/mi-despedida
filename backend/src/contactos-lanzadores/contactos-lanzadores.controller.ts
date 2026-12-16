@@ -11,6 +11,7 @@ import { SeleccionarAdministradorLanzadorDto } from './dto/seleccionar-administr
 import { CanjearEnlaceAccesoLanzadorDto } from './dto/canjear-enlace-acceso-lanzador.dto';
 import { SolicitarActivacionDto } from './dto/solicitar-activacion.dto';
 import { ConfirmarActivacionDto } from './dto/confirmar-activacion.dto';
+import { RenunciarAutorizacionDto } from './dto/renunciar-autorizacion.dto';
 
 @Controller('contactos-lanzadores')
 export class ContactosLanzadoresController {
@@ -316,6 +317,32 @@ export class ContactosLanzadoresController {
             );
     }
 
+
+    // Renunciar voluntariamente a la autorización como lanzador correspondiente a la sesión
+    // No afecta a otras autorizaciones que pueda tener vigentes
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @Post('acceso/renunciar')
+    async renunciarAutorizacionLanzador(
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: RenunciarAutorizacionDto,
+
+        @Headers('x-lanzador-session')
+        tokenSesion?: string
+
+    ) {
+
+        return this.contactosLanzadoresService
+            .renunciarAutorizacionLanzador(
+                datos.confirmaRenuncia,
+                tokenSesion
+            );
+    }
 
     // Cerrar la sesión temporal del lanzador
     @UseGuards(ThrottlerGuard)

@@ -12,7 +12,7 @@ import { Autenticacion } from '../../../servicios/autenticacion';
 export class Dashboard implements OnInit {
 
   private readonly api = inject(DashboardApi);
-  
+
   private readonly autenticacion = inject(Autenticacion);
   readonly nombreSaludo = signal('');
 
@@ -34,17 +34,18 @@ export class Dashboard implements OnInit {
     ).length
   );
 
+  // Contabilizar lanzadores distintos con autorizaciones habilitadas
   readonly lanzadoresConfirmados = computed(() => {
-    const ids = new Set(
+    const correos = new Set(
       this.lanzadores()
         .filter(l =>
           l.estado === 'aceptada' &&
-          l.habilitada !== false
+          l.habilitada === true
         )
-        .map(l => l.lanzadores?.id ?? l.id)
+        .map(l => l.lanzadores.correo.trim().toLowerCase())
     );
 
-    return ids.size;
+    return correos.size;
   });
 
   readonly invitacionesPendientes = computed(() =>
@@ -84,11 +85,11 @@ export class Dashboard implements OnInit {
 
     void this.autenticacion.obtenerNombreParaSaludo().then(datos => {
       if (datos) {
-          this.nombreSaludo.set(
-              datos.apellidos ? `${datos.nombre} ${datos.apellidos}` : datos.nombre
-          );
+        this.nombreSaludo.set(
+          datos.apellidos ? `${datos.nombre} ${datos.apellidos}` : datos.nombre
+        );
       }
-  });
+    });
 
   }
 
@@ -142,9 +143,9 @@ export class Dashboard implements OnInit {
         await this.api.obtenerAutorizacionesExternas();
 
       this.autorizacionesExternas.set(datos);
-    } catch {
+    } catch (error) {
       this.errorAutorizaciones.set(
-        'La consulta de autorizaciones de otras cuentas está pendiente de conexión.'
+        this.obtenerMensajeError(error)
       );
     } finally {
       this.cargandoAutorizaciones.set(false);

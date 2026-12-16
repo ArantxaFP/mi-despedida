@@ -26,7 +26,8 @@
             </h3>
 
             <button id="boton-actualizar-estado-activacion" class="espacio-lanzador__actualizar" type="button"
-                (click)="actualizarEstado.emit()" [disabled]="cargandoEstado() || procesandoActivacion()">
+                (click)="actualizarEstado.emit()"
+                [disabled]="cargandoEstado() || procesandoActivacion() || renunciando()">
 
                 {{ cargandoEstado()
                 ? 'Actualizando...'
@@ -315,6 +316,59 @@
             </button>
 
             }
+
+        </article>
+        <!-- RENUNCIA VOLUNTARIA A LA AUTORIZACIÓN -->
+        <article class="espacio-lanzador__accion espacio-lanzador__accion--renuncia">
+
+            <h3>Renunciar a la autorización</h3>
+
+            <p>
+                Si ya no deseas actuar como contacto lanzador de
+                <strong>{{ sesion().administradorNombre }}</strong>,
+                puedes renunciar a tu autorización.
+            </p>
+
+            <p>
+                Dejarás de poder solicitar o confirmar nuevas activaciones para esta persona.
+                Las intervenciones que hayas realizado anteriormente se conservarán.
+                La renuncia no cancelará una activación que ya esté en curso.
+            </p>
+
+            <p>
+                Si tienes autorizaciones de otros administradores, estas no se verán afectadas.
+            </p>
+
+            <form class="espacio-lanzador__formulario" (submit)="$event.preventDefault(); enviarRenuncia()">
+
+                <fieldset [disabled]="renunciaBloqueada()">
+
+                    <legend>Confirmación de la renuncia</legend>
+
+                    <label class="espacio-lanzador__confirmacion" for="confirmar-renuncia-autorizacion">
+
+                        <input type="checkbox" id="confirmar-renuncia-autorizacion" [checked]="confirmaRenuncia()"
+                            (change)="confirmaRenuncia.set(campoConfirmacionRenuncia.checked)"
+                            #campoConfirmacionRenuncia>
+
+                        <span>
+                            Confirmo que quiero renunciar voluntariamente a mi autorización como usuario lanzador de
+                            <strong>{{ sesion().administradorNombre }}</strong>.
+                        </span>
+
+                    </label>
+
+                    <button class="espacio-lanzador__boton--peligro" type="submit" [disabled]="!renunciaValida()">
+
+                        {{ renunciando()
+                        ? 'Tramitando renuncia...'
+                        : 'Renunciar a la autorización' }}
+
+                    </button>
+
+                </fieldset>
+
+            </form>
 
         </article>
 

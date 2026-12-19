@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { AvisosActivacionDespedidaService } from '../avisos-activacion-despedida/avisos-activacion-despedida.service';
 import { ComunicacionesDespedidaService } from '../comunicaciones-despedida/comunicaciones-despedida.service';
 import { RetencionDatosService } from '../retencion-datos-historico/retencion-datos.service';
+import { NotificacionesAdministradorService } from '../correo/notificaciones-administrador.service';
 
 // -------------------------------------------------------------
 // Programación externa y optimización de recursos del MVP
@@ -38,7 +39,11 @@ export class TareasProgramadasController {
             ComunicacionesDespedidaService,
 
         private readonly retencionDatosService:
-            RetencionDatosService
+            RetencionDatosService,
+
+        private readonly notificacionesAdministradorService:
+            NotificacionesAdministradorService
+
 
     ) { }
 
@@ -108,7 +113,7 @@ export class TareasProgramadasController {
     }
 
 
-    // Solicitar la ejecución de los ciclos de avisos y comunicaciones de despedida
+    // Solicitar la ejecución de los ciclos de avisos de seguridad, comunicaciones de despedida y notificaciones ordinarias
     @Post('procesar-despedidas')
     @HttpCode(HttpStatus.ACCEPTED)
     procesarDespedidas(
@@ -130,6 +135,13 @@ export class TareasProgramadasController {
 
             this.config.get<string>(
                 'COMUNICACIONES_DESPEDIDA_AUTOMATICAS'
+            ) === 'true';
+
+
+        const notificacionesHabilitadas =
+
+            this.config.get<string>(
+                'NOTIFICACIONES_ADMINISTRADOR_AUTOMATICAS'
             ) === 'true';
 
         // Iniciar solo los ciclos habilitados en la configuración del servidor
@@ -157,12 +169,29 @@ export class TareasProgramadasController {
                 });
         }
 
+
+        if (notificacionesHabilitadas) {
+
+            void this.notificacionesAdministradorService
+                .procesarNotificacionesAdministrador()
+                .catch(() => {
+
+                    this.logger.error(
+                        'No se ha podido ejecutar la tarea programada de notificaciones ordinarias.'
+                    );
+                });
+        }
+
+
+
         // Confirmar la recepción de la petición sin afirmar que los envíos o cierres hayan finalizado
         return {
 
             estado:
 
-                avisosHabilitados || comunicacionesHabilitadas
+                avisosHabilitados ||
+                    comunicacionesHabilitadas ||
+                    notificacionesHabilitadas
 
                     ? 'comprobacion_solicitada'
 
@@ -170,7 +199,9 @@ export class TareasProgramadasController {
 
             avisosHabilitados,
 
-            comunicacionesHabilitadas
+            comunicacionesHabilitadas,
+
+            notificacionesHabilitadas
         };
     }
 

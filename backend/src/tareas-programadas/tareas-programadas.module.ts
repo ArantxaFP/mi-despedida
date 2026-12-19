@@ -4,6 +4,7 @@ import { AvisosActivacionDespedidaModule } from '../avisos-activacion-despedida/
 import { ComunicacionesDespedidaModule } from '../comunicaciones-despedida/comunicaciones-despedida.module';
 import { TareasProgramadasController } from './tareas-programadas.controller';
 import { RetencionDatosModule } from '../retencion-datos-historico/retencion-datos.module';
+import { CorreoModule } from '../correo/correo.module';
 
 @Module({
 
@@ -11,7 +12,8 @@ import { RetencionDatosModule } from '../retencion-datos-historico/retencion-dat
         ConfigModule,
         AvisosActivacionDespedidaModule,
         ComunicacionesDespedidaModule,
-        RetencionDatosModule
+        RetencionDatosModule,
+        CorreoModule
     ],
 
     controllers: [

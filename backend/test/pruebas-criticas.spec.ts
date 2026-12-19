@@ -8,6 +8,7 @@ import { CuentasService } from '../src/cuentas/cuentas.service';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import type { CorreoService } from '../src/correo/correo.service';
 import type { CuotasBrevoService } from '../src/correo/cuotas-brevo.service';
+import type { NotificacionesAdministradorService } from '../src/correo/notificaciones-administrador.service';
 import type { SupabaseService } from '../src/supabase/supabase.service';
 import type { BloqueosEdicionCuentasService } from '../src/cuentas/bloqueos-edicion-cuentas.service';
 import type { AvisosActivacionDespedidaService } from '../src/avisos-activacion-despedida/avisos-activacion-despedida.service';
@@ -88,7 +89,18 @@ describe('CU13 - Segunda validación de la activación', () => {
             solicitudes_activacion: { findFirst: vi.fn().mockResolvedValue(solicitud), updateMany: vi.fn() },
             avisos_activacion_administrador: { updateMany: vi.fn(), create: vi.fn() }
         };
-        const servicio = await prepararServicio(ContactosLanzadoresService, () => new ContactosLanzadoresService(prismaSimulado(tx), {} as CorreoService, config));
+
+        const notificaciones = {
+            enviarNotificacionPendiente: vi.fn().mockResolvedValue(undefined)
+        } as unknown as NotificacionesAdministradorService;
+
+        const servicio = await prepararServicio(ContactosLanzadoresService, () => new ContactosLanzadoresService(
+            prismaSimulado(tx),
+            {} as CorreoService,
+            config,
+            notificaciones
+        ));
+
         await expect(servicio.confirmarActivacionLanzador({ solicitudId, confirmaValidacion: true }, token)).rejects.toMatchObject({ status: 403, message: 'La solicitud debe ser confirmada por otro contacto lanzador.' });
         expect(tx.sesiones_lanzadores.update).toHaveBeenCalledOnce();
         expect(tx.solicitudes_activacion.updateMany).not.toHaveBeenCalled();

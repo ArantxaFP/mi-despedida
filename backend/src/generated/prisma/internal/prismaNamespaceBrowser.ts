@@ -97,7 +97,9 @@ export const ModelName = {
   intentos_envio_avisos_activacion: 'intentos_envio_avisos_activacion',
   cuotas_consumo_brevo: 'cuotas_consumo_brevo',
   eventos_brevo: 'eventos_brevo',
-  intentos_envio: 'intentos_envio'
+  intentos_envio: 'intentos_envio',
+  notificaciones_administrador: 'notificaciones_administrador',
+  intentos_envio_notificaciones_administrador: 'intentos_envio_notificaciones_administrador'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -863,7 +865,8 @@ export const Eventos_brevoScalarFieldEnum = {
   tipo_evento: 'tipo_evento',
   ocurrido_en: 'ocurrido_en',
   recibido_en: 'recibido_en',
-  procesado_en: 'procesado_en'
+  procesado_en: 'procesado_en',
+  intento_notificacion_id: 'intento_notificacion_id'
 } as const
 
 export type Eventos_brevoScalarFieldEnum = (typeof Eventos_brevoScalarFieldEnum)[keyof typeof Eventos_brevoScalarFieldEnum]
@@ -884,6 +887,43 @@ export const Intentos_envioScalarFieldEnum = {
 } as const
 
 export type Intentos_envioScalarFieldEnum = (typeof Intentos_envioScalarFieldEnum)[keyof typeof Intentos_envioScalarFieldEnum]
+
+
+export const Notificaciones_administradorScalarFieldEnum = {
+  id: 'id',
+  administrador_id: 'administrador_id',
+  tipo_notificacion: 'tipo_notificacion',
+  historial_asignacion_id: 'historial_asignacion_id',
+  auditoria_operacion_id: 'auditoria_operacion_id',
+  estado_envio: 'estado_envio',
+  entregado_en: 'entregado_en',
+  cancelado_en: 'cancelado_en',
+  creado_en: 'creado_en',
+  actualizado_en: 'actualizado_en',
+  auditoria_origen_id: 'auditoria_origen_id',
+  proximo_intento_en: 'proximo_intento_en'
+} as const
+
+export type Notificaciones_administradorScalarFieldEnum = (typeof Notificaciones_administradorScalarFieldEnum)[keyof typeof Notificaciones_administradorScalarFieldEnum]
+
+
+export const Intentos_envio_notificaciones_administradorScalarFieldEnum = {
+  id: 'id',
+  notificacion_id: 'notificacion_id',
+  numero_intento: 'numero_intento',
+  estado: 'estado',
+  iniciado_en: 'iniciado_en',
+  autorizado_en: 'autorizado_en',
+  aceptado_por_brevo_en: 'aceptado_por_brevo_en',
+  entregado_en: 'entregado_en',
+  finalizado_en: 'finalizado_en',
+  proxima_consulta_en: 'proxima_consulta_en',
+  referencia_proveedor: 'referencia_proveedor',
+  codigo_error: 'codigo_error',
+  correo_destinatario: 'correo_destinatario'
+} as const
+
+export type Intentos_envio_notificaciones_administradorScalarFieldEnum = (typeof Intentos_envio_notificaciones_administradorScalarFieldEnum)[keyof typeof Intentos_envio_notificaciones_administradorScalarFieldEnum]
 
 
 export const SortOrder = {

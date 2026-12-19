@@ -8,6 +8,9 @@ import { prepararVinculacionLanzador, obtenerIdentidadesLanzadoresHabilitadas } 
 
 import { CorreoService } from '../correo/correo.service';
 import { CrearInvitacionDto } from './dto/crear-invitacion.dto';
+import { NotificacionesAdministradorService } from '../correo/notificaciones-administrador.service';
+import { caducarAsignacionPendiente } from '../invitaciones-lanzadores/caducidad-invitaciones-lanzadores';
+
 import { SolicitarActivacionDto } from './dto/solicitar-activacion.dto';
 import type { Prisma } from '../generated/prisma/client';
 import { obtenerUrlBackoffice } from '../configuracion/urls-backoffice';
@@ -25,7 +28,8 @@ export class ContactosLanzadoresService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly correoService: CorreoService,
-        private readonly config: ConfigService
+        private readonly config: ConfigService,
+        private readonly notificacionesAdministradorService: NotificacionesAdministradorService
     ) { }
 
     // --------------------------------------------------
@@ -295,41 +299,26 @@ export class ContactosLanzadoresService {
 
                     if (asignacion?.estado === 'pendiente') {
 
-                        // 4. Caducar una asignación que superó su plazo
+                        // 4. Caducar una asignación que ha superado su plazo
                         if (asignacion.fecha_caducidad <= ahora) {
 
-                            await tx.invitaciones_lanzadores.updateMany({
-                                where: {
-                                    asignacion_id: asignacion.id,
-                                    fecha_utilizacion: null,
-                                    fecha_invalidacion: null
-                                },
-                                data: {
-                                    fecha_invalidacion: ahora
-                                }
-                            });
+                            const caducada =
+                                await caducarAsignacionPendiente(
+                                    tx,
+                                    administradorId,
+                                    asignacion.id,
+                                    ahora
+                                );
 
-                            await tx.asignaciones_lanzadores.update({
-                                where: { id: asignacion.id },
-                                data: {
-                                    estado: 'caducada',
-                                    updated_at: ahora
-                                }
-                            });
+                            if (!caducada) {
 
-                            await tx.historial_asignaciones.create({
-                                data: {
-                                    asignacion_id: asignacion.id,
-                                    actor_usuario_id: null,
-                                    evento: 'invitacion_caducada',
-                                    estado_anterior: 'pendiente',
-                                    estado_nuevo: 'caducada',
-                                    descripcion:
-                                        'La invitación ha superado su plazo de validez.'
-                                }
-                            });
+                                throw new ConflictException(
+                                    'La asignación ha cambiado. Actualiza el listado.'
+                                );
+                            }
 
                             asignacion = null;
+
 
                         } else {
 
@@ -898,85 +887,28 @@ export class ContactosLanzadoresService {
 
         for (const asignacion of pendientesCaducadas) {
 
-            await this.prisma.$transaction(async (tx) => {
+            await this.prisma.$transaction(async tx => {
 
-                await bloquearCuentaActiva(tx, administradorId);
-                // Impedir modificaciones de las asignaciones desde el panel del titular mientras exista una activación en curso
+                await bloquearCuentaActiva(
+                    tx,
+                    administradorId
+                );
+
+                // Impedir modificaciones desde el panel mientras exista una activación de despedida en curso
                 await comprobarAccesoPrivadoPermitido(
                     tx,
                     administradorId
                 );
 
-                // Actualización condicionada para evitar registrar dos veces la misma caducidad
-                const resultado =
-                    await tx.asignaciones_lanzadores.updateMany({
-                        where: {
-                            id: asignacion.id,
-                            administrador_id: administradorId,
-                            estado: 'pendiente',
-                            fecha_caducidad: {
-                                lte: ahora
-                            }
-                        },
-                        data: {
-                            estado: 'caducada',
-                            updated_at: ahora
-                        }
-                    });
-
-                if (resultado.count !== 1) {
-                    return;
-                }
-
-                const invitaciones =
-                    await tx.invitaciones_lanzadores.findMany({
-                        where: {
-                            asignacion_id: asignacion.id
-                        },
-                        select: {
-                            id: true
-                        }
-                    });
-
-                const ids = invitaciones.map(
-                    invitacion => invitacion.id
+                await caducarAsignacionPendiente(
+                    tx,
+                    administradorId,
+                    asignacion.id,
+                    ahora
                 );
 
-                if (ids.length > 0) {
-                    await tx.verificaciones_invitaciones_lanzadores.updateMany({
-                        where: {
-                            invitacion_id: { in: ids },
-                            fecha_utilizacion: null,
-                            fecha_invalidacion: null
-                        },
-                        data: {
-                            fecha_invalidacion: ahora
-                        }
-                    });
-                }
-
-                await tx.invitaciones_lanzadores.updateMany({
-                    where: {
-                        asignacion_id: asignacion.id,
-                        fecha_utilizacion: null,
-                        fecha_invalidacion: null
-                    },
-                    data: {
-                        fecha_invalidacion: ahora
-                    }
-                });
-
-                await tx.historial_asignaciones.create({
-                    data: {
-                        asignacion_id: asignacion.id,
-                        actor_usuario_id: null,
-                        evento: 'invitacion_caducada',
-                        estado_anterior: 'pendiente',
-                        estado_nuevo: 'caducada',
-                        descripcion:
-                            'La invitación ha superado los siete días de validez.'
-                    }
-                });
+            }, {
+                isolationLevel: 'ReadCommitted'
             });
         }
     }
@@ -1679,7 +1611,7 @@ export class ContactosLanzadoresService {
             );
         }
 
-        return this.prisma.$transaction(async tx => {
+        const resultadoRenuncia = await this.prisma.$transaction(async tx => {
 
             // Comprobar la identidad, la asignación y la sesión utilizando los bloqueos existentes
             const contexto =
@@ -1752,8 +1684,9 @@ export class ContactosLanzadoresService {
                 }
             });
 
+
             // Registrar la renuncia conservando el historial de intervenciones por si hay auditoría
-            await tx.historial_asignaciones.create({
+            const historialRenuncia = await tx.historial_asignaciones.create({
                 data: {
                     asignacion_id: contexto.asignacionId,
                     actor_usuario_id: lanzador.usuario_id,
@@ -1763,10 +1696,30 @@ export class ContactosLanzadoresService {
                     descripcion:
                         'El lanzador ha renunciado voluntariamente a la autorización.',
                     fecha_evento: ahora
+                },
+                select: {
+                    id: true
+                }
+            });
+
+            // Registrar el aviso de renuncia en la misma transacción.
+            // El aviso incluye el recordatorio del mínimo de lanzadores, por lo que no se genera una segunda notificación.
+            const notificacion = await tx.notificaciones_administrador.create({
+                data: {
+                    administrador_id: contexto.administradorId,
+                    tipo_notificacion: 'renuncia_lanzador',
+                    historial_asignacion_id: historialRenuncia.id,
+                    estado_envio: 'pendiente',
+                    creado_en: ahora,
+                    actualizado_en: ahora
+                },
+                select: {
+                    id: true
                 }
             });
 
             return {
+                notificacionId: notificacion.id,
                 estado: 'renunciada',
                 activacionCancelada: false,
                 mensaje: 'Has renunciado correctamente a esta autorización.'
@@ -1775,7 +1728,30 @@ export class ContactosLanzadoresService {
         }, {
             isolationLevel: 'ReadCommitted'
         });
+
+        // Solicitar el envío después de confirmar la renuncia en PostgreSQL.
+        // Un problema en la gestión del correo no invalida una renuncia ya registrada.
+        try {
+
+            await this.notificacionesAdministradorService.enviarNotificacionPendiente(
+                resultadoRenuncia.notificacionId
+            );
+
+        } catch {
+
+            this.logger.error(
+                'La renuncia se ha registrado, pero no se ha podido completar la gestión de su notificación.'
+            );
+        }
+
+        // No devolver al navegador información interna sobre la notificación
+        return {
+            estado: resultadoRenuncia.estado,
+            activacionCancelada: resultadoRenuncia.activacionCancelada,
+            mensaje: resultadoRenuncia.mensaje
+        };
     }
+
 
     async cerrarSesionLanzador(tokenSesion?: string) {
         if (!this.tokenValido(tokenSesion)) throw new UnauthorizedException('Sesión de lanzador no válida.');

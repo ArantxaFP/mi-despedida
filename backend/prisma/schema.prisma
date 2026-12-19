@@ -607,7 +607,7 @@ model asignaciones_lanzadores {
   solicitudes_como_solicitante   solicitudes_activacion[]         @relation("SolicitudComoSolicitante")
   solicitudes_como_validador     solicitudes_activacion[]         @relation("SolicitudComoValidador")
 
-  @@unique([administrador_id, lanzador_id], map: "asignaciones_vigentes_unicas_idx", where: raw("((estado)::text = ANY ((ARRAY['pendiente'::character varying, 'aceptada'::character varying])::text[]))"))
+  @@unique([administrador_id, lanzador_id], map: "asignaciones_vigentes_unicas_idx", where: raw("((estado)::text = ANY (ARRAY[('pendiente'::character varying)::text, ('aceptada'::character varying)::text]))"))
   @@index([administrador_id, estado], map: "asignaciones_administrador_idx")
   @@index([fecha_caducidad], map: "asignaciones_caducidad_idx", where: raw("((estado)::text = 'pendiente'::text)"))
   @@index([lanzador_id], map: "asignaciones_lanzador_idx")
@@ -617,16 +617,17 @@ model asignaciones_lanzadores {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model historial_asignaciones {
-  id                      String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  asignacion_id           String                  @db.Uuid
-  actor_usuario_id        String?                 @db.Uuid
-  evento                  String                  @db.VarChar(40)
-  estado_anterior         String?                 @db.VarChar(20)
-  estado_nuevo            String?                 @db.VarChar(20)
-  descripcion             String?
-  fecha_evento            DateTime                @default(now()) @db.Timestamptz(6)
-  users                   users?                  @relation(fields: [actor_usuario_id], references: [id], onUpdate: NoAction)
-  asignaciones_lanzadores asignaciones_lanzadores @relation(fields: [asignacion_id], references: [id], onUpdate: NoAction)
+  id                           String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  asignacion_id                String                         @db.Uuid
+  actor_usuario_id             String?                        @db.Uuid
+  evento                       String                         @db.VarChar(40)
+  estado_anterior              String?                        @db.VarChar(20)
+  estado_nuevo                 String?                        @db.VarChar(20)
+  descripcion                  String?
+  fecha_evento                 DateTime                       @default(now()) @db.Timestamptz(6)
+  users                        users?                         @relation(fields: [actor_usuario_id], references: [id], onUpdate: NoAction)
+  asignaciones_lanzadores      asignaciones_lanzadores        @relation(fields: [asignacion_id], references: [id], onUpdate: NoAction)
+  notificaciones_administrador notificaciones_administrador[]
 
   @@index([asignacion_id, fecha_evento(sort: Desc)], map: "historial_asignacion_fecha_idx")
   @@schema("public")
@@ -732,24 +733,25 @@ model verificaciones_invitaciones_lanzadores {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model cuentas {
-  id                      String                     @id @db.Uuid
-  nombre                  String                     @db.VarChar
-  apellidos               String?                    @db.VarChar
-  correo                  String                     @unique(map: "cuentas_correo_unico") @db.VarChar
-  rol                     String                     @default("administrador") @db.VarChar
-  estado                  String                     @default("pendiente_verificacion") @db.VarChar
-  fecha_registro          DateTime                   @default(now()) @db.Timestamptz(6)
-  fecha_suspension        DateTime?                  @db.Timestamptz(6)
-  motivo_suspension       String?
-  fecha_cierre            DateTime?                  @db.Timestamptz(6)
-  version                 Int                        @default(1)
-  retencion_legal         Boolean                    @default(false)
-  fecha_baja              DateTime?                  @db.Timestamptz(6)
-  bloqueo_edicion         bloqueos_edicion_cuentas?  @relation("CuentaBloqueada")
-  bloqueos_como_editor    bloqueos_edicion_cuentas[] @relation("EditorCuenta")
-  contactos_destinatarios contactos_destinatarios[]
-  users                   users                      @relation(fields: [id], references: [id], onUpdate: NoAction, map: "cuentas_usuario_id_fkey")
-  solicitudes_activacion  solicitudes_activacion?
+  id                           String                         @id @db.Uuid
+  nombre                       String                         @db.VarChar
+  apellidos                    String?                        @db.VarChar
+  correo                       String                         @unique(map: "cuentas_correo_unico") @db.VarChar
+  rol                          String                         @default("administrador") @db.VarChar
+  estado                       String                         @default("pendiente_verificacion") @db.VarChar
+  fecha_registro               DateTime                       @default(now()) @db.Timestamptz(6)
+  fecha_suspension             DateTime?                      @db.Timestamptz(6)
+  motivo_suspension            String?
+  fecha_cierre                 DateTime?                      @db.Timestamptz(6)
+  version                      Int                            @default(1)
+  retencion_legal              Boolean                        @default(false)
+  fecha_baja                   DateTime?                      @db.Timestamptz(6)
+  bloqueo_edicion              bloqueos_edicion_cuentas?      @relation("CuentaBloqueada")
+  bloqueos_como_editor         bloqueos_edicion_cuentas[]     @relation("EditorCuenta")
+  contactos_destinatarios      contactos_destinatarios[]
+  users                        users                          @relation(fields: [id], references: [id], onUpdate: NoAction, map: "cuentas_usuario_id_fkey")
+  notificaciones_administrador notificaciones_administrador[]
+  solicitudes_activacion       solicitudes_activacion?
 
   @@schema("public")
 }
@@ -776,19 +778,20 @@ model bloqueos_edicion_cuentas {
 
 /// Auditoría de operaciones realizadas sobre las cuentas
 model auditoria_operaciones_cuentas {
-  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cuenta_afectada_id      String   @db.Uuid
-  actor_id                String?  @db.Uuid
-  rol_actor               String   @db.VarChar(20)
-  accion                  String   @db.VarChar(60)
-  resultado               String   @db.VarChar(20)
-  campos_modificados      String[] @default([])
-  motivo_codigo           String?  @db.VarChar(60)
-  version_anterior        Int?
-  version_nueva           Int?
-  fecha_evento            DateTime @default(now()) @db.Timestamptz(6)
-  correo_cuenta_eliminada String?  @db.VarChar(254)
-  correo_actor            String?  @db.VarChar(254)
+  id                           String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cuenta_afectada_id           String                         @db.Uuid
+  actor_id                     String?                        @db.Uuid
+  rol_actor                    String                         @db.VarChar(20)
+  accion                       String                         @db.VarChar(60)
+  resultado                    String                         @db.VarChar(20)
+  campos_modificados           String[]                       @default([])
+  motivo_codigo                String?                        @db.VarChar(60)
+  version_anterior             Int?
+  version_nueva                Int?
+  fecha_evento                 DateTime                       @default(now()) @db.Timestamptz(6)
+  correo_cuenta_eliminada      String?                        @db.VarChar(254)
+  correo_actor                 String?                        @db.VarChar(254)
+  notificaciones_administrador notificaciones_administrador[]
 
   @@index([cuenta_afectada_id, fecha_evento(sort: Desc)], map: "auditoria_cuentas_cuenta_fecha_idx")
   @@index([actor_id, fecha_evento(sort: Desc)], map: "auditoria_cuentas_actor_fecha_idx")
@@ -846,7 +849,7 @@ model mensajes_destinatarios {
 
 model solicitudes_activacion {
   id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  administrador_id                String                            @unique(map: "sa_una_activa_por_administrador_idx", where: raw("((estado)::text = ANY ((ARRAY['pendiente_validacion'::character varying, 'periodo_seguridad'::character varying, 'en_procesamiento'::character varying, 'con_incidencias'::character varying])::text[]))")) @db.Uuid
+  administrador_id                String                            @unique(map: "sa_una_activa_por_administrador_idx", where: raw("((estado)::text = ANY (ARRAY[('pendiente_validacion'::character varying)::text, ('periodo_seguridad'::character varying)::text, ('en_procesamiento'::character varying)::text, ('con_incidencias'::character varying)::text]))")) @db.Uuid
   asignacion_solicitante_id       String                            @db.Uuid
   asignacion_validador_id         String?                           @db.Uuid
   mensaje_general                 String?
@@ -934,7 +937,7 @@ model avisos_activacion_administrador {
 
   @@unique([solicitud_id, tipo_aviso, secuencia], map: "aaa_aviso_unico")
   @@index([estado_envio], map: "aaa_estado_envio_idx")
-  @@index([proximo_intento_en], map: "aaa_reintentos_idx", where: raw("((estado_envio)::text = ANY ((ARRAY['pendiente'::character varying, 'reintento_programado'::character varying])::text[]))"))
+  @@index([proximo_intento_en], map: "aaa_reintentos_idx", where: raw("((estado_envio)::text = ANY (ARRAY[('pendiente'::character varying)::text, ('reintento_programado'::character varying)::text]))"))
   @@schema("public")
 }
 
@@ -981,23 +984,26 @@ model cuotas_consumo_brevo {
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model eventos_brevo {
-  id                               String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clave_idempotencia               String                            @unique @db.VarChar(64)
-  tipo_comunicacion                String                            @db.VarChar(30)
-  intento_aviso_id                 String?                           @db.Uuid
-  intento_comunicacion_id          String?                           @db.Uuid
-  referencia_proveedor             String                            @db.VarChar(255)
-  tipo_evento                      String                            @db.VarChar(40)
-  ocurrido_en                      DateTime                          @db.Timestamptz(6)
-  recibido_en                      DateTime                          @default(now()) @db.Timestamptz(6)
-  procesado_en                     DateTime?                         @db.Timestamptz(6)
-  intentos_envio_avisos_activacion intentos_envio_avisos_activacion? @relation(fields: [intento_aviso_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_aviso_fk")
-  intentos_envio                   intentos_envio?                   @relation(fields: [intento_comunicacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_comunicacion_fk")
+  id                                          String                                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clave_idempotencia                          String                                       @unique @db.VarChar(64)
+  tipo_comunicacion                           String                                       @db.VarChar(30)
+  intento_aviso_id                            String?                                      @db.Uuid
+  intento_comunicacion_id                     String?                                      @db.Uuid
+  referencia_proveedor                        String                                       @db.VarChar(255)
+  tipo_evento                                 String                                       @db.VarChar(40)
+  ocurrido_en                                 DateTime                                     @db.Timestamptz(6)
+  recibido_en                                 DateTime                                     @default(now()) @db.Timestamptz(6)
+  procesado_en                                DateTime?                                    @db.Timestamptz(6)
+  intento_notificacion_id                     String?                                      @db.Uuid
+  intentos_envio_avisos_activacion            intentos_envio_avisos_activacion?            @relation(fields: [intento_aviso_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_aviso_fk")
+  intentos_envio                              intentos_envio?                              @relation(fields: [intento_comunicacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_comunicacion_fk")
+  intentos_envio_notificaciones_administrador intentos_envio_notificaciones_administrador? @relation(fields: [intento_notificacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eb_intento_notificacion_fk")
 
   @@index([intento_aviso_id], map: "eb_intento_aviso_idx")
   @@index([intento_comunicacion_id], map: "eb_intento_comunicacion_idx")
   @@index([recibido_en], map: "eb_pendientes_idx", where: raw("(procesado_en IS NULL)"))
   @@index([referencia_proveedor], map: "eb_referencia_proveedor_idx")
+  @@index([intento_notificacion_id], map: "eb_intento_notificacion_idx", where: raw("(intento_notificacion_id IS NOT NULL)"))
   @@schema("public")
 }
 
@@ -1021,7 +1027,66 @@ model intentos_envio {
 
   @@unique([comunicacion_id, numero_intento], map: "ie_numero_intento_unico")
   @@index([estado, iniciado_en], map: "ie_estado_inicio_idx")
-  @@index([proxima_consulta_en, iniciado_en], map: "ie_proxima_consulta_idx", where: raw("((finalizado_en IS NULL) AND ((estado)::text = ANY ((ARRAY['aceptado_brevo'::character varying, 'pendiente_confirmacion'::character varying, 'incierto'::character varying])::text[])))"))
+  @@index([proxima_consulta_en, iniciado_en], map: "ie_proxima_consulta_idx", where: raw("((finalizado_en IS NULL) AND ((estado)::text = ANY (ARRAY[('aceptado_brevo'::character varying)::text, ('pendiente_confirmacion'::character varying)::text, ('incierto'::character varying)::text])))"))
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notificaciones_administrador {
+  id                                          String                                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  administrador_id                            String                                       @db.Uuid
+  tipo_notificacion                           String                                       @db.VarChar(40)
+  historial_asignacion_id                     String?                                      @db.Uuid
+  auditoria_operacion_id                      String?                                      @db.Uuid
+  estado_envio                                String                                       @default("pendiente") @db.VarChar(40)
+  entregado_en                                DateTime?                                    @db.Timestamptz(6)
+  cancelado_en                                DateTime?                                    @db.Timestamptz(6)
+  creado_en                                   DateTime                                     @default(now()) @db.Timestamptz(6)
+  actualizado_en                              DateTime                                     @default(now()) @db.Timestamptz(6)
+  auditoria_origen_id                         String?                                      @db.Uuid
+  proximo_intento_en                          DateTime?                                    @db.Timestamptz(6)
+  intentos_envio_notificaciones_administrador intentos_envio_notificaciones_administrador?
+  cuentas                                     cuentas                                      @relation(fields: [administrador_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "na_administrador_fk")
+  auditoria_operaciones_cuentas               auditoria_operaciones_cuentas?               @relation(fields: [auditoria_operacion_id], references: [id], onUpdate: NoAction, map: "na_auditoria_fk")
+  historial_asignaciones                      historial_asignaciones?                      @relation(fields: [historial_asignacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "na_historial_fk")
+
+  @@unique([administrador_id, tipo_notificacion, auditoria_origen_id], map: "na_auditoria_unica")
+  @@unique([administrador_id, tipo_notificacion, historial_asignacion_id], map: "na_historial_unico")
+  @@index([administrador_id, creado_en(sort: Desc)], map: "na_administrador_fecha_idx")
+  @@index([auditoria_operacion_id], map: "na_auditoria_idx", where: raw("(auditoria_operacion_id IS NOT NULL)"))
+  @@index([historial_asignacion_id], map: "na_historial_idx", where: raw("(historial_asignacion_id IS NOT NULL)"))
+  @@index([creado_en], map: "na_pendientes_idx", where: raw("((estado_envio)::text = 'pendiente'::text)"))
+  @@index([proximo_intento_en, id], map: "na_reintentos_idx", where: raw("((estado_envio)::text = 'reintento_programado'::text)"))
+  @@index([creado_en, id], map: "na_retencion_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model intentos_envio_notificaciones_administrador {
+  id                           String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notificacion_id              String                       @unique(map: "iena_un_intento_abierto_idx", where: raw("((estado)::text = ANY ((ARRAY['en_proceso'::character varying, 'aceptado_brevo'::character varying, 'incierto'::character varying])::text[]))")) @db.Uuid
+  numero_intento               Int
+  estado                       String                       @default("en_proceso") @db.VarChar(40)
+  iniciado_en                  DateTime                     @default(now()) @db.Timestamptz(6)
+  autorizado_en                DateTime?                    @db.Timestamptz(6)
+  aceptado_por_brevo_en        DateTime?                    @db.Timestamptz(6)
+  entregado_en                 DateTime?                    @db.Timestamptz(6)
+  finalizado_en                DateTime?                    @db.Timestamptz(6)
+  proxima_consulta_en          DateTime?                    @db.Timestamptz(6)
+  referencia_proveedor         String?                      @unique(map: "iena_referencia_proveedor_idx", where: raw("(referencia_proveedor IS NOT NULL)")) @db.VarChar(255)
+  codigo_error                 String?                      @db.VarChar(60)
+  correo_destinatario          String?                      @db.VarChar(254)
+  eventos_brevo                eventos_brevo[]
+  notificaciones_administrador notificaciones_administrador @relation(fields: [notificacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "iena_notificacion_fk")
+
+  @@unique([notificacion_id, numero_intento], map: "iena_numero_unico")
+  @@index([proxima_consulta_en, id], map: "iena_consultas_idx", where: raw("((estado)::text = ANY ((ARRAY['aceptado_brevo'::character varying, 'incierto'::character varying])::text[]))"))
+  @@index([iniciado_en, id], map: "iena_recuperacion_idx", where: raw("((estado)::text = 'en_proceso'::text)"))
+  @@index([notificacion_id], map: "iena_correo_pendiente_purga_idx", where: raw("(correo_destinatario IS NOT NULL)"))
   @@schema("public")
 }
 

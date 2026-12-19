@@ -1,13 +1,13 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy, BadRequestException, ForbiddenException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '../generated/prisma/client';
 import { CorreoService, ErrorEnvioAvisoActivacion, type TipoAvisoActivacion } from '../correo/correo.service';
 import { CuotasBrevoService } from '../correo/cuotas-brevo.service';
 import { obtenerUrlBackofficeAutomatica } from '../configuracion/urls-backoffice';
 import { bloquearFilasCuentas } from '../cuentas/bloqueo-cuentas';
 import { createHash } from 'node:crypto';
-
-import type { Prisma } from '../generated/prisma/client';
+import { NotificacionesAdministradorService } from '../correo/notificaciones-administrador.service';
 
 import {
     BREVO_ESPERA_MINIMA_CONFIRMACION_MS, BREVO_ESPERA_ULTIMA_CONFIRMACION_MS, BREVO_TIEMPO_RECUPERACION_INTENTO_MS, BREVO_TIMEOUT_ENVIO_SEGUNDOS,
@@ -98,7 +98,9 @@ export class AvisosActivacionDespedidaService
         // Servicio de control persistente del consumo de Brevo
         private readonly cuotasBrevoService: CuotasBrevoService,
 
-        private readonly comunicacionesDespedidaService: ComunicacionesDespedidaService
+        private readonly comunicacionesDespedidaService: ComunicacionesDespedidaService,
+
+        private readonly notificacionesAdministradorService: NotificacionesAdministradorService
 
     ) {
         // Obtener y validar el modo de funcionamiento.
@@ -5351,21 +5353,49 @@ export class AvisosActivacionDespedidaService
                 );
 
 
-            // No resolver eventos que puedan corresponder a dos tipos de comunicación diferentes
+            // Comprobar si el evento corresponde a una notificación ordinaria del administrador
+            const identificacionNotificacion =
+                await this.notificacionesAdministradorService
+                    .identificarIntentoNotificacionEventoBrevo(evento);
+
+            const numeroAsociaciones =
+                Number(intentoComunicacion !== null) +
+                Number(intentoAviso !== null) +
+                Number(identificacionNotificacion.estado === 'identificado');
+
+            // No resolver eventos que puedan corresponder a distintos tipos de comunicaciones
             if (
-
-                intentoComunicacion !== null &&
-
-                intentoAviso !== null
-
+                identificacionNotificacion.estado === 'incompatible' ||
+                numeroAsociaciones > 1
             ) {
 
                 this.logger.warn(
-                    'Evento de Brevo con una asociación de intentos ambigua.'
+                    'Evento de Brevo con una asociación de intentos ambigua o incompatible.'
                 );
 
                 continue;
             }
+
+            // Procesar las notificaciones ordinarias mediante su servicio
+            if (identificacionNotificacion.estado === 'identificado') {
+
+                await this.notificacionesAdministradorService
+                    .procesarEventoNotificacionBrevo(
+                        evento,
+                        identificacionNotificacion.notificacionId,
+                        identificacionNotificacion.intentoId
+                    );
+
+                continue;
+            }
+
+            // No procesar como otro tipo de comunicación una notificación ordinaria no identificada
+            if (
+                evento.etiquetas.includes('notificacion-administrador')
+            ) {
+                continue;
+            }
+
 
 
             // Procesar las comunicaciones personales mediante su servicio

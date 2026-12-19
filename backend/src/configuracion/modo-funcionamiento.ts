@@ -24,6 +24,10 @@ export interface ConfiguracionModoFuncionamiento {
     readonly maximoIntentosComunicacionesDespedida: number;
 
     readonly maximoAvisosSeguridadDiarios: number | null;
+
+    readonly maximoIntentosNotificacionesAdministrador: number;
+
+    readonly maximoNotificacionesOrdinariasDiarias: number | null;
 }
 
 
@@ -47,7 +51,14 @@ const CONFIGURACION_MVP:
 
         // Límite diario global de avisos de seguridad.
         // Incluye intentos automáticos y manuales.
-        maximoAvisosSeguridadDiarios: 50
+        maximoAvisosSeguridadDiarios: 50,
+
+        // Un único intento por cada notificación ordinaria
+        maximoIntentosNotificacionesAdministrador: 1,
+
+        // Límite diario independiente de los avisos de seguridad
+        maximoNotificacionesOrdinariasDiarias: 20
+
     });
 
 
@@ -72,7 +83,13 @@ const CONFIGURACION_COMPLETA:
 
         // No aplicar el límite diario específico del MVP.
         // La versión completa deberá disponer de un control de cuota adecuado a su infraestructura.
-        maximoAvisosSeguridadDiarios: null
+        maximoAvisosSeguridadDiarios: null,
+
+        // Primer intento y un único reintento tras un fallo confirmado
+        maximoIntentosNotificacionesAdministrador: 2,
+
+        // No aplicar el límite diario específico del MVP
+        maximoNotificacionesOrdinariasDiarias: null
     });
 
 

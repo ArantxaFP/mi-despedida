@@ -285,6 +285,7 @@ export type cuentasWhereInput = {
   bloqueos_como_editor?: Prisma.Bloqueos_edicion_cuentasListRelationFilter
   contactos_destinatarios?: Prisma.Contactos_destinatariosListRelationFilter
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
+  notificaciones_administrador?: Prisma.Notificaciones_administradorListRelationFilter
   solicitudes_activacion?: Prisma.XOR<Prisma.Solicitudes_activacionNullableScalarRelationFilter, Prisma.solicitudes_activacionWhereInput> | null
 }
 
@@ -306,6 +307,7 @@ export type cuentasOrderByWithRelationInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasOrderByRelationAggregateInput
   contactos_destinatarios?: Prisma.contactos_destinatariosOrderByRelationAggregateInput
   users?: Prisma.usersOrderByWithRelationInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorOrderByRelationAggregateInput
   solicitudes_activacion?: Prisma.solicitudes_activacionOrderByWithRelationInput
 }
 
@@ -330,6 +332,7 @@ export type cuentasWhereUniqueInput = Prisma.AtLeast<{
   bloqueos_como_editor?: Prisma.Bloqueos_edicion_cuentasListRelationFilter
   contactos_destinatarios?: Prisma.Contactos_destinatariosListRelationFilter
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
+  notificaciones_administrador?: Prisma.Notificaciones_administradorListRelationFilter
   solicitudes_activacion?: Prisma.XOR<Prisma.Solicitudes_activacionNullableScalarRelationFilter, Prisma.solicitudes_activacionWhereInput> | null
 }, "id" | "correo">
 
@@ -390,6 +393,7 @@ export type cuentasCreateInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionCreateNestedOneWithoutCuentasInput
 }
 
@@ -410,6 +414,7 @@ export type cuentasUncheckedCreateInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
 }
 
@@ -430,6 +435,7 @@ export type cuentasUpdateInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneWithoutCuentasNestedInput
 }
 
@@ -450,6 +456,7 @@ export type cuentasUncheckedUpdateInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
 }
 
@@ -654,6 +661,20 @@ export type cuentasUpdateOneRequiredWithoutSolicitudes_activacionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.cuentasUpdateToOneWithWhereWithoutSolicitudes_activacionInput, Prisma.cuentasUpdateWithoutSolicitudes_activacionInput>, Prisma.cuentasUncheckedUpdateWithoutSolicitudes_activacionInput>
 }
 
+export type cuentasCreateNestedOneWithoutNotificaciones_administradorInput = {
+  create?: Prisma.XOR<Prisma.cuentasCreateWithoutNotificaciones_administradorInput, Prisma.cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+  connectOrCreate?: Prisma.cuentasCreateOrConnectWithoutNotificaciones_administradorInput
+  connect?: Prisma.cuentasWhereUniqueInput
+}
+
+export type cuentasUpdateOneRequiredWithoutNotificaciones_administradorNestedInput = {
+  create?: Prisma.XOR<Prisma.cuentasCreateWithoutNotificaciones_administradorInput, Prisma.cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+  connectOrCreate?: Prisma.cuentasCreateOrConnectWithoutNotificaciones_administradorInput
+  upsert?: Prisma.cuentasUpsertWithoutNotificaciones_administradorInput
+  connect?: Prisma.cuentasWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.cuentasUpdateToOneWithWhereWithoutNotificaciones_administradorInput, Prisma.cuentasUpdateWithoutNotificaciones_administradorInput>, Prisma.cuentasUncheckedUpdateWithoutNotificaciones_administradorInput>
+}
+
 export type cuentasCreateWithoutUsersInput = {
   nombre: string
   apellidos?: string | null
@@ -670,6 +691,7 @@ export type cuentasCreateWithoutUsersInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionCreateNestedOneWithoutCuentasInput
 }
 
@@ -689,6 +711,7 @@ export type cuentasUncheckedCreateWithoutUsersInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
 }
 
@@ -724,6 +747,7 @@ export type cuentasUpdateWithoutUsersInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneWithoutCuentasNestedInput
 }
 
@@ -743,6 +767,7 @@ export type cuentasUncheckedUpdateWithoutUsersInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
 }
 
@@ -762,6 +787,7 @@ export type cuentasCreateWithoutBloqueo_edicionInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionCreateNestedOneWithoutCuentasInput
 }
 
@@ -781,6 +807,7 @@ export type cuentasUncheckedCreateWithoutBloqueo_edicionInput = {
   fecha_baja?: Date | string | null
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
 }
 
@@ -805,6 +832,7 @@ export type cuentasCreateWithoutBloqueos_como_editorInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionCreateNestedOneWithoutCuentasInput
 }
 
@@ -824,6 +852,7 @@ export type cuentasUncheckedCreateWithoutBloqueos_como_editorInput = {
   fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
 }
 
@@ -859,6 +888,7 @@ export type cuentasUpdateWithoutBloqueo_edicionInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneWithoutCuentasNestedInput
 }
 
@@ -878,6 +908,7 @@ export type cuentasUncheckedUpdateWithoutBloqueo_edicionInput = {
   fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
 }
 
@@ -908,6 +939,7 @@ export type cuentasUpdateWithoutBloqueos_como_editorInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneWithoutCuentasNestedInput
 }
 
@@ -927,6 +959,7 @@ export type cuentasUncheckedUpdateWithoutBloqueos_como_editorInput = {
   fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
 }
 
@@ -946,6 +979,7 @@ export type cuentasCreateWithoutContactos_destinatariosInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionCreateNestedOneWithoutCuentasInput
 }
 
@@ -965,6 +999,7 @@ export type cuentasUncheckedCreateWithoutContactos_destinatariosInput = {
   fecha_baja?: Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutCuentasInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
 }
 
@@ -1000,6 +1035,7 @@ export type cuentasUpdateWithoutContactos_destinatariosInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneWithoutCuentasNestedInput
 }
 
@@ -1019,6 +1055,7 @@ export type cuentasUncheckedUpdateWithoutContactos_destinatariosInput = {
   fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutCuentasNestedInput
   solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
 }
 
@@ -1039,6 +1076,7 @@ export type cuentasCreateWithoutSolicitudes_activacionInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
   users: Prisma.usersCreateNestedOneWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutCuentasInput
 }
 
 export type cuentasUncheckedCreateWithoutSolicitudes_activacionInput = {
@@ -1058,6 +1096,7 @@ export type cuentasUncheckedCreateWithoutSolicitudes_activacionInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutCuentasInput
 }
 
 export type cuentasCreateOrConnectWithoutSolicitudes_activacionInput = {
@@ -1093,6 +1132,7 @@ export type cuentasUpdateWithoutSolicitudes_activacionInput = {
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutCuentasNestedInput
 }
 
 export type cuentasUncheckedUpdateWithoutSolicitudes_activacionInput = {
@@ -1112,6 +1152,103 @@ export type cuentasUncheckedUpdateWithoutSolicitudes_activacionInput = {
   bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
   bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
   contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutCuentasNestedInput
+}
+
+export type cuentasCreateWithoutNotificaciones_administradorInput = {
+  nombre: string
+  apellidos?: string | null
+  correo: string
+  rol?: string
+  estado?: string
+  fecha_registro?: Date | string
+  fecha_suspension?: Date | string | null
+  motivo_suspension?: string | null
+  fecha_cierre?: Date | string | null
+  version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
+  bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasCreateNestedOneWithoutCuentaInput
+  bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasCreateNestedManyWithoutEditorInput
+  contactos_destinatarios?: Prisma.contactos_destinatariosCreateNestedManyWithoutCuentasInput
+  users: Prisma.usersCreateNestedOneWithoutCuentasInput
+  solicitudes_activacion?: Prisma.solicitudes_activacionCreateNestedOneWithoutCuentasInput
+}
+
+export type cuentasUncheckedCreateWithoutNotificaciones_administradorInput = {
+  id: string
+  nombre: string
+  apellidos?: string | null
+  correo: string
+  rol?: string
+  estado?: string
+  fecha_registro?: Date | string
+  fecha_suspension?: Date | string | null
+  motivo_suspension?: string | null
+  fecha_cierre?: Date | string | null
+  version?: number
+  retencion_legal?: boolean
+  fecha_baja?: Date | string | null
+  bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedOneWithoutCuentaInput
+  bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedCreateNestedManyWithoutEditorInput
+  contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedCreateNestedManyWithoutCuentasInput
+  solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedCreateNestedOneWithoutCuentasInput
+}
+
+export type cuentasCreateOrConnectWithoutNotificaciones_administradorInput = {
+  where: Prisma.cuentasWhereUniqueInput
+  create: Prisma.XOR<Prisma.cuentasCreateWithoutNotificaciones_administradorInput, Prisma.cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+}
+
+export type cuentasUpsertWithoutNotificaciones_administradorInput = {
+  update: Prisma.XOR<Prisma.cuentasUpdateWithoutNotificaciones_administradorInput, Prisma.cuentasUncheckedUpdateWithoutNotificaciones_administradorInput>
+  create: Prisma.XOR<Prisma.cuentasCreateWithoutNotificaciones_administradorInput, Prisma.cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+  where?: Prisma.cuentasWhereInput
+}
+
+export type cuentasUpdateToOneWithWhereWithoutNotificaciones_administradorInput = {
+  where?: Prisma.cuentasWhereInput
+  data: Prisma.XOR<Prisma.cuentasUpdateWithoutNotificaciones_administradorInput, Prisma.cuentasUncheckedUpdateWithoutNotificaciones_administradorInput>
+}
+
+export type cuentasUpdateWithoutNotificaciones_administradorInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  apellidos?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.StringFieldUpdateOperationsInput | string
+  fecha_registro?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fecha_suspension?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUpdateOneWithoutCuentaNestedInput
+  bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUpdateManyWithoutEditorNestedInput
+  contactos_destinatarios?: Prisma.contactos_destinatariosUpdateManyWithoutCuentasNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutCuentasNestedInput
+  solicitudes_activacion?: Prisma.solicitudes_activacionUpdateOneWithoutCuentasNestedInput
+}
+
+export type cuentasUncheckedUpdateWithoutNotificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  apellidos?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.StringFieldUpdateOperationsInput | string
+  fecha_registro?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fecha_suspension?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivo_suspension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fecha_cierre?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  retencion_legal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fecha_baja?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloqueo_edicion?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateOneWithoutCuentaNestedInput
+  bloqueos_como_editor?: Prisma.bloqueos_edicion_cuentasUncheckedUpdateManyWithoutEditorNestedInput
+  contactos_destinatarios?: Prisma.contactos_destinatariosUncheckedUpdateManyWithoutCuentasNestedInput
+  solicitudes_activacion?: Prisma.solicitudes_activacionUncheckedUpdateOneWithoutCuentasNestedInput
 }
 
 
@@ -1122,11 +1259,13 @@ export type cuentasUncheckedUpdateWithoutSolicitudes_activacionInput = {
 export type CuentasCountOutputType = {
   bloqueos_como_editor: number
   contactos_destinatarios: number
+  notificaciones_administrador: number
 }
 
 export type CuentasCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bloqueos_como_editor?: boolean | CuentasCountOutputTypeCountBloqueos_como_editorArgs
   contactos_destinatarios?: boolean | CuentasCountOutputTypeCountContactos_destinatariosArgs
+  notificaciones_administrador?: boolean | CuentasCountOutputTypeCountNotificaciones_administradorArgs
 }
 
 /**
@@ -1153,6 +1292,13 @@ export type CuentasCountOutputTypeCountContactos_destinatariosArgs<ExtArgs exten
   where?: Prisma.contactos_destinatariosWhereInput
 }
 
+/**
+ * CuentasCountOutputType without action
+ */
+export type CuentasCountOutputTypeCountNotificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.notificaciones_administradorWhereInput
+}
+
 
 export type cuentasSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1172,6 +1318,7 @@ export type cuentasSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   bloqueos_como_editor?: boolean | Prisma.cuentas$bloqueos_como_editorArgs<ExtArgs>
   contactos_destinatarios?: boolean | Prisma.cuentas$contactos_destinatariosArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  notificaciones_administrador?: boolean | Prisma.cuentas$notificaciones_administradorArgs<ExtArgs>
   solicitudes_activacion?: boolean | Prisma.cuentas$solicitudes_activacionArgs<ExtArgs>
   _count?: boolean | Prisma.CuentasCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cuentas"]>
@@ -1232,6 +1379,7 @@ export type cuentasInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   bloqueos_como_editor?: boolean | Prisma.cuentas$bloqueos_como_editorArgs<ExtArgs>
   contactos_destinatarios?: boolean | Prisma.cuentas$contactos_destinatariosArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  notificaciones_administrador?: boolean | Prisma.cuentas$notificaciones_administradorArgs<ExtArgs>
   solicitudes_activacion?: boolean | Prisma.cuentas$solicitudes_activacionArgs<ExtArgs>
   _count?: boolean | Prisma.CuentasCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1249,6 +1397,7 @@ export type $cuentasPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     bloqueos_como_editor: Prisma.$bloqueos_edicion_cuentasPayload<ExtArgs>[]
     contactos_destinatarios: Prisma.$contactos_destinatariosPayload<ExtArgs>[]
     users: Prisma.$usersPayload<ExtArgs>
+    notificaciones_administrador: Prisma.$notificaciones_administradorPayload<ExtArgs>[]
     solicitudes_activacion: Prisma.$solicitudes_activacionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1663,6 +1812,7 @@ export interface Prisma__cuentasClient<T, Null = never, ExtArgs extends runtime.
   bloqueos_como_editor<T extends Prisma.cuentas$bloqueos_como_editorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.cuentas$bloqueos_como_editorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bloqueos_edicion_cuentasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contactos_destinatarios<T extends Prisma.cuentas$contactos_destinatariosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.cuentas$contactos_destinatariosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$contactos_destinatariosPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  notificaciones_administrador<T extends Prisma.cuentas$notificaciones_administradorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.cuentas$notificaciones_administradorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$notificaciones_administradorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   solicitudes_activacion<T extends Prisma.cuentas$solicitudes_activacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.cuentas$solicitudes_activacionArgs<ExtArgs>>): Prisma.Prisma__solicitudes_activacionClient<runtime.Types.Result.GetResult<Prisma.$solicitudes_activacionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2171,6 +2321,30 @@ export type cuentas$contactos_destinatariosArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.Contactos_destinatariosScalarFieldEnum | Prisma.Contactos_destinatariosScalarFieldEnum[]
+}
+
+/**
+ * cuentas.notificaciones_administrador
+ */
+export type cuentas$notificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the notificaciones_administrador
+   */
+  select?: Prisma.notificaciones_administradorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the notificaciones_administrador
+   */
+  omit?: Prisma.notificaciones_administradorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.notificaciones_administradorInclude<ExtArgs> | null
+  where?: Prisma.notificaciones_administradorWhereInput
+  orderBy?: Prisma.notificaciones_administradorOrderByWithRelationInput | Prisma.notificaciones_administradorOrderByWithRelationInput[]
+  cursor?: Prisma.notificaciones_administradorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Notificaciones_administradorScalarFieldEnum | Prisma.Notificaciones_administradorScalarFieldEnum[]
 }
 
 /**

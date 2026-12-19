@@ -1,3 +1,8 @@
+-- OJO VERSION ANTERIOR DE LA CONFIGURACION DE SUPABASE CRON
+-- Pendiente de adaptacion y revision para PROD
+-- No ejecutar en DEV ni en PROD
+
+
 -- Mi despedida | Configuración de Supabase Cron para versión MVP
 -- Ejecutar como postgres en el SQL Editor de Supabase, con los envíos y la purga deshabilitados en Render.
 -- Las funciones de detección no envían correos, no eliminan datos y no sustituyen las validaciones de NestJS.

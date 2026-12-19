@@ -11,6 +11,7 @@ import { ComunicacionesDespedidaService } from '../src/comunicaciones-despedida/
 import { CuentasService } from '../src/cuentas/cuentas.service';
 import type { CorreoService } from '../src/correo/correo.service';
 import type { CuotasBrevoService } from '../src/correo/cuotas-brevo.service';
+import type { NotificacionesAdministradorService } from '../src/correo/notificaciones-administrador.service';
 import type { SupabaseService } from '../src/supabase/supabase.service';
 import type { BloqueosEdicionCuentasService } from '../src/cuentas/bloqueos-edicion-cuentas.service';
 import type { AvisosActivacionDespedidaService } from '../src/avisos-activacion-despedida/avisos-activacion-despedida.service';
@@ -44,7 +45,9 @@ function cargarConfiguracionDev() {
         url.port !== '5432' || url.pathname !== '/postgres' || url.searchParams.get('sslmode') !== 'verify-full') {
         throw new Error('Integración bloqueada: DATABASE_URL no corresponde al pooler DEV con verificación SSL.');
     }
-    for (const clave of ['AVISOS_ACTIVACION_AUTOMATICOS', 'COMUNICACIONES_DESPEDIDA_AUTOMATICAS', 'PURGA_DATOS_AUTOMATICA']) {
+
+    for (const clave of ['AVISOS_ACTIVACION_AUTOMATICOS', 'COMUNICACIONES_DESPEDIDA_AUTOMATICAS', 'NOTIFICACIONES_ADMINISTRADOR_AUTOMATICAS', 'PURGA_DATOS_AUTOMATICA']) {
+
         if (env[clave] !== 'false') throw new Error(`Integración bloqueada: ${clave} debe ser false en .env.`);
     }
     if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') throw new Error('No se admite desactivar la validación TLS.');
@@ -151,12 +154,27 @@ describe.skipIf(!habilitadas)('Integración PostgreSQL DEV - reglas críticas', 
         datos = undefined;
         const f = await prepararDatos();
         // Habilitar el procesamiento solo en las instancias de prueba y sustituir completamente el proveedor de correo
-        const config = configurar({ MODO_FUNCIONAMIENTO: 'MVP', COMUNICACIONES_DESPEDIDA_AUTOMATICAS: 'true', AVISOS_ACTIVACION_AUTOMATICOS: 'false', PURGA_DATOS_AUTOMATICA: 'false' });
+        const config = configurar({
+            MODO_FUNCIONAMIENTO: 'MVP',
+            COMUNICACIONES_DESPEDIDA_AUTOMATICAS: 'true',
+            AVISOS_ACTIVACION_AUTOMATICOS: 'false',
+            NOTIFICACIONES_ADMINISTRADOR_AUTOMATICAS: 'false',
+            PURGA_DATOS_AUTOMATICA: 'false'
+        });
         correo = { enviarComunicacionDespedida: vi.fn().mockResolvedValue(`integracion-${randomUUID()}`) };
         const proveedor = correo as unknown as CorreoService;
         const cuotas = { obtenerBloqueoActivo: vi.fn().mockResolvedValue(null) } as unknown as CuotasBrevoService;
         const authSimulado = { verificarUsuario: vi.fn().mockResolvedValue({ data: { user: { id: f.administradorId, email_confirmed_at: new Date().toISOString() } }, error: null }) } as unknown as SupabaseService;
-        lanzadores = new ContactosLanzadoresService(prisma, proveedor, config);
+        const notificaciones = {
+            enviarNotificacionPendiente: vi.fn().mockResolvedValue(undefined)
+        } as unknown as NotificacionesAdministradorService;
+
+        lanzadores = new ContactosLanzadoresService(
+            prisma,
+            proveedor,
+            config,
+            notificaciones
+        );
         cuentas = new CuentasService(prisma, authSimulado, config, {} as BloqueosEdicionCuentasService, proveedor, {} as AvisosActivacionDespedidaService);
         comunicaciones = new ComunicacionesDespedidaService(prisma, config, proveedor, cuotas);
         comunicaciones2 = new ComunicacionesDespedidaService(prisma2, config, proveedor, cuotas);

@@ -43,6 +43,12 @@ export class CuotasBrevoService {
     private readonly tipoConsumoAvisosSeguridad =
         'avisos_seguridad_diarios';
 
+
+    // Identificador del consumo diario de notificaciones ordinarias dirigidas a las cuentas administradoras
+    private readonly tipoConsumoNotificacionesOrdinarias =
+        'notificaciones_ordinarias_diarias';
+
+
     // Identificador del consumo de peticiones de consulta de eventos de entrega mediante la API de Brevo
     private readonly tipoConsumoConsultasEventos =
         'consultas_eventos_horarias';
@@ -340,6 +346,49 @@ export class CuotasBrevoService {
         );
     }
 
+
+
+    // --------------------------------------------------
+    // 3.1. Reservar cuota para una notificación ordinaria
+    // --------------------------------------------------
+    // Aplicar una cuota diaria independiente de la correspondiente a los avisos de seguridad
+    // Realizar la reserva dentro de la misma transacción que registra el intento de envío
+    // La reserva de cuota no confirma la aceptación ni la entrega del correo
+    async reservarNotificacionOrdinaria(
+        tx: Prisma.TransactionClient
+    ): Promise<ResultadoReservaCuotaBrevo> {
+
+        const limite =
+            this.configuracionModo
+                .maximoNotificacionesOrdinariasDiarias;
+
+
+        // El modo completo no aplica el límite diario específico del MVP
+        if (limite === null) {
+
+            return {
+                autorizada: true,
+                consumo: null,
+                limite: null,
+                periodoFin: null
+            };
+        }
+
+
+        // Obtener el periodo diario mediante la misma transacción
+        const periodo =
+            await this.obtenerPeriodoDiario(tx);
+
+
+        // Reservar una unidad de la cuota de notificaciones ordinarias
+        return this.reservarUnidadCuota(
+            tx,
+            this.tipoConsumoNotificacionesOrdinarias,
+            periodo.periodoInicio,
+            periodo.periodoFin,
+            limite
+        );
+    }
 
 
     // --------------------------------------------------

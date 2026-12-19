@@ -280,6 +280,7 @@ export type auditoria_operaciones_cuentasWhereInput = {
   fecha_evento?: Prisma.DateTimeFilter<"auditoria_operaciones_cuentas"> | Date | string
   correo_cuenta_eliminada?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
   correo_actor?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
+  notificaciones_administrador?: Prisma.Notificaciones_administradorListRelationFilter
 }
 
 export type auditoria_operaciones_cuentasOrderByWithRelationInput = {
@@ -296,6 +297,7 @@ export type auditoria_operaciones_cuentasOrderByWithRelationInput = {
   fecha_evento?: Prisma.SortOrder
   correo_cuenta_eliminada?: Prisma.SortOrderInput | Prisma.SortOrder
   correo_actor?: Prisma.SortOrderInput | Prisma.SortOrder
+  notificaciones_administrador?: Prisma.notificaciones_administradorOrderByRelationAggregateInput
 }
 
 export type auditoria_operaciones_cuentasWhereUniqueInput = Prisma.AtLeast<{
@@ -315,6 +317,7 @@ export type auditoria_operaciones_cuentasWhereUniqueInput = Prisma.AtLeast<{
   fecha_evento?: Prisma.DateTimeFilter<"auditoria_operaciones_cuentas"> | Date | string
   correo_cuenta_eliminada?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
   correo_actor?: Prisma.StringNullableFilter<"auditoria_operaciones_cuentas"> | string | null
+  notificaciones_administrador?: Prisma.Notificaciones_administradorListRelationFilter
 }, "id">
 
 export type auditoria_operaciones_cuentasOrderByWithAggregationInput = {
@@ -371,6 +374,7 @@ export type auditoria_operaciones_cuentasCreateInput = {
   fecha_evento?: Date | string
   correo_cuenta_eliminada?: string | null
   correo_actor?: string | null
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutAuditoria_operaciones_cuentasInput
 }
 
 export type auditoria_operaciones_cuentasUncheckedCreateInput = {
@@ -387,6 +391,7 @@ export type auditoria_operaciones_cuentasUncheckedCreateInput = {
   fecha_evento?: Date | string
   correo_cuenta_eliminada?: string | null
   correo_actor?: string | null
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutAuditoria_operaciones_cuentasInput
 }
 
 export type auditoria_operaciones_cuentasUpdateInput = {
@@ -403,6 +408,7 @@ export type auditoria_operaciones_cuentasUpdateInput = {
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutAuditoria_operaciones_cuentasNestedInput
 }
 
 export type auditoria_operaciones_cuentasUncheckedUpdateInput = {
@@ -419,6 +425,7 @@ export type auditoria_operaciones_cuentasUncheckedUpdateInput = {
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutAuditoria_operaciones_cuentasNestedInput
 }
 
 export type auditoria_operaciones_cuentasCreateManyInput = {
@@ -525,6 +532,11 @@ export type auditoria_operaciones_cuentasSumOrderByAggregateInput = {
   version_nueva?: Prisma.SortOrder
 }
 
+export type Auditoria_operaciones_cuentasNullableScalarRelationFilter = {
+  is?: Prisma.auditoria_operaciones_cuentasWhereInput | null
+  isNot?: Prisma.auditoria_operaciones_cuentasWhereInput | null
+}
+
 export type auditoria_operaciones_cuentasCreatecampos_modificadosInput = {
   set: string[]
 }
@@ -534,6 +546,131 @@ export type auditoria_operaciones_cuentasUpdatecampos_modificadosInput = {
   push?: string | string[]
 }
 
+export type auditoria_operaciones_cuentasCreateNestedOneWithoutNotificaciones_administradorInput = {
+  create?: Prisma.XOR<Prisma.auditoria_operaciones_cuentasCreateWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+  connectOrCreate?: Prisma.auditoria_operaciones_cuentasCreateOrConnectWithoutNotificaciones_administradorInput
+  connect?: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
+}
+
+export type auditoria_operaciones_cuentasUpdateOneWithoutNotificaciones_administradorNestedInput = {
+  create?: Prisma.XOR<Prisma.auditoria_operaciones_cuentasCreateWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+  connectOrCreate?: Prisma.auditoria_operaciones_cuentasCreateOrConnectWithoutNotificaciones_administradorInput
+  upsert?: Prisma.auditoria_operaciones_cuentasUpsertWithoutNotificaciones_administradorInput
+  disconnect?: Prisma.auditoria_operaciones_cuentasWhereInput | boolean
+  delete?: Prisma.auditoria_operaciones_cuentasWhereInput | boolean
+  connect?: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.auditoria_operaciones_cuentasUpdateToOneWithWhereWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUpdateWithoutNotificaciones_administradorInput>, Prisma.auditoria_operaciones_cuentasUncheckedUpdateWithoutNotificaciones_administradorInput>
+}
+
+export type auditoria_operaciones_cuentasCreateWithoutNotificaciones_administradorInput = {
+  id?: string
+  cuenta_afectada_id: string
+  actor_id?: string | null
+  rol_actor: string
+  accion: string
+  resultado: string
+  campos_modificados?: Prisma.auditoria_operaciones_cuentasCreatecampos_modificadosInput | string[]
+  motivo_codigo?: string | null
+  version_anterior?: number | null
+  version_nueva?: number | null
+  fecha_evento?: Date | string
+  correo_cuenta_eliminada?: string | null
+  correo_actor?: string | null
+}
+
+export type auditoria_operaciones_cuentasUncheckedCreateWithoutNotificaciones_administradorInput = {
+  id?: string
+  cuenta_afectada_id: string
+  actor_id?: string | null
+  rol_actor: string
+  accion: string
+  resultado: string
+  campos_modificados?: Prisma.auditoria_operaciones_cuentasCreatecampos_modificadosInput | string[]
+  motivo_codigo?: string | null
+  version_anterior?: number | null
+  version_nueva?: number | null
+  fecha_evento?: Date | string
+  correo_cuenta_eliminada?: string | null
+  correo_actor?: string | null
+}
+
+export type auditoria_operaciones_cuentasCreateOrConnectWithoutNotificaciones_administradorInput = {
+  where: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
+  create: Prisma.XOR<Prisma.auditoria_operaciones_cuentasCreateWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+}
+
+export type auditoria_operaciones_cuentasUpsertWithoutNotificaciones_administradorInput = {
+  update: Prisma.XOR<Prisma.auditoria_operaciones_cuentasUpdateWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUncheckedUpdateWithoutNotificaciones_administradorInput>
+  create: Prisma.XOR<Prisma.auditoria_operaciones_cuentasCreateWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUncheckedCreateWithoutNotificaciones_administradorInput>
+  where?: Prisma.auditoria_operaciones_cuentasWhereInput
+}
+
+export type auditoria_operaciones_cuentasUpdateToOneWithWhereWithoutNotificaciones_administradorInput = {
+  where?: Prisma.auditoria_operaciones_cuentasWhereInput
+  data: Prisma.XOR<Prisma.auditoria_operaciones_cuentasUpdateWithoutNotificaciones_administradorInput, Prisma.auditoria_operaciones_cuentasUncheckedUpdateWithoutNotificaciones_administradorInput>
+}
+
+export type auditoria_operaciones_cuentasUpdateWithoutNotificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cuenta_afectada_id?: Prisma.StringFieldUpdateOperationsInput | string
+  actor_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rol_actor?: Prisma.StringFieldUpdateOperationsInput | string
+  accion?: Prisma.StringFieldUpdateOperationsInput | string
+  resultado?: Prisma.StringFieldUpdateOperationsInput | string
+  campos_modificados?: Prisma.auditoria_operaciones_cuentasUpdatecampos_modificadosInput | string[]
+  motivo_codigo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version_anterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  version_nueva?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type auditoria_operaciones_cuentasUncheckedUpdateWithoutNotificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cuenta_afectada_id?: Prisma.StringFieldUpdateOperationsInput | string
+  actor_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rol_actor?: Prisma.StringFieldUpdateOperationsInput | string
+  accion?: Prisma.StringFieldUpdateOperationsInput | string
+  resultado?: Prisma.StringFieldUpdateOperationsInput | string
+  campos_modificados?: Prisma.auditoria_operaciones_cuentasUpdatecampos_modificadosInput | string[]
+  motivo_codigo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version_anterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  version_nueva?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correo_cuenta_eliminada?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correo_actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+
+/**
+ * Count Type Auditoria_operaciones_cuentasCountOutputType
+ */
+
+export type Auditoria_operaciones_cuentasCountOutputType = {
+  notificaciones_administrador: number
+}
+
+export type Auditoria_operaciones_cuentasCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  notificaciones_administrador?: boolean | Auditoria_operaciones_cuentasCountOutputTypeCountNotificaciones_administradorArgs
+}
+
+/**
+ * Auditoria_operaciones_cuentasCountOutputType without action
+ */
+export type Auditoria_operaciones_cuentasCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Auditoria_operaciones_cuentasCountOutputType
+   */
+  select?: Prisma.Auditoria_operaciones_cuentasCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * Auditoria_operaciones_cuentasCountOutputType without action
+ */
+export type Auditoria_operaciones_cuentasCountOutputTypeCountNotificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.notificaciones_administradorWhereInput
+}
 
 
 export type auditoria_operaciones_cuentasSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -550,6 +687,8 @@ export type auditoria_operaciones_cuentasSelect<ExtArgs extends runtime.Types.Ex
   fecha_evento?: boolean
   correo_cuenta_eliminada?: boolean
   correo_actor?: boolean
+  notificaciones_administrador?: boolean | Prisma.auditoria_operaciones_cuentas$notificaciones_administradorArgs<ExtArgs>
+  _count?: boolean | Prisma.Auditoria_operaciones_cuentasCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["auditoria_operaciones_cuentas"]>
 
 export type auditoria_operaciones_cuentasSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -601,10 +740,18 @@ export type auditoria_operaciones_cuentasSelectScalar = {
 }
 
 export type auditoria_operaciones_cuentasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cuenta_afectada_id" | "actor_id" | "rol_actor" | "accion" | "resultado" | "campos_modificados" | "motivo_codigo" | "version_anterior" | "version_nueva" | "fecha_evento" | "correo_cuenta_eliminada" | "correo_actor", ExtArgs["result"]["auditoria_operaciones_cuentas"]>
+export type auditoria_operaciones_cuentasInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  notificaciones_administrador?: boolean | Prisma.auditoria_operaciones_cuentas$notificaciones_administradorArgs<ExtArgs>
+  _count?: boolean | Prisma.Auditoria_operaciones_cuentasCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type auditoria_operaciones_cuentasIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type auditoria_operaciones_cuentasIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $auditoria_operaciones_cuentasPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "auditoria_operaciones_cuentas"
-  objects: {}
+  objects: {
+    notificaciones_administrador: Prisma.$notificaciones_administradorPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     cuenta_afectada_id: string
@@ -1013,6 +1160,7 @@ readonly fields: auditoria_operaciones_cuentasFieldRefs;
  */
 export interface Prisma__auditoria_operaciones_cuentasClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  notificaciones_administrador<T extends Prisma.auditoria_operaciones_cuentas$notificaciones_administradorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.auditoria_operaciones_cuentas$notificaciones_administradorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$notificaciones_administradorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1072,6 +1220,10 @@ export type auditoria_operaciones_cuentasFindUniqueArgs<ExtArgs extends runtime.
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
+  /**
    * Filter, which auditoria_operaciones_cuentas to fetch.
    */
   where: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
@@ -1090,6 +1242,10 @@ export type auditoria_operaciones_cuentasFindUniqueOrThrowArgs<ExtArgs extends r
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
+  /**
    * Filter, which auditoria_operaciones_cuentas to fetch.
    */
   where: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
@@ -1107,6 +1263,10 @@ export type auditoria_operaciones_cuentasFindFirstArgs<ExtArgs extends runtime.T
    * Omit specific fields from the auditoria_operaciones_cuentas
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
   /**
    * Filter, which auditoria_operaciones_cuentas to fetch.
    */
@@ -1156,6 +1316,10 @@ export type auditoria_operaciones_cuentasFindFirstOrThrowArgs<ExtArgs extends ru
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
+  /**
    * Filter, which auditoria_operaciones_cuentas to fetch.
    */
   where?: Prisma.auditoria_operaciones_cuentasWhereInput
@@ -1203,6 +1367,10 @@ export type auditoria_operaciones_cuentasFindManyArgs<ExtArgs extends runtime.Ty
    * Omit specific fields from the auditoria_operaciones_cuentas
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
   /**
    * Filter, which auditoria_operaciones_cuentas to fetch.
    */
@@ -1252,6 +1420,10 @@ export type auditoria_operaciones_cuentasCreateArgs<ExtArgs extends runtime.Type
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
+  /**
    * The data needed to create a auditoria_operaciones_cuentas.
    */
   data: Prisma.XOR<Prisma.auditoria_operaciones_cuentasCreateInput, Prisma.auditoria_operaciones_cuentasUncheckedCreateInput>
@@ -1299,6 +1471,10 @@ export type auditoria_operaciones_cuentasUpdateArgs<ExtArgs extends runtime.Type
    * Omit specific fields from the auditoria_operaciones_cuentas
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
   /**
    * The data needed to update a auditoria_operaciones_cuentas.
    */
@@ -1366,6 +1542,10 @@ export type auditoria_operaciones_cuentasUpsertArgs<ExtArgs extends runtime.Type
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
+  /**
    * The filter to search for the auditoria_operaciones_cuentas to update in case it exists.
    */
   where: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
@@ -1392,6 +1572,10 @@ export type auditoria_operaciones_cuentasDeleteArgs<ExtArgs extends runtime.Type
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
+  /**
    * Filter which auditoria_operaciones_cuentas to delete.
    */
   where: Prisma.auditoria_operaciones_cuentasWhereUniqueInput
@@ -1412,6 +1596,30 @@ export type auditoria_operaciones_cuentasDeleteManyArgs<ExtArgs extends runtime.
 }
 
 /**
+ * auditoria_operaciones_cuentas.notificaciones_administrador
+ */
+export type auditoria_operaciones_cuentas$notificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the notificaciones_administrador
+   */
+  select?: Prisma.notificaciones_administradorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the notificaciones_administrador
+   */
+  omit?: Prisma.notificaciones_administradorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.notificaciones_administradorInclude<ExtArgs> | null
+  where?: Prisma.notificaciones_administradorWhereInput
+  orderBy?: Prisma.notificaciones_administradorOrderByWithRelationInput | Prisma.notificaciones_administradorOrderByWithRelationInput[]
+  cursor?: Prisma.notificaciones_administradorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Notificaciones_administradorScalarFieldEnum | Prisma.Notificaciones_administradorScalarFieldEnum[]
+}
+
+/**
  * auditoria_operaciones_cuentas without action
  */
 export type auditoria_operaciones_cuentasDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1423,4 +1631,8 @@ export type auditoria_operaciones_cuentasDefaultArgs<ExtArgs extends runtime.Typ
    * Omit specific fields from the auditoria_operaciones_cuentas
    */
   omit?: Prisma.auditoria_operaciones_cuentasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.auditoria_operaciones_cuentasInclude<ExtArgs> | null
 }

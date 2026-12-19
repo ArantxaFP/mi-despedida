@@ -7,6 +7,7 @@
 // Unidades de tiempo
 const SEGUNDO_MS = 1000;
 const MINUTO_MS = 60 * SEGUNDO_MS;
+const HORA_MS = 60 * MINUTO_MS;
 
 
 // Tiempo máximo de espera de una petición de envío a Brevo.
@@ -105,3 +106,24 @@ export const BREVO_ANTIGUEDAD_MAXIMA_RESERVA_MS =
 // Intervalo de ejecución del proceso automático de gestión de avisos de seguridad
 export const BREVO_INTERVALO_PROCESAMIENTO_AVISOS_MS =
     60 * SEGUNDO_MS;
+
+
+
+// --------------------------------------------------
+// Notificaciones ordinarias al administrador
+// --------------------------------------------------
+
+// Intervalo mínimo entre un fallo confirmado y un nuevo intento de envío
+export const BREVO_INTERVALO_REINTENTOS_NOTIFICACIONES_MS =
+    24 * HORA_MS;
+
+
+// Plazo común de conservación del correo desde el inicio del primer intento de la notificación
+export const BREVO_PLAZO_CONSERVACION_CORREO_NOTIFICACIONES_MS =
+    7 * 24 * HORA_MS;
+
+
+// Intervalo entre consultas de confirmación de una notificación ordinaria
+export const BREVO_INTERVALO_CONSULTAS_NOTIFICACIONES_MS =
+    24 * HORA_MS;
+

@@ -37,6 +37,7 @@ export type Eventos_brevoMinAggregateOutputType = {
   ocurrido_en: Date | null
   recibido_en: Date | null
   procesado_en: Date | null
+  intento_notificacion_id: string | null
 }
 
 export type Eventos_brevoMaxAggregateOutputType = {
@@ -50,6 +51,7 @@ export type Eventos_brevoMaxAggregateOutputType = {
   ocurrido_en: Date | null
   recibido_en: Date | null
   procesado_en: Date | null
+  intento_notificacion_id: string | null
 }
 
 export type Eventos_brevoCountAggregateOutputType = {
@@ -63,6 +65,7 @@ export type Eventos_brevoCountAggregateOutputType = {
   ocurrido_en: number
   recibido_en: number
   procesado_en: number
+  intento_notificacion_id: number
   _all: number
 }
 
@@ -78,6 +81,7 @@ export type Eventos_brevoMinAggregateInputType = {
   ocurrido_en?: true
   recibido_en?: true
   procesado_en?: true
+  intento_notificacion_id?: true
 }
 
 export type Eventos_brevoMaxAggregateInputType = {
@@ -91,6 +95,7 @@ export type Eventos_brevoMaxAggregateInputType = {
   ocurrido_en?: true
   recibido_en?: true
   procesado_en?: true
+  intento_notificacion_id?: true
 }
 
 export type Eventos_brevoCountAggregateInputType = {
@@ -104,6 +109,7 @@ export type Eventos_brevoCountAggregateInputType = {
   ocurrido_en?: true
   recibido_en?: true
   procesado_en?: true
+  intento_notificacion_id?: true
   _all?: true
 }
 
@@ -190,6 +196,7 @@ export type Eventos_brevoGroupByOutputType = {
   ocurrido_en: Date
   recibido_en: Date
   procesado_en: Date | null
+  intento_notificacion_id: string | null
   _count: Eventos_brevoCountAggregateOutputType | null
   _min: Eventos_brevoMinAggregateOutputType | null
   _max: Eventos_brevoMaxAggregateOutputType | null
@@ -224,8 +231,10 @@ export type eventos_brevoWhereInput = {
   ocurrido_en?: Prisma.DateTimeFilter<"eventos_brevo"> | Date | string
   recibido_en?: Prisma.DateTimeFilter<"eventos_brevo"> | Date | string
   procesado_en?: Prisma.DateTimeNullableFilter<"eventos_brevo"> | Date | string | null
+  intento_notificacion_id?: Prisma.UuidNullableFilter<"eventos_brevo"> | string | null
   intentos_envio_avisos_activacion?: Prisma.XOR<Prisma.Intentos_envio_avisos_activacionNullableScalarRelationFilter, Prisma.intentos_envio_avisos_activacionWhereInput> | null
   intentos_envio?: Prisma.XOR<Prisma.Intentos_envioNullableScalarRelationFilter, Prisma.intentos_envioWhereInput> | null
+  intentos_envio_notificaciones_administrador?: Prisma.XOR<Prisma.Intentos_envio_notificaciones_administradorNullableScalarRelationFilter, Prisma.intentos_envio_notificaciones_administradorWhereInput> | null
 }
 
 export type eventos_brevoOrderByWithRelationInput = {
@@ -239,8 +248,10 @@ export type eventos_brevoOrderByWithRelationInput = {
   ocurrido_en?: Prisma.SortOrder
   recibido_en?: Prisma.SortOrder
   procesado_en?: Prisma.SortOrderInput | Prisma.SortOrder
+  intento_notificacion_id?: Prisma.SortOrderInput | Prisma.SortOrder
   intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionOrderByWithRelationInput
   intentos_envio?: Prisma.intentos_envioOrderByWithRelationInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorOrderByWithRelationInput
 }
 
 export type eventos_brevoWhereUniqueInput = Prisma.AtLeast<{
@@ -257,8 +268,10 @@ export type eventos_brevoWhereUniqueInput = Prisma.AtLeast<{
   ocurrido_en?: Prisma.DateTimeFilter<"eventos_brevo"> | Date | string
   recibido_en?: Prisma.DateTimeFilter<"eventos_brevo"> | Date | string
   procesado_en?: Prisma.DateTimeNullableFilter<"eventos_brevo"> | Date | string | null
+  intento_notificacion_id?: Prisma.UuidNullableFilter<"eventos_brevo"> | string | null
   intentos_envio_avisos_activacion?: Prisma.XOR<Prisma.Intentos_envio_avisos_activacionNullableScalarRelationFilter, Prisma.intentos_envio_avisos_activacionWhereInput> | null
   intentos_envio?: Prisma.XOR<Prisma.Intentos_envioNullableScalarRelationFilter, Prisma.intentos_envioWhereInput> | null
+  intentos_envio_notificaciones_administrador?: Prisma.XOR<Prisma.Intentos_envio_notificaciones_administradorNullableScalarRelationFilter, Prisma.intentos_envio_notificaciones_administradorWhereInput> | null
 }, "id" | "clave_idempotencia">
 
 export type eventos_brevoOrderByWithAggregationInput = {
@@ -272,6 +285,7 @@ export type eventos_brevoOrderByWithAggregationInput = {
   ocurrido_en?: Prisma.SortOrder
   recibido_en?: Prisma.SortOrder
   procesado_en?: Prisma.SortOrderInput | Prisma.SortOrder
+  intento_notificacion_id?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.eventos_brevoCountOrderByAggregateInput
   _max?: Prisma.eventos_brevoMaxOrderByAggregateInput
   _min?: Prisma.eventos_brevoMinOrderByAggregateInput
@@ -291,6 +305,7 @@ export type eventos_brevoScalarWhereWithAggregatesInput = {
   ocurrido_en?: Prisma.DateTimeWithAggregatesFilter<"eventos_brevo"> | Date | string
   recibido_en?: Prisma.DateTimeWithAggregatesFilter<"eventos_brevo"> | Date | string
   procesado_en?: Prisma.DateTimeNullableWithAggregatesFilter<"eventos_brevo"> | Date | string | null
+  intento_notificacion_id?: Prisma.UuidNullableWithAggregatesFilter<"eventos_brevo"> | string | null
 }
 
 export type eventos_brevoCreateInput = {
@@ -304,6 +319,7 @@ export type eventos_brevoCreateInput = {
   procesado_en?: Date | string | null
   intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionCreateNestedOneWithoutEventos_brevoInput
   intentos_envio?: Prisma.intentos_envioCreateNestedOneWithoutEventos_brevoInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorCreateNestedOneWithoutEventos_brevoInput
 }
 
 export type eventos_brevoUncheckedCreateInput = {
@@ -317,6 +333,7 @@ export type eventos_brevoUncheckedCreateInput = {
   ocurrido_en: Date | string
   recibido_en?: Date | string
   procesado_en?: Date | string | null
+  intento_notificacion_id?: string | null
 }
 
 export type eventos_brevoUpdateInput = {
@@ -330,6 +347,7 @@ export type eventos_brevoUpdateInput = {
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionUpdateOneWithoutEventos_brevoNestedInput
   intentos_envio?: Prisma.intentos_envioUpdateOneWithoutEventos_brevoNestedInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorUpdateOneWithoutEventos_brevoNestedInput
 }
 
 export type eventos_brevoUncheckedUpdateInput = {
@@ -343,6 +361,7 @@ export type eventos_brevoUncheckedUpdateInput = {
   ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intento_notificacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type eventos_brevoCreateManyInput = {
@@ -356,6 +375,7 @@ export type eventos_brevoCreateManyInput = {
   ocurrido_en: Date | string
   recibido_en?: Date | string
   procesado_en?: Date | string | null
+  intento_notificacion_id?: string | null
 }
 
 export type eventos_brevoUpdateManyMutationInput = {
@@ -380,6 +400,7 @@ export type eventos_brevoUncheckedUpdateManyInput = {
   ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intento_notificacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type Eventos_brevoListRelationFilter = {
@@ -403,6 +424,7 @@ export type eventos_brevoCountOrderByAggregateInput = {
   ocurrido_en?: Prisma.SortOrder
   recibido_en?: Prisma.SortOrder
   procesado_en?: Prisma.SortOrder
+  intento_notificacion_id?: Prisma.SortOrder
 }
 
 export type eventos_brevoMaxOrderByAggregateInput = {
@@ -416,6 +438,7 @@ export type eventos_brevoMaxOrderByAggregateInput = {
   ocurrido_en?: Prisma.SortOrder
   recibido_en?: Prisma.SortOrder
   procesado_en?: Prisma.SortOrder
+  intento_notificacion_id?: Prisma.SortOrder
 }
 
 export type eventos_brevoMinOrderByAggregateInput = {
@@ -429,6 +452,7 @@ export type eventos_brevoMinOrderByAggregateInput = {
   ocurrido_en?: Prisma.SortOrder
   recibido_en?: Prisma.SortOrder
   procesado_en?: Prisma.SortOrder
+  intento_notificacion_id?: Prisma.SortOrder
 }
 
 export type eventos_brevoCreateNestedManyWithoutIntentos_envio_avisos_activacionInput = {
@@ -515,6 +539,48 @@ export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envioNestedInput = {
   deleteMany?: Prisma.eventos_brevoScalarWhereInput | Prisma.eventos_brevoScalarWhereInput[]
 }
 
+export type eventos_brevoCreateNestedManyWithoutIntentos_envio_notificaciones_administradorInput = {
+  create?: Prisma.XOR<Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput> | Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput[] | Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput[]
+  connectOrCreate?: Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput[]
+  createMany?: Prisma.eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInputEnvelope
+  connect?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+}
+
+export type eventos_brevoUncheckedCreateNestedManyWithoutIntentos_envio_notificaciones_administradorInput = {
+  create?: Prisma.XOR<Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput> | Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput[] | Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput[]
+  connectOrCreate?: Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput[]
+  createMany?: Prisma.eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInputEnvelope
+  connect?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+}
+
+export type eventos_brevoUpdateManyWithoutIntentos_envio_notificaciones_administradorNestedInput = {
+  create?: Prisma.XOR<Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput> | Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput[] | Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput[]
+  connectOrCreate?: Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput[]
+  upsert?: Prisma.eventos_brevoUpsertWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoUpsertWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput[]
+  createMany?: Prisma.eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInputEnvelope
+  set?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  disconnect?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  delete?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  connect?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  update?: Prisma.eventos_brevoUpdateWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoUpdateWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput[]
+  updateMany?: Prisma.eventos_brevoUpdateManyWithWhereWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoUpdateManyWithWhereWithoutIntentos_envio_notificaciones_administradorInput[]
+  deleteMany?: Prisma.eventos_brevoScalarWhereInput | Prisma.eventos_brevoScalarWhereInput[]
+}
+
+export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envio_notificaciones_administradorNestedInput = {
+  create?: Prisma.XOR<Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput> | Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput[] | Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput[]
+  connectOrCreate?: Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput[]
+  upsert?: Prisma.eventos_brevoUpsertWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoUpsertWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput[]
+  createMany?: Prisma.eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInputEnvelope
+  set?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  disconnect?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  delete?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  connect?: Prisma.eventos_brevoWhereUniqueInput | Prisma.eventos_brevoWhereUniqueInput[]
+  update?: Prisma.eventos_brevoUpdateWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoUpdateWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput[]
+  updateMany?: Prisma.eventos_brevoUpdateManyWithWhereWithoutIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoUpdateManyWithWhereWithoutIntentos_envio_notificaciones_administradorInput[]
+  deleteMany?: Prisma.eventos_brevoScalarWhereInput | Prisma.eventos_brevoScalarWhereInput[]
+}
+
 export type eventos_brevoCreateWithoutIntentos_envio_avisos_activacionInput = {
   id?: string
   clave_idempotencia: string
@@ -525,6 +591,7 @@ export type eventos_brevoCreateWithoutIntentos_envio_avisos_activacionInput = {
   recibido_en?: Date | string
   procesado_en?: Date | string | null
   intentos_envio?: Prisma.intentos_envioCreateNestedOneWithoutEventos_brevoInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorCreateNestedOneWithoutEventos_brevoInput
 }
 
 export type eventos_brevoUncheckedCreateWithoutIntentos_envio_avisos_activacionInput = {
@@ -537,6 +604,7 @@ export type eventos_brevoUncheckedCreateWithoutIntentos_envio_avisos_activacionI
   ocurrido_en: Date | string
   recibido_en?: Date | string
   procesado_en?: Date | string | null
+  intento_notificacion_id?: string | null
 }
 
 export type eventos_brevoCreateOrConnectWithoutIntentos_envio_avisos_activacionInput = {
@@ -579,6 +647,7 @@ export type eventos_brevoScalarWhereInput = {
   ocurrido_en?: Prisma.DateTimeFilter<"eventos_brevo"> | Date | string
   recibido_en?: Prisma.DateTimeFilter<"eventos_brevo"> | Date | string
   procesado_en?: Prisma.DateTimeNullableFilter<"eventos_brevo"> | Date | string | null
+  intento_notificacion_id?: Prisma.UuidNullableFilter<"eventos_brevo"> | string | null
 }
 
 export type eventos_brevoCreateWithoutIntentos_envioInput = {
@@ -591,6 +660,7 @@ export type eventos_brevoCreateWithoutIntentos_envioInput = {
   recibido_en?: Date | string
   procesado_en?: Date | string | null
   intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionCreateNestedOneWithoutEventos_brevoInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorCreateNestedOneWithoutEventos_brevoInput
 }
 
 export type eventos_brevoUncheckedCreateWithoutIntentos_envioInput = {
@@ -603,6 +673,7 @@ export type eventos_brevoUncheckedCreateWithoutIntentos_envioInput = {
   ocurrido_en: Date | string
   recibido_en?: Date | string
   procesado_en?: Date | string | null
+  intento_notificacion_id?: string | null
 }
 
 export type eventos_brevoCreateOrConnectWithoutIntentos_envioInput = {
@@ -631,6 +702,58 @@ export type eventos_brevoUpdateManyWithWhereWithoutIntentos_envioInput = {
   data: Prisma.XOR<Prisma.eventos_brevoUpdateManyMutationInput, Prisma.eventos_brevoUncheckedUpdateManyWithoutIntentos_envioInput>
 }
 
+export type eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput = {
+  id?: string
+  clave_idempotencia: string
+  tipo_comunicacion: string
+  referencia_proveedor: string
+  tipo_evento: string
+  ocurrido_en: Date | string
+  recibido_en?: Date | string
+  procesado_en?: Date | string | null
+  intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionCreateNestedOneWithoutEventos_brevoInput
+  intentos_envio?: Prisma.intentos_envioCreateNestedOneWithoutEventos_brevoInput
+}
+
+export type eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput = {
+  id?: string
+  clave_idempotencia: string
+  tipo_comunicacion: string
+  intento_aviso_id?: string | null
+  intento_comunicacion_id?: string | null
+  referencia_proveedor: string
+  tipo_evento: string
+  ocurrido_en: Date | string
+  recibido_en?: Date | string
+  procesado_en?: Date | string | null
+}
+
+export type eventos_brevoCreateOrConnectWithoutIntentos_envio_notificaciones_administradorInput = {
+  where: Prisma.eventos_brevoWhereUniqueInput
+  create: Prisma.XOR<Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput>
+}
+
+export type eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInputEnvelope = {
+  data: Prisma.eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInput | Prisma.eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInput[]
+  skipDuplicates?: boolean
+}
+
+export type eventos_brevoUpsertWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput = {
+  where: Prisma.eventos_brevoWhereUniqueInput
+  update: Prisma.XOR<Prisma.eventos_brevoUpdateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedUpdateWithoutIntentos_envio_notificaciones_administradorInput>
+  create: Prisma.XOR<Prisma.eventos_brevoCreateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedCreateWithoutIntentos_envio_notificaciones_administradorInput>
+}
+
+export type eventos_brevoUpdateWithWhereUniqueWithoutIntentos_envio_notificaciones_administradorInput = {
+  where: Prisma.eventos_brevoWhereUniqueInput
+  data: Prisma.XOR<Prisma.eventos_brevoUpdateWithoutIntentos_envio_notificaciones_administradorInput, Prisma.eventos_brevoUncheckedUpdateWithoutIntentos_envio_notificaciones_administradorInput>
+}
+
+export type eventos_brevoUpdateManyWithWhereWithoutIntentos_envio_notificaciones_administradorInput = {
+  where: Prisma.eventos_brevoScalarWhereInput
+  data: Prisma.XOR<Prisma.eventos_brevoUpdateManyMutationInput, Prisma.eventos_brevoUncheckedUpdateManyWithoutIntentos_envio_notificaciones_administradorInput>
+}
+
 export type eventos_brevoCreateManyIntentos_envio_avisos_activacionInput = {
   id?: string
   clave_idempotencia: string
@@ -641,6 +764,7 @@ export type eventos_brevoCreateManyIntentos_envio_avisos_activacionInput = {
   ocurrido_en: Date | string
   recibido_en?: Date | string
   procesado_en?: Date | string | null
+  intento_notificacion_id?: string | null
 }
 
 export type eventos_brevoUpdateWithoutIntentos_envio_avisos_activacionInput = {
@@ -653,6 +777,7 @@ export type eventos_brevoUpdateWithoutIntentos_envio_avisos_activacionInput = {
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   intentos_envio?: Prisma.intentos_envioUpdateOneWithoutEventos_brevoNestedInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorUpdateOneWithoutEventos_brevoNestedInput
 }
 
 export type eventos_brevoUncheckedUpdateWithoutIntentos_envio_avisos_activacionInput = {
@@ -665,6 +790,7 @@ export type eventos_brevoUncheckedUpdateWithoutIntentos_envio_avisos_activacionI
   ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intento_notificacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envio_avisos_activacionInput = {
@@ -677,6 +803,7 @@ export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envio_avisos_activac
   ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intento_notificacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type eventos_brevoCreateManyIntentos_envioInput = {
@@ -689,6 +816,7 @@ export type eventos_brevoCreateManyIntentos_envioInput = {
   ocurrido_en: Date | string
   recibido_en?: Date | string
   procesado_en?: Date | string | null
+  intento_notificacion_id?: string | null
 }
 
 export type eventos_brevoUpdateWithoutIntentos_envioInput = {
@@ -701,6 +829,7 @@ export type eventos_brevoUpdateWithoutIntentos_envioInput = {
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionUpdateOneWithoutEventos_brevoNestedInput
+  intentos_envio_notificaciones_administrador?: Prisma.intentos_envio_notificaciones_administradorUpdateOneWithoutEventos_brevoNestedInput
 }
 
 export type eventos_brevoUncheckedUpdateWithoutIntentos_envioInput = {
@@ -713,6 +842,7 @@ export type eventos_brevoUncheckedUpdateWithoutIntentos_envioInput = {
   ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intento_notificacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envioInput = {
@@ -720,6 +850,59 @@ export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envioInput = {
   clave_idempotencia?: Prisma.StringFieldUpdateOperationsInput | string
   tipo_comunicacion?: Prisma.StringFieldUpdateOperationsInput | string
   intento_aviso_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referencia_proveedor?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo_evento?: Prisma.StringFieldUpdateOperationsInput | string
+  ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intento_notificacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type eventos_brevoCreateManyIntentos_envio_notificaciones_administradorInput = {
+  id?: string
+  clave_idempotencia: string
+  tipo_comunicacion: string
+  intento_aviso_id?: string | null
+  intento_comunicacion_id?: string | null
+  referencia_proveedor: string
+  tipo_evento: string
+  ocurrido_en: Date | string
+  recibido_en?: Date | string
+  procesado_en?: Date | string | null
+}
+
+export type eventos_brevoUpdateWithoutIntentos_envio_notificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clave_idempotencia?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo_comunicacion?: Prisma.StringFieldUpdateOperationsInput | string
+  referencia_proveedor?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo_evento?: Prisma.StringFieldUpdateOperationsInput | string
+  ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  intentos_envio_avisos_activacion?: Prisma.intentos_envio_avisos_activacionUpdateOneWithoutEventos_brevoNestedInput
+  intentos_envio?: Prisma.intentos_envioUpdateOneWithoutEventos_brevoNestedInput
+}
+
+export type eventos_brevoUncheckedUpdateWithoutIntentos_envio_notificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clave_idempotencia?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo_comunicacion?: Prisma.StringFieldUpdateOperationsInput | string
+  intento_aviso_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intento_comunicacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referencia_proveedor?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo_evento?: Prisma.StringFieldUpdateOperationsInput | string
+  ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recibido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  procesado_en?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type eventos_brevoUncheckedUpdateManyWithoutIntentos_envio_notificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clave_idempotencia?: Prisma.StringFieldUpdateOperationsInput | string
+  tipo_comunicacion?: Prisma.StringFieldUpdateOperationsInput | string
+  intento_aviso_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  intento_comunicacion_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referencia_proveedor?: Prisma.StringFieldUpdateOperationsInput | string
   tipo_evento?: Prisma.StringFieldUpdateOperationsInput | string
   ocurrido_en?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -740,8 +923,10 @@ export type eventos_brevoSelect<ExtArgs extends runtime.Types.Extensions.Interna
   ocurrido_en?: boolean
   recibido_en?: boolean
   procesado_en?: boolean
+  intento_notificacion_id?: boolean
   intentos_envio_avisos_activacion?: boolean | Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>
   intentos_envio?: boolean | Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>
+  intentos_envio_notificaciones_administrador?: boolean | Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>
 }, ExtArgs["result"]["eventos_brevo"]>
 
 export type eventos_brevoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -755,8 +940,10 @@ export type eventos_brevoSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   ocurrido_en?: boolean
   recibido_en?: boolean
   procesado_en?: boolean
+  intento_notificacion_id?: boolean
   intentos_envio_avisos_activacion?: boolean | Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>
   intentos_envio?: boolean | Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>
+  intentos_envio_notificaciones_administrador?: boolean | Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>
 }, ExtArgs["result"]["eventos_brevo"]>
 
 export type eventos_brevoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -770,8 +957,10 @@ export type eventos_brevoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   ocurrido_en?: boolean
   recibido_en?: boolean
   procesado_en?: boolean
+  intento_notificacion_id?: boolean
   intentos_envio_avisos_activacion?: boolean | Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>
   intentos_envio?: boolean | Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>
+  intentos_envio_notificaciones_administrador?: boolean | Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>
 }, ExtArgs["result"]["eventos_brevo"]>
 
 export type eventos_brevoSelectScalar = {
@@ -785,20 +974,24 @@ export type eventos_brevoSelectScalar = {
   ocurrido_en?: boolean
   recibido_en?: boolean
   procesado_en?: boolean
+  intento_notificacion_id?: boolean
 }
 
-export type eventos_brevoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clave_idempotencia" | "tipo_comunicacion" | "intento_aviso_id" | "intento_comunicacion_id" | "referencia_proveedor" | "tipo_evento" | "ocurrido_en" | "recibido_en" | "procesado_en", ExtArgs["result"]["eventos_brevo"]>
+export type eventos_brevoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clave_idempotencia" | "tipo_comunicacion" | "intento_aviso_id" | "intento_comunicacion_id" | "referencia_proveedor" | "tipo_evento" | "ocurrido_en" | "recibido_en" | "procesado_en" | "intento_notificacion_id", ExtArgs["result"]["eventos_brevo"]>
 export type eventos_brevoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   intentos_envio_avisos_activacion?: boolean | Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>
   intentos_envio?: boolean | Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>
+  intentos_envio_notificaciones_administrador?: boolean | Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>
 }
 export type eventos_brevoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   intentos_envio_avisos_activacion?: boolean | Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>
   intentos_envio?: boolean | Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>
+  intentos_envio_notificaciones_administrador?: boolean | Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>
 }
 export type eventos_brevoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   intentos_envio_avisos_activacion?: boolean | Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>
   intentos_envio?: boolean | Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>
+  intentos_envio_notificaciones_administrador?: boolean | Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>
 }
 
 export type $eventos_brevoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -806,6 +999,7 @@ export type $eventos_brevoPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     intentos_envio_avisos_activacion: Prisma.$intentos_envio_avisos_activacionPayload<ExtArgs> | null
     intentos_envio: Prisma.$intentos_envioPayload<ExtArgs> | null
+    intentos_envio_notificaciones_administrador: Prisma.$intentos_envio_notificaciones_administradorPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -818,6 +1012,7 @@ export type $eventos_brevoPayload<ExtArgs extends runtime.Types.Extensions.Inter
     ocurrido_en: Date
     recibido_en: Date
     procesado_en: Date | null
+    intento_notificacion_id: string | null
   }, ExtArgs["result"]["eventos_brevo"]>
   composites: {}
 }
@@ -1214,6 +1409,7 @@ export interface Prisma__eventos_brevoClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   intentos_envio_avisos_activacion<T extends Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.eventos_brevo$intentos_envio_avisos_activacionArgs<ExtArgs>>): Prisma.Prisma__intentos_envio_avisos_activacionClient<runtime.Types.Result.GetResult<Prisma.$intentos_envio_avisos_activacionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   intentos_envio<T extends Prisma.eventos_brevo$intentos_envioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.eventos_brevo$intentos_envioArgs<ExtArgs>>): Prisma.Prisma__intentos_envioClient<runtime.Types.Result.GetResult<Prisma.$intentos_envioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  intentos_envio_notificaciones_administrador<T extends Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs>>): Prisma.Prisma__intentos_envio_notificaciones_administradorClient<runtime.Types.Result.GetResult<Prisma.$intentos_envio_notificaciones_administradorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1253,6 +1449,7 @@ export interface eventos_brevoFieldRefs {
   readonly ocurrido_en: Prisma.FieldRef<"eventos_brevo", 'DateTime'>
   readonly recibido_en: Prisma.FieldRef<"eventos_brevo", 'DateTime'>
   readonly procesado_en: Prisma.FieldRef<"eventos_brevo", 'DateTime'>
+  readonly intento_notificacion_id: Prisma.FieldRef<"eventos_brevo", 'String'>
 }
     
 
@@ -1689,6 +1886,25 @@ export type eventos_brevo$intentos_envioArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.intentos_envioInclude<ExtArgs> | null
   where?: Prisma.intentos_envioWhereInput
+}
+
+/**
+ * eventos_brevo.intentos_envio_notificaciones_administrador
+ */
+export type eventos_brevo$intentos_envio_notificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the intentos_envio_notificaciones_administrador
+   */
+  select?: Prisma.intentos_envio_notificaciones_administradorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the intentos_envio_notificaciones_administrador
+   */
+  omit?: Prisma.intentos_envio_notificaciones_administradorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.intentos_envio_notificaciones_administradorInclude<ExtArgs> | null
+  where?: Prisma.intentos_envio_notificaciones_administradorWhereInput
 }
 
 /**

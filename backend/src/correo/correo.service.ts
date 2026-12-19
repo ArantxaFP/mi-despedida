@@ -56,6 +56,7 @@ export type ResultadoConsultaAvisoBrevo =
         | 'control_consumo_no_disponible'
         | 'limite_frecuencia_brevo'
         | 'periodo_consulta_caducado'
+        | 'plazo_conservacion_correo_agotado'
         | 'consulta_tecnica_no_disponible'
         | 'consulta_incompleta';
 
@@ -269,6 +270,280 @@ export class CorreoService {
             }
 
             throw new BadGatewayException('No se ha podido confirmar el envío de la consulta.');
+        }
+    }
+
+    // Enviar al administrador un aviso de renuncia sin identificar al contacto lanzador.
+    // La aceptación de Brevo no garantiza la entrega efectiva del correo.
+    async enviarAvisoRenunciaLanzador(
+        correo: string,
+        nombre: string,
+        enlace: string,
+        notificacionId: string,
+        intentoId: string
+    ): Promise<string> {
+
+        return this.enviarNotificacionAdministrador(
+            'renuncia_lanzador',
+            correo,
+            nombre,
+            enlace,
+            notificacionId,
+            intentoId
+        );
+    }
+
+
+    // Enviar una notificación sin identificar a los contactos lanzadores por mantener la privacidad en contenido del mail
+    async enviarNotificacionAdministrador(
+        tipoNotificacion:
+            | 'renuncia_lanzador'
+            | 'invitacion_caducada'
+            | 'perdida_minimo_lanzadores',
+        correo: string,
+        nombre: string,
+        enlace: string,
+        notificacionId: string,
+        intentoId: string
+    ): Promise<string> {
+
+        // Seleccionar el contenido correspondiente al acontecimiento que ha generado la notificación
+        const contenido = {
+
+            renuncia_lanzador: {
+                mensaje:
+                    'Te informamos de que uno de tus contactos lanzadores ha renunciado voluntariamente a su autorización.',
+                etiqueta: 'aviso-renuncia-lanzador'
+            },
+
+            invitacion_caducada: {
+                mensaje:
+                    'Te informamos de que una de las invitaciones enviadas a tus contactos lanzadores ha caducado.',
+                etiqueta: 'aviso-invitacion-caducada'
+            },
+
+            perdida_minimo_lanzadores: {
+                mensaje:
+                    'Te informamos de que actualmente tu despedida no dispone del mínimo de dos contactos lanzadores habilitados.',
+                etiqueta: 'aviso-perdida-minimo-lanzadores'
+            }
+
+        }[tipoNotificacion];
+
+        // Validar el identificador interno utilizado para correlacionar los eventos de Brevo
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(notificacionId)
+        ) {
+            throw new ErrorEnvioAvisoActivacion(
+                'fallo_confirmado',
+                'IDENTIFICADOR_NOTIFICACION_INVALIDO'
+            );
+        }
+
+        const nombreSeguro = this.escaparHtml(nombre);
+        const enlaceSeguro = this.escaparHtml(enlace);
+        // Validar el identificador individual del intento de envío
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(intentoId)
+        ) {
+
+            throw new ErrorEnvioAvisoActivacion(
+                'fallo_confirmado',
+                'IDENTIFICADOR_INTENTO_INVALIDO'
+            );
+        }
+
+
+
+        const htmlContent = `
+            <!DOCTYPE html>
+            <html lang="es">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport"
+                      content="width=device-width, initial-scale=1.0">
+                <title>Aviso sobre tus contactos lanzadores - Mi despedida</title>
+            </head>
+
+            <body style="
+                margin: 0;
+                padding: 24px 12px;
+                background-color: #f5f7fa;
+                font-family: Arial, Helvetica, sans-serif;
+                color: #273244;
+                font-size: 15px;
+                line-height: 1.7;
+            ">
+
+                <div style="
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 32px 28px;
+                    background-color: #ffffff;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 12px;
+                ">
+
+                    <h1 style="
+                        margin: 0 0 24px;
+                        color: #071d49;
+                        font-size: 24px;
+                        font-weight: 700;
+                    ">
+                        Mi despedida
+                    </h1>
+
+                    <p>Hola, ${nombreSeguro}:</p>
+
+                    <p>
+                        ${this.escaparHtml(contenido.mensaje)}
+                    </p>
+
+                    <p>
+                        Para consultar más información y revisar el estado
+                        de tus contactos lanzadores, accede al panel de tu
+                        cuenta de Mi Despedida.
+                    </p>
+
+                    <p>
+                        Recuerda que es necesario que dispongas de un mínimo
+                        de <strong>dos contactos lanzadores habilitados</strong>.
+                        Comprueba si tu despedida sigue cumpliendo con este requisito.
+                    </p>
+
+                    <table role="presentation"
+                           cellspacing="0"
+                           cellpadding="0"
+                           border="0"
+                           align="center"
+                           style="margin: 28px auto;">
+                        <tr>
+                            <td align="center"
+                                bgcolor="#071d49"
+                                style="border-radius: 6px;">
+
+                                <a href="${enlaceSeguro}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   style="
+                                       display: inline-block;
+                                       padding: 14px 26px;
+                                       background-color: #071d49;
+                                       color: #ffffff;
+                                       font-size: 15px;
+                                       font-weight: bold;
+                                       line-height: 20px;
+                                       text-decoration: none;
+                                       border-radius: 6px;
+                                   ">
+                                    Acceder a Mi Despedida
+                                </a>
+
+                            </td>
+                        </tr>
+                    </table>
+
+                    <p>
+                        Un saludo cordial,
+                    </p>
+
+                    <p>
+                        El equipo de Mi Despedida
+                    </p>
+
+                    <hr style="
+                        border: 0;
+                        border-top: 1px solid #e5e7eb;
+                        margin: 28px 0 20px;
+                    ">
+
+                    <p style="
+                        margin-bottom: 0;
+                        color: #667085;
+                        font-size: 13px;
+                        font-style: italic;
+                    ">
+                        Por favor, no respondas a este mensaje.
+                    </p>
+
+                </div>
+
+            </body>
+            </html>
+        `;
+
+        try {
+
+            const resultado =
+                await this.brevo.transactionalEmails.sendTransacEmail({
+                    sender: {
+                        name: this.remitenteNombre,
+                        email: this.remitenteEmail
+                    },
+                    to: [{
+                        email: correo,
+                        name: nombre
+                    }],
+                    subject: 'Mi Despedida | Aviso sobre tus contactos lanzadores',
+
+                    htmlContent,
+
+                    // Versión alternativa de texto plano
+                    textContent:
+                        `Hola, ${nombre}:\n\n` +
+                        `${contenido.mensaje}\n\n` +
+                        'Para consultar más información y revisar el estado ' +
+                        'de tus contactos lanzadores, accede al panel de tu ' +
+                        'cuenta de Mi Despedida.\n\n' +
+                        'Recuerda que es necesario que dispongas de un mínimo ' +
+                        'de dos contactos lanzadores habilitados. ' +
+                        'Comprueba si tu despedida sigue cumpliendo con este requisito.\n\n' +
+                        `Acceder a Mi Despedida:\n${enlace}\n\n` +
+                        'Un saludo cordial,\n\n' +
+                        'El equipo de Mi Despedida\n\n' +
+                        'Por favor, no respondas a este mensaje.',
+
+                    tags: [
+                        'notificacion-administrador',
+                        contenido.etiqueta,
+                        `notificacion-${notificacionId}`,
+                        `intento-${intentoId}`
+                    ]
+
+                }, {
+                    timeoutInSeconds: BREVO_TIMEOUT_ENVIO_SEGUNDOS,
+                    maxRetries: BREVO_MAX_REINTENTOS_SDK
+                });
+
+            if (
+                typeof resultado.messageId !== 'string' ||
+                resultado.messageId.trim().length === 0 ||
+                resultado.messageId.length > 255
+            ) {
+                throw new ErrorEnvioAvisoActivacion(
+                    'resultado_incierto',
+                    'BREVO_SIN_REFERENCIA'
+                );
+            }
+
+            return resultado.messageId.trim();
+
+        } catch (error) {
+
+            // Diferenciar los rechazos confirmados de los resultados inciertos
+            const errorClasificado =
+                this.clasificarErrorEnvioAvisoActivacion(error);
+
+            // No registrar datos personales ni respuestas completas del proveedor
+            this.logger.warn(
+                'Notificación ordinaria al administrador. ' +
+                `Resultado: ${errorClasificado.tipo}. ` +
+                `Código: ${errorClasificado.codigoError}.`
+            );
+
+            throw errorClasificado;
         }
     }
 
@@ -1143,7 +1418,8 @@ export class CorreoService {
     async consultarResultadoAvisoActivacion(
         intentoId: string,
         referenciaProveedor: string | null,
-        correoDestinatario: string
+        correoDestinatario: string,
+        limiteConservacionCorreo: Date | null = null
     ): Promise<ResultadoConsultaAvisoBrevo> {
 
         // Comprobar el identificador interno del intento
@@ -1211,6 +1487,27 @@ export class CorreoService {
 
             // Limitar la consulta a diez páginas.
             // Una consulta incompleta no podrá acreditar un fallo definitivo de entrega
+
+            // Comprobar el plazo de conservación del correo antes de reservar cuota para una nueva consulta
+            if (
+                limiteConservacionCorreo !== null &&
+
+                !await this.cuotasBrevoService
+                    .comprobarVigenciaReserva(
+                        limiteConservacionCorreo,
+                        BREVO_TIEMPO_MINIMO_CONSULTA_MS
+                    )
+            ) {
+
+                return {
+                    estado: 'consulta_aplazada',
+                    motivo: 'plazo_conservacion_correo_agotado',
+                    consultarDesde: null
+                };
+            }
+
+
+
             for (
                 let pagina = 0;
                 pagina < 10;
@@ -1306,6 +1603,26 @@ export class CorreoService {
                         consultarDesde: reservaConsulta.periodoFin
                     };
                 }
+
+
+                // Comprobar otra vez el plazo antes de contactar con Brevo
+                if (
+                    limiteConservacionCorreo !== null &&
+
+                    !await this.cuotasBrevoService
+                        .comprobarVigenciaReserva(
+                            limiteConservacionCorreo,
+                            BREVO_TIEMPO_MINIMO_CONSULTA_MS
+                        )
+                ) {
+
+                    return {
+                        estado: 'consulta_aplazada',
+                        motivo: 'plazo_conservacion_correo_agotado',
+                        consultarDesde: null
+                    };
+                }
+
 
                 const resultado =
                     await this.brevo.transactionalEmails
@@ -1959,5 +2276,39 @@ export class CorreoService {
 
         );
     }
+
+    // Consultar el resultado de una notificación ordinaria mediante el procedimiento común de consulta de eventos
+    // Exigir el plazo de conservación correspondiente al primer intento de la notificación
+    async consultarResultadoNotificacionAdministrador(
+        intentoId: string,
+        referenciaProveedor: string | null,
+        correoDestinatario: string,
+        limiteConservacionCorreo: Date
+    ): Promise<ResultadoConsultaAvisoBrevo> {
+
+        // Impedir consultas sin una fecha de finalización válida
+        if (
+            !(limiteConservacionCorreo instanceof Date) ||
+            !Number.isFinite(
+                limiteConservacionCorreo.getTime()
+            )
+        ) {
+
+            return {
+                estado: 'consulta_aplazada',
+                motivo: 'plazo_conservacion_correo_agotado',
+                consultarDesde: null
+            };
+        }
+
+
+        return this.consultarResultadoAvisoActivacion(
+            intentoId,
+            referenciaProveedor,
+            correoDestinatario,
+            limiteConservacionCorreo
+        );
+    }
+
 }
 

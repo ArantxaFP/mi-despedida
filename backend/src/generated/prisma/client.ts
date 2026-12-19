@@ -321,3 +321,17 @@ export type eventos_brevo = Prisma.eventos_brevoModel
  * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
  */
 export type intentos_envio = Prisma.intentos_envioModel
+/**
+ * Model notificaciones_administrador
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type notificaciones_administrador = Prisma.notificaciones_administradorModel
+/**
+ * Model intentos_envio_notificaciones_administrador
+ * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+ * This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+ * This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+ */
+export type intentos_envio_notificaciones_administrador = Prisma.intentos_envio_notificaciones_administradorModel

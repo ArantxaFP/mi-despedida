@@ -209,6 +209,7 @@ export type historial_asignacionesWhereInput = {
   fecha_evento?: Prisma.DateTimeFilter<"historial_asignaciones"> | Date | string
   users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.usersWhereInput> | null
   asignaciones_lanzadores?: Prisma.XOR<Prisma.Asignaciones_lanzadoresScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput>
+  notificaciones_administrador?: Prisma.Notificaciones_administradorListRelationFilter
 }
 
 export type historial_asignacionesOrderByWithRelationInput = {
@@ -222,6 +223,7 @@ export type historial_asignacionesOrderByWithRelationInput = {
   fecha_evento?: Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresOrderByWithRelationInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorOrderByRelationAggregateInput
 }
 
 export type historial_asignacionesWhereUniqueInput = Prisma.AtLeast<{
@@ -238,6 +240,7 @@ export type historial_asignacionesWhereUniqueInput = Prisma.AtLeast<{
   fecha_evento?: Prisma.DateTimeFilter<"historial_asignaciones"> | Date | string
   users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.usersWhereInput> | null
   asignaciones_lanzadores?: Prisma.XOR<Prisma.Asignaciones_lanzadoresScalarRelationFilter, Prisma.asignaciones_lanzadoresWhereInput>
+  notificaciones_administrador?: Prisma.Notificaciones_administradorListRelationFilter
 }, "id">
 
 export type historial_asignacionesOrderByWithAggregationInput = {
@@ -277,6 +280,7 @@ export type historial_asignacionesCreateInput = {
   fecha_evento?: Date | string
   users?: Prisma.usersCreateNestedOneWithoutHistorial_asignacionesInput
   asignaciones_lanzadores: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutHistorial_asignacionesInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutHistorial_asignacionesInput
 }
 
 export type historial_asignacionesUncheckedCreateInput = {
@@ -288,6 +292,7 @@ export type historial_asignacionesUncheckedCreateInput = {
   estado_nuevo?: string | null
   descripcion?: string | null
   fecha_evento?: Date | string
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutHistorial_asignacionesInput
 }
 
 export type historial_asignacionesUpdateInput = {
@@ -299,6 +304,7 @@ export type historial_asignacionesUpdateInput = {
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneWithoutHistorial_asignacionesNestedInput
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutHistorial_asignacionesNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutHistorial_asignacionesNestedInput
 }
 
 export type historial_asignacionesUncheckedUpdateInput = {
@@ -310,6 +316,7 @@ export type historial_asignacionesUncheckedUpdateInput = {
   estado_nuevo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutHistorial_asignacionesNestedInput
 }
 
 export type historial_asignacionesCreateManyInput = {
@@ -384,6 +391,11 @@ export type historial_asignacionesMinOrderByAggregateInput = {
   estado_nuevo?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   fecha_evento?: Prisma.SortOrder
+}
+
+export type Historial_asignacionesNullableScalarRelationFilter = {
+  is?: Prisma.historial_asignacionesWhereInput | null
+  isNot?: Prisma.historial_asignacionesWhereInput | null
 }
 
 export type historial_asignacionesCreateNestedManyWithoutUsersInput = {
@@ -470,6 +482,22 @@ export type historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzado
   deleteMany?: Prisma.historial_asignacionesScalarWhereInput | Prisma.historial_asignacionesScalarWhereInput[]
 }
 
+export type historial_asignacionesCreateNestedOneWithoutNotificaciones_administradorInput = {
+  create?: Prisma.XOR<Prisma.historial_asignacionesCreateWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUncheckedCreateWithoutNotificaciones_administradorInput>
+  connectOrCreate?: Prisma.historial_asignacionesCreateOrConnectWithoutNotificaciones_administradorInput
+  connect?: Prisma.historial_asignacionesWhereUniqueInput
+}
+
+export type historial_asignacionesUpdateOneWithoutNotificaciones_administradorNestedInput = {
+  create?: Prisma.XOR<Prisma.historial_asignacionesCreateWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUncheckedCreateWithoutNotificaciones_administradorInput>
+  connectOrCreate?: Prisma.historial_asignacionesCreateOrConnectWithoutNotificaciones_administradorInput
+  upsert?: Prisma.historial_asignacionesUpsertWithoutNotificaciones_administradorInput
+  disconnect?: Prisma.historial_asignacionesWhereInput | boolean
+  delete?: Prisma.historial_asignacionesWhereInput | boolean
+  connect?: Prisma.historial_asignacionesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.historial_asignacionesUpdateToOneWithWhereWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUpdateWithoutNotificaciones_administradorInput>, Prisma.historial_asignacionesUncheckedUpdateWithoutNotificaciones_administradorInput>
+}
+
 export type historial_asignacionesCreateWithoutUsersInput = {
   id?: string
   evento: string
@@ -478,6 +506,7 @@ export type historial_asignacionesCreateWithoutUsersInput = {
   descripcion?: string | null
   fecha_evento?: Date | string
   asignaciones_lanzadores: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutHistorial_asignacionesInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutHistorial_asignacionesInput
 }
 
 export type historial_asignacionesUncheckedCreateWithoutUsersInput = {
@@ -488,6 +517,7 @@ export type historial_asignacionesUncheckedCreateWithoutUsersInput = {
   estado_nuevo?: string | null
   descripcion?: string | null
   fecha_evento?: Date | string
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutHistorial_asignacionesInput
 }
 
 export type historial_asignacionesCreateOrConnectWithoutUsersInput = {
@@ -538,6 +568,7 @@ export type historial_asignacionesCreateWithoutAsignaciones_lanzadoresInput = {
   descripcion?: string | null
   fecha_evento?: Date | string
   users?: Prisma.usersCreateNestedOneWithoutHistorial_asignacionesInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorCreateNestedManyWithoutHistorial_asignacionesInput
 }
 
 export type historial_asignacionesUncheckedCreateWithoutAsignaciones_lanzadoresInput = {
@@ -548,6 +579,7 @@ export type historial_asignacionesUncheckedCreateWithoutAsignaciones_lanzadoresI
   estado_nuevo?: string | null
   descripcion?: string | null
   fecha_evento?: Date | string
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedCreateNestedManyWithoutHistorial_asignacionesInput
 }
 
 export type historial_asignacionesCreateOrConnectWithoutAsignaciones_lanzadoresInput = {
@@ -576,6 +608,66 @@ export type historial_asignacionesUpdateManyWithWhereWithoutAsignaciones_lanzado
   data: Prisma.XOR<Prisma.historial_asignacionesUpdateManyMutationInput, Prisma.historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresInput>
 }
 
+export type historial_asignacionesCreateWithoutNotificaciones_administradorInput = {
+  id?: string
+  evento: string
+  estado_anterior?: string | null
+  estado_nuevo?: string | null
+  descripcion?: string | null
+  fecha_evento?: Date | string
+  users?: Prisma.usersCreateNestedOneWithoutHistorial_asignacionesInput
+  asignaciones_lanzadores: Prisma.asignaciones_lanzadoresCreateNestedOneWithoutHistorial_asignacionesInput
+}
+
+export type historial_asignacionesUncheckedCreateWithoutNotificaciones_administradorInput = {
+  id?: string
+  asignacion_id: string
+  actor_usuario_id?: string | null
+  evento: string
+  estado_anterior?: string | null
+  estado_nuevo?: string | null
+  descripcion?: string | null
+  fecha_evento?: Date | string
+}
+
+export type historial_asignacionesCreateOrConnectWithoutNotificaciones_administradorInput = {
+  where: Prisma.historial_asignacionesWhereUniqueInput
+  create: Prisma.XOR<Prisma.historial_asignacionesCreateWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUncheckedCreateWithoutNotificaciones_administradorInput>
+}
+
+export type historial_asignacionesUpsertWithoutNotificaciones_administradorInput = {
+  update: Prisma.XOR<Prisma.historial_asignacionesUpdateWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUncheckedUpdateWithoutNotificaciones_administradorInput>
+  create: Prisma.XOR<Prisma.historial_asignacionesCreateWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUncheckedCreateWithoutNotificaciones_administradorInput>
+  where?: Prisma.historial_asignacionesWhereInput
+}
+
+export type historial_asignacionesUpdateToOneWithWhereWithoutNotificaciones_administradorInput = {
+  where?: Prisma.historial_asignacionesWhereInput
+  data: Prisma.XOR<Prisma.historial_asignacionesUpdateWithoutNotificaciones_administradorInput, Prisma.historial_asignacionesUncheckedUpdateWithoutNotificaciones_administradorInput>
+}
+
+export type historial_asignacionesUpdateWithoutNotificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  evento?: Prisma.StringFieldUpdateOperationsInput | string
+  estado_anterior?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado_nuevo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.usersUpdateOneWithoutHistorial_asignacionesNestedInput
+  asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutHistorial_asignacionesNestedInput
+}
+
+export type historial_asignacionesUncheckedUpdateWithoutNotificaciones_administradorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  asignacion_id?: Prisma.StringFieldUpdateOperationsInput | string
+  actor_usuario_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evento?: Prisma.StringFieldUpdateOperationsInput | string
+  estado_anterior?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado_nuevo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type historial_asignacionesCreateManyUsersInput = {
   id?: string
   asignacion_id: string
@@ -594,6 +686,7 @@ export type historial_asignacionesUpdateWithoutUsersInput = {
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones_lanzadores?: Prisma.asignaciones_lanzadoresUpdateOneRequiredWithoutHistorial_asignacionesNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutHistorial_asignacionesNestedInput
 }
 
 export type historial_asignacionesUncheckedUpdateWithoutUsersInput = {
@@ -604,6 +697,7 @@ export type historial_asignacionesUncheckedUpdateWithoutUsersInput = {
   estado_nuevo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutHistorial_asignacionesNestedInput
 }
 
 export type historial_asignacionesUncheckedUpdateManyWithoutUsersInput = {
@@ -634,6 +728,7 @@ export type historial_asignacionesUpdateWithoutAsignaciones_lanzadoresInput = {
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneWithoutHistorial_asignacionesNestedInput
+  notificaciones_administrador?: Prisma.notificaciones_administradorUpdateManyWithoutHistorial_asignacionesNestedInput
 }
 
 export type historial_asignacionesUncheckedUpdateWithoutAsignaciones_lanzadoresInput = {
@@ -644,6 +739,7 @@ export type historial_asignacionesUncheckedUpdateWithoutAsignaciones_lanzadoresI
   estado_nuevo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fecha_evento?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notificaciones_administrador?: Prisma.notificaciones_administradorUncheckedUpdateManyWithoutHistorial_asignacionesNestedInput
 }
 
 export type historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzadoresInput = {
@@ -657,6 +753,35 @@ export type historial_asignacionesUncheckedUpdateManyWithoutAsignaciones_lanzado
 }
 
 
+/**
+ * Count Type Historial_asignacionesCountOutputType
+ */
+
+export type Historial_asignacionesCountOutputType = {
+  notificaciones_administrador: number
+}
+
+export type Historial_asignacionesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  notificaciones_administrador?: boolean | Historial_asignacionesCountOutputTypeCountNotificaciones_administradorArgs
+}
+
+/**
+ * Historial_asignacionesCountOutputType without action
+ */
+export type Historial_asignacionesCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Historial_asignacionesCountOutputType
+   */
+  select?: Prisma.Historial_asignacionesCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * Historial_asignacionesCountOutputType without action
+ */
+export type Historial_asignacionesCountOutputTypeCountNotificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.notificaciones_administradorWhereInput
+}
+
 
 export type historial_asignacionesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -669,6 +794,8 @@ export type historial_asignacionesSelect<ExtArgs extends runtime.Types.Extension
   fecha_evento?: boolean
   users?: boolean | Prisma.historial_asignaciones$usersArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  notificaciones_administrador?: boolean | Prisma.historial_asignaciones$notificaciones_administradorArgs<ExtArgs>
+  _count?: boolean | Prisma.Historial_asignacionesCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["historial_asignaciones"]>
 
 export type historial_asignacionesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -712,6 +839,8 @@ export type historial_asignacionesOmit<ExtArgs extends runtime.Types.Extensions.
 export type historial_asignacionesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.historial_asignaciones$usersArgs<ExtArgs>
   asignaciones_lanzadores?: boolean | Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>
+  notificaciones_administrador?: boolean | Prisma.historial_asignaciones$notificaciones_administradorArgs<ExtArgs>
+  _count?: boolean | Prisma.Historial_asignacionesCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type historial_asignacionesIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.historial_asignaciones$usersArgs<ExtArgs>
@@ -727,6 +856,7 @@ export type $historial_asignacionesPayload<ExtArgs extends runtime.Types.Extensi
   objects: {
     users: Prisma.$usersPayload<ExtArgs> | null
     asignaciones_lanzadores: Prisma.$asignaciones_lanzadoresPayload<ExtArgs>
+    notificaciones_administrador: Prisma.$notificaciones_administradorPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1133,6 +1263,7 @@ export interface Prisma__historial_asignacionesClient<T, Null = never, ExtArgs e
   readonly [Symbol.toStringTag]: "PrismaPromise"
   users<T extends Prisma.historial_asignaciones$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.historial_asignaciones$usersArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   asignaciones_lanzadores<T extends Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.asignaciones_lanzadoresDefaultArgs<ExtArgs>>): Prisma.Prisma__asignaciones_lanzadoresClient<runtime.Types.Result.GetResult<Prisma.$asignaciones_lanzadoresPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  notificaciones_administrador<T extends Prisma.historial_asignaciones$notificaciones_administradorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.historial_asignaciones$notificaciones_administradorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$notificaciones_administradorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1587,6 +1718,30 @@ export type historial_asignaciones$usersArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.usersInclude<ExtArgs> | null
   where?: Prisma.usersWhereInput
+}
+
+/**
+ * historial_asignaciones.notificaciones_administrador
+ */
+export type historial_asignaciones$notificaciones_administradorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the notificaciones_administrador
+   */
+  select?: Prisma.notificaciones_administradorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the notificaciones_administrador
+   */
+  omit?: Prisma.notificaciones_administradorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.notificaciones_administradorInclude<ExtArgs> | null
+  where?: Prisma.notificaciones_administradorWhereInput
+  orderBy?: Prisma.notificaciones_administradorOrderByWithRelationInput | Prisma.notificaciones_administradorOrderByWithRelationInput[]
+  cursor?: Prisma.notificaciones_administradorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Notificaciones_administradorScalarFieldEnum | Prisma.Notificaciones_administradorScalarFieldEnum[]
 }
 
 /**

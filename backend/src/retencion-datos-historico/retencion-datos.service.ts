@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
+import { NotificacionesAdministradorService } from '../correo/notificaciones-administrador.service';
 
 // Identificadores de las cuentas cuyo primer año de conservación ha finalizado
 type CuentaPendientePurga = {
@@ -47,7 +48,9 @@ export class RetencionDatosService implements OnModuleDestroy {
 
     constructor(
         private readonly prisma: PrismaService,
-        private readonly config: ConfigService
+        private readonly config: ConfigService,
+        private readonly notificacionesAdministradorService:
+            NotificacionesAdministradorService
     ) { }
 
 
@@ -1122,6 +1125,73 @@ export class RetencionDatosService implements OnModuleDestroy {
         `;
     }
 
+
+// -------------------------------------------------------------
+// 8.3. Eliminar las notificaciones vencidas de cuentas dadas de baja
+// -------------------------------------------------------------
+// Conservar la cuenta y su identidad para permitir una recuperación posterior
+// Eliminar las notificaciones, sus intentos y eventos al finalizar los dos años de conservación
+// Respetar los indicadores de conservación legal
+private async eliminarNotificacionesCuentasDeBaja(): Promise<number> {
+
+    if (!this.purgaHabilitada()) {
+        return 0;
+    }
+
+    return this.prisma.$executeRaw`
+
+        WITH cuentas_vencidas AS (
+
+            SELECT cuenta.id
+
+            FROM public.cuentas AS cuenta
+
+            WHERE cuenta.estado = 'baja'
+
+            AND cuenta.rol = 'administrador'
+
+            AND cuenta.fecha_baja IS NOT NULL
+
+            AND cuenta.retencion_legal = false
+
+            AND (
+
+                (
+                    cuenta.fecha_baja AT TIME ZONE 'UTC'
+                ) + INTERVAL '2 years'
+
+            ) AT TIME ZONE 'UTC' <= clock_timestamp()
+
+            AND EXISTS (
+
+                SELECT 1
+
+                FROM public.notificaciones_administrador
+                    AS notificacion
+
+                WHERE notificacion.administrador_id =
+                    cuenta.id
+            )
+
+            ORDER BY cuenta.id
+
+            FOR UPDATE SKIP LOCKED
+        )
+
+        DELETE FROM
+            public.notificaciones_administrador
+            AS notificacion
+
+        USING cuentas_vencidas AS cuenta
+
+        WHERE notificacion.administrador_id =
+            cuenta.id
+
+    `;
+}
+
+
+
     // -------------------------------------------------------------
     // 9. Ejecutar el ciclo completo de retención
     // -------------------------------------------------------------
@@ -1176,6 +1246,27 @@ export class RetencionDatosService implements OnModuleDestroy {
             const auditoriasSuperadminEliminadas =
                 await this.eliminarAuditoriaSuperadministracion();
 
+                if (!this.purgaHabilitada()) {
+                    return;
+                }
+                
+                const notificacionesBajaEliminadas =
+                    await this.eliminarNotificacionesCuentasDeBaja();
+                
+                if (!this.purgaHabilitada()) {
+                    return;
+                }
+                
+                // Eliminar los correos temporales de las notificaciones cuyo plazo de conservación ha finalizado
+                await this.notificacionesAdministradorService
+                    .eliminarCorreosTemporalesVencidos(
+                        () => this.purgaHabilitada()
+                    );
+                
+                if (!this.purgaHabilitada()) {
+                    return;
+                }
+
 
             this.logger.log(
 
@@ -1187,7 +1278,9 @@ export class RetencionDatosService implements OnModuleDestroy {
 
                 `Auditorías de bajas eliminadas: ${auditoriasBajaEliminadas}. ` +
 
-                `Auditorías de superadministración eliminadas: ${auditoriasSuperadminEliminadas}.`
+                `Auditorías de superadministración eliminadas: ${auditoriasSuperadminEliminadas}. ` +
+
+                `Notificaciones de bajas eliminadas: ${notificacionesBajaEliminadas}.`
             );
 
         } catch {

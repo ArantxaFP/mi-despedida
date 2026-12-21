@@ -258,6 +258,7 @@ export class ContactosDestinatariosService {
                     },
                     data: {
                         ...valores,
+                        version: { increment: 1 },
                         fecha_actualizacion: new Date()
                     }
                 });
@@ -337,6 +338,16 @@ export class ContactosDestinatariosService {
                 update: { contenido, fecha_actualizacion: new Date() }
             });
 
+            // Invalidar las ediciones anteriores del destinatario cuando se guarda su mensaje personal
+            await tx.contactos_destinatarios.update({
+                where: {
+                    id: contactoId
+                },
+                data: {
+                    version: { increment: 1 }
+                }
+            });
+
             return {
                 mensaje: 'El mensaje personal se ha guardado correctamente.'
             };
@@ -354,9 +365,25 @@ export class ContactosDestinatariosService {
             );
             await this.comprobarPropiedad(administradorId, contactoId, tx);
 
-            await tx.mensajes_destinatarios.deleteMany({
-                where: { destinatario_id: contactoId }
-            });
+            const resultado =
+                await tx.mensajes_destinatarios.deleteMany({
+                    where: {
+                        destinatario_id: contactoId
+                    }
+                });
+
+            // Invalidar las ediciones anteriores del destinatario si se ha eliminado su mensaje
+            if (resultado.count > 0) {
+
+                await tx.contactos_destinatarios.update({
+                    where: {
+                        id: contactoId
+                    },
+                    data: {
+                        version: { increment: 1 }
+                    }
+                });
+            }
         });
 
     }

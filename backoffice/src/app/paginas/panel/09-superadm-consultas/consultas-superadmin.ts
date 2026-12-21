@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import type { Subscription } from 'rxjs';
 import { Autenticacion } from '../../../servicios/autenticacion';
 import { configuracionBackend } from '../../../configuracion/backend';
-
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TABLAS_SUPERADMIN, type TablaSuperadmin, type ColumnaSuperadmin } from '../../../configuracion/tablas-superadmin';
 
 // Estructura común de las respuestas paginadas de Nest
@@ -16,17 +16,39 @@ interface RespuestaConsultaSuperadmin {
     totalPaginas: number;
 }
 
+
+// Datos autorizados para gestionar un destinatario sin recuperar su mensaje personal
+interface DestinatarioGestionSuperadmin {
+    id: string;
+    administradorId: string;
+    nombre: string;
+    correo: string;
+    version: number;
+    tieneMensaje: boolean;
+    editable: boolean;
+}
+
+
+// Identificar la operación administrativa seleccionada
+interface GestionDestinatarioSuperadmin {
+    operacion: 'ver' | 'editar' | 'eliminar';
+    destinatario: DestinatarioGestionSuperadmin;
+    valores: Record<string, string>;
+}
+
+
 // Conservar exclusivamente los valores autorizados para su presentación
 interface RegistroConsultaSuperadmin {
     id: string;
     valores: Record<string, string>;
+    destinatario?: DestinatarioGestionSuperadmin;
 }
 
 
 @Component({
     selector: 'app-consultas-superadmin',
     standalone: true,
-    imports: [DatePipe],
+    imports: [DatePipe, ReactiveFormsModule],
     templateUrl: './consultas-superadmin.html',
     styleUrl: './consultas-superadmin.scss'
 })
@@ -37,6 +59,7 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
     private readonly autenticacion = inject(Autenticacion);
     private readonly ruta = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    private readonly fb = inject(FormBuilder);
 
 
     // Configuración de las pantallas disponibles
@@ -68,6 +91,38 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
     readonly totalPaginas = signal(1);
 
     readonly tamanoPagina = 50;
+
+    // Gestionar exclusivamente destinatarios existentes
+    readonly gestionDestinatario =
+        signal<GestionDestinatarioSuperadmin | null>(null);
+
+    readonly guardandoDestinatario = signal(false);
+
+    readonly mensajeGestionDestinatario = signal('');
+
+    readonly errorGestionDestinatario = signal('');
+
+    private peticionGestionDestinatario: AbortController | null = null;
+
+
+    // Formulario limitado al nombre y al correo electrónico
+    readonly formularioDestinatario = this.fb.nonNullable.group({
+
+        nombre: ['', [
+            Validators.required,
+            Validators.maxLength(100),
+            Validators.pattern(/.*\S.*/)
+        ]],
+
+        correo: ['', [
+            Validators.required,
+            Validators.email,
+            Validators.maxLength(254),
+            Validators.pattern(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/)
+        ]],
+
+        confirmaCambioCorreo: [false]
+    });
 
 
     // Controlar los cambios de pantalla y las consultas pendientes
@@ -128,6 +183,12 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
 
                 const identificadorTabla =
                     parametros.get('tabla');
+
+                this.limpiarGestionDestinatario();
+
+                this.mensajeGestionDestinatario.set('');
+
+                this.errorGestionDestinatario.set('');
 
 
                 // Invalidar las consultas de la pantalla anterior
@@ -207,6 +268,24 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
         ]);
     }
 
+
+
+    // Mostrar solo las columnas importantes designadas para el listado principal
+    columnasListado(
+        tabla: TablaSuperadmin
+    ): readonly ColumnaSuperadmin[] {
+
+        if (!tabla.camposOcultosListado) {
+            return tabla.columnas;
+        }
+
+        return tabla.columnas.filter(
+            columna =>
+                !tabla.camposOcultosListado?.includes(
+                    columna.campo
+                )
+        );
+    }
 
     // -------------------------------------------------------------
     // 3. Limpiar los registros de una consulta
@@ -438,10 +517,70 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
                     );
             }
 
-            return {
+            const resultado: RegistroConsultaSuperadmin = {
                 id,
                 valores
             };
+
+
+            // Incorporar los datos de gestión únicamente para los contactos destinatarios
+            if (tabla.id === 'contactos_destinatarios') {
+
+                const datos =
+                    registro as Record<string, unknown>;
+
+                const administradorId = datos['administrador_id'];
+                const nombre = datos['nombre'];
+                const correo = datos['correo'];
+                const version = datos['version'];
+                const tieneMensaje = datos['tieneMensaje'];
+                const estadoCuenta = datos['estadoCuenta'];
+                const estadoActivacion = datos['estadoActivacion'];
+                const solicitudId = datos['solicitudId'];
+
+                if (
+                    typeof administradorId !== 'string' ||
+                    !administradorId ||
+                    typeof nombre !== 'string' ||
+                    typeof correo !== 'string' ||
+                    typeof version !== 'number' ||
+                    !Number.isSafeInteger(version) ||
+                    version < 1 ||
+                    version > 2147483647 ||
+                    typeof tieneMensaje !== 'boolean' ||
+                    typeof estadoCuenta !== 'string' ||
+                    (
+                        estadoActivacion !== null &&
+                        typeof estadoActivacion !== 'string'
+                    ) ||
+                    (
+                        solicitudId !== null &&
+                        typeof solicitudId !== 'string'
+                    )
+                ) {
+
+                    throw new Error(
+                        'El servidor ha devuelto datos de gestión de destinatarios no válidos.'
+                    );
+                }
+
+                resultado.destinatario = {
+                    id,
+                    administradorId,
+                    nombre,
+                    correo,
+                    version,
+                    tieneMensaje,
+
+                    // No habilitar modificaciones sobre cuentas inactivas o con activaciones en curso
+                    editable:
+                        estadoCuenta === 'activa' &&
+                        estadoActivacion === null &&
+                        solicitudId === null
+                };
+            }
+
+            return resultado;
         });
     }
 
@@ -458,6 +597,8 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
         if (
             this.componenteDestruido ||
             this.cargando() ||
+            this.gestionDestinatario() !== null ||
+            this.guardandoDestinatario() ||
             !tablaActual ||
             !Number.isSafeInteger(paginaSolicitada) ||
             paginaSolicitada < 1
@@ -703,11 +844,392 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
 
 
     // -------------------------------------------------------------
+    // Gestión de contactos destinatarios desde superadministración
+    // -------------------------------------------------------------
+    // Abrir la consulta individual o una operación de gestión conservando los datos consultados
+    abrirGestionDestinatario(
+        registro: RegistroConsultaSuperadmin,
+        operacion: 'ver' | 'editar' | 'eliminar'
+    ): void {
+
+        const destinatario = registro.destinatario;
+
+        if (
+            this.componenteDestruido ||
+            this.tabla()?.id !== 'contactos_destinatarios' ||
+            this.cargando() ||
+            this.guardandoDestinatario() ||
+            this.gestionDestinatario() !== null ||
+            !destinatario ||
+            (
+                operacion !== 'ver' &&
+                !destinatario.editable
+            )
+        ) {
+
+            return;
+        }
+
+        this.mensajeGestionDestinatario.set('');
+        this.errorGestionDestinatario.set('');
+
+        this.formularioDestinatario.reset({
+            nombre: destinatario.nombre,
+            correo: destinatario.correo,
+            confirmaCambioCorreo: false
+        });
+
+        this.gestionDestinatario.set({
+            operacion,
+            destinatario: {
+                ...destinatario
+            },
+            valores: {
+                ...registro.valores
+            }
+        });
+    }
+
+
+    // Comprobar si el cambio de correo afectaría al destino de un mensaje personal existente
+    requiereConfirmarCambioCorreo(): boolean {
+
+        const gestion = this.gestionDestinatario();
+
+        if (!gestion || !gestion.destinatario.tieneMensaje) {
+            return false;
+        }
+
+        const correo =
+            this.formularioDestinatario.controls.correo.value
+                .trim()
+                .toLowerCase();
+
+        return correo !== gestion.destinatario.correo;
+    }
+
+
+    // Retirar los datos de gestión e invalidar las peticiones anteriores
+    private limpiarGestionDestinatario(): void {
+
+        this.peticionGestionDestinatario?.abort();
+
+        this.peticionGestionDestinatario = null;
+
+        this.guardandoDestinatario.set(false);
+
+        this.gestionDestinatario.set(null);
+
+        this.formularioDestinatario.reset();
+    }
+
+
+    // Volver al listado y recuperar la información actualizada
+    private finalizarGestionDestinatario(): void {
+
+        const paginaActual = this.pagina();
+
+        this.limpiarGestionDestinatario();
+
+        if (
+            !this.componenteDestruido &&
+            this.tabla()?.id === 'contactos_destinatarios'
+        ) {
+
+            this.limpiarRegistros();
+
+            void this.cargarRegistros(paginaActual);
+        }
+    }
+
+
+    // Cancelar una edición o eliminación que todavía no se ha enviado al servidor
+    cancelarGestionDestinatario(): void {
+
+        if (this.guardandoDestinatario()) {
+            return;
+        }
+
+        this.errorGestionDestinatario.set('');
+
+        this.finalizarGestionDestinatario();
+    }
+
+
+    // Guardar exclusivamente los datos identificativos autorizados
+    async guardarDestinatario(): Promise<void> {
+
+        const gestion = this.gestionDestinatario();
+
+        if (
+            gestion?.operacion !== 'editar' ||
+            this.guardandoDestinatario()
+        ) {
+            return;
+        }
+
+        if (this.formularioDestinatario.invalid) {
+
+            this.formularioDestinatario.markAllAsTouched();
+
+            return;
+        }
+
+        const datos =
+            this.formularioDestinatario.getRawValue();
+
+        if (
+            this.requiereConfirmarCambioCorreo() &&
+            datos.confirmaCambioCorreo !== true
+        ) {
+
+            this.errorGestionDestinatario.set(
+                'Debes confirmar expresamente el cambio de correo electrónico.'
+            );
+
+            return;
+        }
+
+        await this.ejecutarGestionDestinatario(
+            'PATCH',
+            {
+                nombre: datos.nombre.trim(),
+                correo: datos.correo.trim().toLowerCase(),
+                confirmaCambioCorreo: datos.confirmaCambioCorreo
+            }
+        );
+    }
+
+
+    // Eliminar exclusivamente el destinatario seleccionado mediante confirmación expresa
+    async eliminarDestinatario(): Promise<void> {
+
+        if (
+            this.gestionDestinatario()?.operacion !== 'eliminar' ||
+            this.guardandoDestinatario()
+        ) {
+
+            return;
+        }
+
+        await this.ejecutarGestionDestinatario(
+            'DELETE',
+            {
+                confirmaEliminacion: true
+            }
+        );
+    }
+
+
+    // Enviar la operación a Nest para comprobar nuevamente la autorización y la versión
+    private async ejecutarGestionDestinatario(
+        metodo: 'PATCH' | 'DELETE',
+        datos: Record<string, string | boolean>
+    ): Promise<void> {
+
+        const gestion = this.gestionDestinatario();
+
+        if (
+            this.componenteDestruido ||
+            this.tabla()?.id !== 'contactos_destinatarios' ||
+            !gestion ||
+            this.guardandoDestinatario()
+        ) {
+
+            return;
+        }
+
+        const destinatario = gestion.destinatario;
+
+        const controlador = new AbortController();
+
+        this.peticionGestionDestinatario = controlador;
+
+        this.guardandoDestinatario.set(true);
+
+        this.errorGestionDestinatario.set('');
+        this.mensajeGestionDestinatario.set('');
+
+
+        // Evitar que una petición bloqueada impida volver al listado
+        const temporizador = window.setTimeout(() => {
+
+            if (
+                !this.componenteDestruido &&
+                this.peticionGestionDestinatario === controlador
+            ) {
+
+                this.errorGestionDestinatario.set(
+                    'No se ha podido confirmar el resultado de la operación. Revisa los datos actualizados antes de volver a intentarlo.'
+                );
+
+                this.finalizarGestionDestinatario();
+            }
+
+        }, this.tiempoMaximoConsultaMs);
+
+
+        try {
+
+            const token =
+                await this.autenticacion.obtenerTokenAcceso();
+
+            if (
+                this.componenteDestruido ||
+                this.peticionGestionDestinatario !== controlador ||
+                controlador.signal.aborted
+            ) {
+
+                return;
+            }
+
+            if (!token) {
+
+                throw new Error(
+                    'Tu sesión ha caducado. Vuelve a iniciar sesión.'
+                );
+            }
+
+            const url =
+                `${configuracionBackend.url}/cuentas/superadmin/cuentas/` +
+                `${encodeURIComponent(destinatario.administradorId)}/destinatarios/` +
+                `${encodeURIComponent(destinatario.id)}`;
+
+            const respuesta = await fetch(url, {
+
+                method: metodo,
+
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    ...datos,
+                    versionEsperada: destinatario.version
+                }),
+
+                cache: 'no-store',
+
+                signal: controlador.signal
+            });
+
+            if (!respuesta.ok) {
+
+                if (
+                    respuesta.status === 401 ||
+                    respuesta.status === 403
+                ) {
+
+                    throw new Error(
+                        'No tienes autorización para realizar esta operación.'
+                    );
+                }
+
+                // Recuperar los mensajes funcionales de validación y conflicto
+                if (
+                    respuesta.status === 400 ||
+                    respuesta.status === 404 ||
+                    respuesta.status === 409
+                ) {
+
+                    const detalle =
+                        await respuesta.json().catch(() => null);
+
+                    if (typeof detalle?.message === 'string') {
+
+                        throw new Error(detalle.message);
+                    }
+                }
+
+                throw new Error(
+                    'No se ha podido completar la operación sobre el destinatario.'
+                );
+            }
+
+            const resultado: {
+                guardado?: boolean;
+                eliminado?: boolean;
+            } = await respuesta.json();
+
+            if (
+                this.componenteDestruido ||
+                this.peticionGestionDestinatario !== controlador
+            ) {
+
+                return;
+            }
+
+            if (metodo === 'PATCH') {
+
+                if (typeof resultado?.guardado !== 'boolean') {
+
+                    throw new Error(
+                        'No se ha podido confirmar el resultado de la edición.'
+                    );
+                }
+
+                this.mensajeGestionDestinatario.set(
+                    resultado.guardado
+                        ? 'Los datos del destinatario se han actualizado correctamente.'
+                        : 'No había cambios que guardar.'
+                );
+
+            } else {
+
+                if (resultado?.eliminado !== true) {
+
+                    throw new Error(
+                        'No se ha podido confirmar la eliminación.'
+                    );
+                }
+
+                this.mensajeGestionDestinatario.set(
+                    'El destinatario se ha eliminado correctamente.'
+                );
+            }
+
+            this.finalizarGestionDestinatario();
+
+        } catch (error) {
+
+            if (
+                !this.componenteDestruido &&
+                this.peticionGestionDestinatario === controlador
+            ) {
+
+                this.errorGestionDestinatario.set(
+
+                    error instanceof Error
+
+                        ? error.message
+
+                        : 'No se ha podido completar la operación.'
+                );
+
+                // Retirar los formularios anteriores y recuperar la versión actual del destinatario
+                this.finalizarGestionDestinatario();
+            }
+
+        } finally {
+
+            window.clearTimeout(temporizador);
+        }
+    }
+
+
+    // -------------------------------------------------------------
     // 9. Limpiar los datos al cambiar de pantalla
     // -------------------------------------------------------------
     ngOnDestroy(): void {
 
         this.componenteDestruido = true;
+
+        this.limpiarGestionDestinatario();
+
+        this.mensajeGestionDestinatario.set('');
+
+        this.errorGestionDestinatario.set('');
 
 
         this.suscripcionRuta?.unsubscribe();

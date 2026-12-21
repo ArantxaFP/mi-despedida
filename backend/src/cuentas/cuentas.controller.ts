@@ -12,6 +12,8 @@ import { CancelarActivacionDto } from './dto/cancelar-activacion.dto';
 import { CancelarActivacionSuperadminDto } from './dto/cancelar-activacion-superadmin.dto';
 import { DetenerEnviosSuperadminDto } from './dto/detener-envios-superadmin.dto';
 import { RestablecerAccesoSuperadminDto } from './dto/restablecer-acceso-superadmin.dto';
+import { EditarDestinatarioSuperadminDto } from './dto/editar-destinatario-superadmin.dto';
+import { EliminarDestinatarioSuperadminDto } from './dto/eliminar-destinatario-superadmin.dto';
 
 @Controller('cuentas')
 export class CuentasController {
@@ -90,6 +92,71 @@ export class CuentasController {
             tabla,
             pagina,
             buscar
+        );
+    }
+
+    // ----------------------------------------------------------------
+    // Gestión de contactos destinatarios desde superadministración
+    // ----------------------------------------------------------------
+
+    // Modificar los datos identificativos de un destinatario de una cuenta activa
+    @Patch('superadmin/cuentas/:id/destinatarios/:contactoId')
+    async actualizarDestinatarioSuperadministrador(
+
+        @Param('id', new ParseUUIDPipe({ version: 'all' }))
+        administradorId: string,
+
+        @Param('contactoId', new ParseUUIDPipe({ version: 'all' }))
+        contactoId: string,
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: EditarDestinatarioSuperadminDto
+
+    ) {
+
+        return this.cuentasService.actualizarDestinatarioSuperadministrador(
+            autorizacion,
+            administradorId,
+            contactoId,
+            datos
+        );
+    }
+
+
+    // Eliminar un destinatario y su mensaje personal asociado
+    @Delete('superadmin/cuentas/:id/destinatarios/:contactoId')
+    async eliminarDestinatarioSuperadministrador(
+
+        @Param('id', new ParseUUIDPipe({ version: 'all' }))
+        administradorId: string,
+
+        @Param('contactoId', new ParseUUIDPipe({ version: 'all' }))
+        contactoId: string,
+
+        @Headers('authorization')
+        autorizacion: string | undefined,
+
+        @Body(new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true
+        }))
+        datos: EliminarDestinatarioSuperadminDto
+
+    ) {
+
+        return this.cuentasService.eliminarDestinatarioSuperadministrador(
+            autorizacion,
+            administradorId,
+            contactoId,
+            datos
         );
     }
 

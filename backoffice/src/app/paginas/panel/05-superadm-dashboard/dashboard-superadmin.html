@@ -1,14 +1,11 @@
-<section class="panel-pagina dashboard-superadmin"
-    aria-labelledby="titulo-dashboard-superadmin">
+<section class="panel-pagina dashboard-superadmin" aria-labelledby="titulo-dashboard-superadmin">
 
     <!-- GRADIENTE COMPARTIDO PARA LOS ICONOS -->
-    <svg class="dashboard-superadmin__gradiente-svg"
-        width="0" height="0" aria-hidden="true" focusable="false">
+    <svg class="dashboard-superadmin__gradiente-svg" width="0" height="0" aria-hidden="true" focusable="false">
 
         <defs>
-            <linearGradient id="dashboardSuperadminGradiente"
-                gradientUnits="userSpaceOnUse"
-                x1="0" y1="0" x2="48" y2="48">
+            <linearGradient id="dashboardSuperadminGradiente" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48"
+                y2="48">
 
                 <stop offset="0%" stop-color="#59f0dd" />
                 <stop offset="45%" stop-color="#ffa38c" />
@@ -26,36 +23,30 @@
 
         <h1 id="titulo-dashboard-superadmin">
             @if (nombreSaludo()) {
-                Hola, usuario {{ nombreSaludo() }} con acceso de rol superadministrador.
+            Hola, usuario {{ nombreSaludo() }} con acceso de rol superadministrador.
             } @else {
-                Inicio superadmin
+            Inicio superadmin
             }
         </h1>
 
         <p>
-            Gestiona las cuentas de usuario y supervisa el funcionamiento de Mi Despedida.
+            Desde este panel puedes gestionar las cuentas de usuario y supervisar el funcionamiento de la aplicación Mi Despedida.
         </p>
 
     </header>
 
 
     <!-- RESUMEN -->
-    <section class="panel-pagina__bloque"
-        aria-labelledby="titulo-gestion-plataforma">
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-gestion-plataforma">
 
         <h2 id="titulo-gestion-plataforma">
             Gestión de la plataforma
         </h2>
 
         <p>
-            Desde este panel se pueden consultar las cuentas, los lanzadores, las activaciones, los envíos, las
-            incidencias y los registros de auditoría.
+            Aquí puedes consultar las cuentas, los lanzadores, las activaciones, los envíos, las incidencias y los registros de auditoría. <br>
             Por cuestiones de privacidad de datos, los mensajes privados no están accesibles desde este panel pero se
             pueden consultar desde Supabase.
-        </p>
-
-        <p>
-            Consulta el estado general de la aplicación Mi Despedida y accede a las funciones de gestión de la plataforma.
         </p>
 
     </section>
@@ -65,177 +56,290 @@
 
         <h2>Resumen de la plataforma</h2>
 
-        <button type="button"
-            class="panel__boton"
-            (click)="actualizarResumen()"
-            [disabled]="cargandoResumen()">
+        <button type="button" class="panel__boton" (click)="actualizarResumen()" [disabled]="cargandoResumen()">
 
             {{ cargandoResumen()
-                ? 'Actualizando...'
-                : 'Actualizar datos' }}
+            ? 'Actualizando...'
+            : 'Actualizar datos' }}
 
         </button>
 
     </div>
 
-    @if (cargandoResumen()) {
+    @if (ultimaActualizacionResumen(); as fecha) {
 
-        <p class="panel-pagina__mensaje" role="status">
-            Consultando el estado de la plataforma...
-        </p>
+    <p class="panel-pagina__texto-secundario">
+
+        Última actualización: {{ fecha }}.
+        Actualización automática cada 30 segundos mientras la pantalla permanece visible.
+
+    </p>
+
+    }
+
+    @if (cargandoResumen() && !resumen()) {
+
+    <p class="panel-pagina__mensaje" role="status">
+        Consultando el estado de la plataforma...
+    </p>
 
     } @else if (errorResumen()) {
 
-        <p class="panel__aviso-error" role="alert">
-            {{ errorResumen() }}
-        </p>
+    <p class="panel__aviso-error" role="alert">
+        {{ errorResumen() }}
+    </p>
 
     } @else if (resumen(); as datos) {
 
-        <!-- TARJETAS PRINCIPALES -->
-        <div class="panel-pagina__cuadricula
+    <!-- TARJETAS PRINCIPALES -->
+    <div class="panel-pagina__cuadricula
                     dashboard-superadmin__cuadricula">
 
-            <!-- CUENTAS DE ADMINISTRADORES ACTIVAS -->
-            <article class="panel-pagina__bloque
-                            dashboard-superadmin__tarjeta"
-                aria-labelledby="titulo-cuentas-activas">
+        <!-- SOLICITUDES DE ACTIVACIÓN EN CURSO -->
+        <article class="panel-pagina__bloque
+                dashboard-superadmin__tarjeta
+                dashboard-superadmin__tarjeta--activaciones" aria-labelledby="titulo-activaciones-en-curso">
 
-                <div class="dashboard-superadmin__tarjeta-cabecera">
+            <div class="dashboard-superadmin__tarjeta-cabecera">
 
-                    <div class="dashboard-superadmin__icono"
-                        aria-hidden="true">
+                <div class="dashboard-superadmin__icono" aria-hidden="true">
 
-                        <svg viewBox="0 0 48 48">
-                            <circle cx="18" cy="15" r="7" />
-                            <path d="M5 39v-4c0-8 6-13 13-13s13 5 13 13v4H5Z" />
-                            <path d="M32 10a7 7 0 0 1 0 14" />
-                            <path d="M34 27c6 1 9 5 9 12h-8" />
-                        </svg>
+                    <svg viewBox="0 0 48 48">
 
-                    </div>
+                        <rect x="4" y="9" width="40" height="30" rx="3" />
 
-                    <h2 id="titulo-cuentas-activas">
-                        Cuentas activas
-                    </h2>
+                        <path d="M5 12L24 26L43 12" />
+
+                    </svg>
 
                 </div>
 
-                <p class="panel-pagina__texto-secundario
+                <h2 id="titulo-activaciones-en-curso">
+                    Solicitudes de activación de Mi Despedida en curso
+                </h2>
+
+            </div>
+
+            <p class="panel-pagina__texto-secundario
+              dashboard-superadmin__descripcion">
+
+                Supervisa las solicitudes de activación que todavía no se han cerrado.
+
+            </p>
+
+            <div class="dashboard-superadmin__valor">
+                {{ datos.activaciones.total }}
+            </div>
+
+            <dl class="dashboard-superadmin__desglose-activaciones">
+
+                <div>
+                    <dt>Pendientes de validación</dt>
+                    <dd>{{ datos.activaciones.pendientesValidacion }}</dd>
+                </div>
+
+                <div>
+                    <dt>En periodo de seguridad</dt>
+                    <dd>{{ datos.activaciones.periodoSeguridad }}</dd>
+                </div>
+
+                <div>
+                    <dt>En procesamiento</dt>
+                    <dd>{{ datos.activaciones.enProcesamiento }}</dd>
+                </div>
+
+                <div>
+                    <dt>Con incidencias</dt>
+                    <dd>{{ datos.activaciones.conIncidencias }}</dd>
+                </div>
+
+                <div>
+                    <dt>Con los envíos detenidos</dt>
+                    <dd>{{ datos.activaciones.enviosDetenidos }}</dd>
+                </div>
+
+            </dl>
+
+            @if (datos.activaciones.total === 0) {
+
+            <p role="status">
+                No hay solicitudes de activación en curso.
+            </p>
+
+            } @else if (
+            datos.activaciones.enProcesamiento > 0 ||
+            datos.activaciones.conIncidencias > 0
+            ) {
+
+            <p class="dashboard-superadmin__aviso-activaciones" role="status">
+
+                <strong>Aviso:</strong>
+                hay solicitudes cuyo procesamiento ya ha <br>
+                Si el administrador comunica una activación errónea,
+                revisa su cuenta para detener los envíos pendientes.
+
+            </p>
+
+            } @else if (datos.activaciones.enviosDetenidos > 0) {
+
+            <p class="dashboard-superadmin__aviso-activaciones" role="status">
+
+                Hay solicitudes con los envíos detenidos que todavía están pendientes de resolución.
+
+            </p>
+
+            } @else {
+
+            <p role="status">
+
+                Hay solicitudes pendientes de validación o en periodo de seguridad.
+
+            </p>
+
+            }
+
+            <a class="panel__boton
+              dashboard-superadmin__enlace" routerLink="/superadmin/consultas/solicitudes_activacion">
+
+                Consultar solicitudes de activación
+
+                <span aria-hidden="true">→</span>
+
+            </a>
+
+        </article>
+
+        <!-- CUENTAS DE ADMINISTRADORES ACTIVAS -->
+        <article class="panel-pagina__bloque
+                            dashboard-superadmin__tarjeta" aria-labelledby="titulo-cuentas-activas">
+
+            <div class="dashboard-superadmin__tarjeta-cabecera">
+
+                <div class="dashboard-superadmin__icono" aria-hidden="true">
+
+                    <svg viewBox="0 0 48 48">
+                        <circle cx="18" cy="15" r="7" />
+                        <path d="M5 39v-4c0-8 6-13 13-13s13 5 13 13v4H5Z" />
+                        <path d="M32 10a7 7 0 0 1 0 14" />
+                        <path d="M34 27c6 1 9 5 9 12h-8" />
+                    </svg>
+
+                </div>
+
+                <h2 id="titulo-cuentas-activas">
+                    Cuentas activas
+                </h2>
+
+            </div>
+
+            <p class="panel-pagina__texto-secundario
                           dashboard-superadmin__descripcion">
-                    Cuentas de administradores titulares que están actualmente activas.
-                </p>
+                Cuentas de administradores titulares que están actualmente activas.
+            </p>
 
-                <div class="dashboard-superadmin__valor">
-                    {{ datos.cuentasActivas }}
-                </div>
+            <div class="dashboard-superadmin__valor">
+                {{ datos.cuentasActivas }}
+            </div>
 
-                <a class="panel__boton
-                          dashboard-superadmin__enlace"
-                    routerLink="/superadmin/cuentas">
+            <a class="panel__boton
+                          dashboard-superadmin__enlace" routerLink="/superadmin/cuentas">
 
-                    Gestionar cuentas
+                Gestionar cuentas
 
-                    <span aria-hidden="true">→</span>
-                </a>
+                <span aria-hidden="true">→</span>
+            </a>
 
-            </article>
+        </article>
 
 
-            <!-- SUPERADMINISTRADORES ACTIVOS -->
-            <article class="panel-pagina__bloque
-                            dashboard-superadmin__tarjeta"
-                aria-labelledby="titulo-superadmins-activos">
+        <!-- SUPERADMINISTRADORES ACTIVOS -->
+        <article class="panel-pagina__bloque
+                            dashboard-superadmin__tarjeta" aria-labelledby="titulo-superadmins-activos">
 
-                <div class="dashboard-superadmin__tarjeta-cabecera">
+            <div class="dashboard-superadmin__tarjeta-cabecera">
 
-                    <div class="dashboard-superadmin__icono"
-                        aria-hidden="true">
+                <div class="dashboard-superadmin__icono" aria-hidden="true">
 
-                        <svg viewBox="0 0 48 48">
-                            <path d="M24 4L40 10V22
+                    <svg viewBox="0 0 48 48">
+                        <path d="M24 4L40 10V22
                                      C40 32 33 39 24 44
                                      C15 39 8 32 8 22V10Z" />
 
-                            <path d="M16 24L22 30L33 18" />
-                        </svg>
-
-                    </div>
-
-                    <h2 id="titulo-superadmins-activos">
-                        Superadministradores activos
-                    </h2>
+                        <path d="M16 24L22 30L33 18" />
+                    </svg>
 
                 </div>
 
-                <p class="panel-pagina__texto-secundario
+                <h2 id="titulo-superadmins-activos">
+                    Superadministradores activos
+                </h2>
+
+            </div>
+
+            <p class="panel-pagina__texto-secundario
                           dashboard-superadmin__descripcion">
-                    Usuarios con permisos de superadministración y acceso habilitado.
-                </p>
+                Usuarios con permisos de superadministración y acceso habilitado.
+            </p>
 
-                <div class="dashboard-superadmin__valor">
-                    {{ datos.superadministradoresActivos }}
-                </div>
+            <div class="dashboard-superadmin__valor">
+                {{ datos.superadministradoresActivos }}
+            </div>
 
-                <a class="panel__boton
-                          dashboard-superadmin__enlace"
-                    routerLink="/superadmin/superadministradores"
-                    fragment="titulo-crear-superadministrador">
+            <a class="panel__boton
+                          dashboard-superadmin__enlace" routerLink="/superadmin/superadministradores"
+                fragment="titulo-crear-superadministrador">
 
-                    Crear superadministrador
+                Crear superadministrador
 
-                    <span aria-hidden="true">→</span>
-                </a>
+                <span aria-hidden="true">→</span>
+            </a>
 
-            </article>
+        </article>
 
 
-            <!-- HISTÓRICO DE SUPERADMINISTRADORES -->
-            <article class="panel-pagina__bloque
-                            dashboard-superadmin__tarjeta"
-                aria-labelledby="titulo-superadmins-eliminados">
+        <!-- HISTÓRICO DE SUPERADMINISTRADORES -->
+        <article class="panel-pagina__bloque
+                            dashboard-superadmin__tarjeta" aria-labelledby="titulo-superadmins-eliminados">
 
-                <div class="dashboard-superadmin__tarjeta-cabecera">
+            <div class="dashboard-superadmin__tarjeta-cabecera">
 
-                    <div class="dashboard-superadmin__icono"
-                        aria-hidden="true">
+                <div class="dashboard-superadmin__icono" aria-hidden="true">
 
-                        <svg viewBox="0 0 48 48">
-                            <path d="M8 15A18 18 0 1 1 6 26" />
-                            <path d="M8 5V15H18" />
-                            <path d="M24 13V25L32 30" />
-                        </svg>
-
-                    </div>
-
-                    <h2 id="titulo-superadmins-eliminados">
-                        Superadministradores eliminados
-                    </h2>
+                    <svg viewBox="0 0 48 48">
+                        <path d="M8 15A18 18 0 1 1 6 26" />
+                        <path d="M8 5V15H18" />
+                        <path d="M24 13V25L32 30" />
+                    </svg>
 
                 </div>
 
-                <p class="panel-pagina__texto-secundario
+                <h2 id="titulo-superadmins-eliminados">
+                    Superadministradores eliminados
+                </h2>
+
+            </div>
+
+            <p class="panel-pagina__texto-secundario
                           dashboard-superadmin__descripcion">
-                    Eliminaciones definitivas completadas y registradas en la auditoría.
-                </p>
+                Eliminaciones definitivas completadas y registradas en la auditoría.
+            </p>
 
-                <div class="dashboard-superadmin__valor">
-                    {{ datos.superadministradoresEliminados }}
-                </div>
+            <div class="dashboard-superadmin__valor">
+                {{ datos.superadministradoresEliminados }}
+            </div>
 
-                <a class="panel__boton
-                          dashboard-superadmin__enlace"
-                    routerLink="/superadmin/superadministradores"
-                    fragment="titulo-historico-superadministradores">
+            <a class="panel__boton
+                          dashboard-superadmin__enlace" routerLink="/superadmin/superadministradores"
+                fragment="titulo-historico-superadministradores">
 
-                    Consultar histórico
+                Consultar histórico
 
-                    <span aria-hidden="true">→</span>
-                </a>
+                <span aria-hidden="true">→</span>
+            </a>
 
-            </article>
+        </article>
 
-        </div>
+    </div>
 
     }
 

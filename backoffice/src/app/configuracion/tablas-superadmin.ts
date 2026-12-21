@@ -14,13 +14,13 @@ export interface ColumnaSuperadmin {
 }
 
 
-// Configuración de cada pantalla de consulta
 export interface TablaSuperadmin {
     id: string;
     titulo: string;
     descripcion: string;
     ayudaBusqueda: string;
     columnas: readonly ColumnaSuperadmin[];
+    camposOcultosListado?: readonly string[];
 }
 
 
@@ -563,20 +563,29 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Contactos destinatarios',
 
         descripcion:
-            'Consulta los contactos destinatarios de los administradores y comprueba si disponen de un mensaje personal sin acceder a su contenido.',
+            'Consulta y gestiona los contactos destinatarios de los administradores sin acceder al contenido de sus mensajes personales.',
 
         ayudaBusqueda:
-            'Identificador, administrador, nombre o correo',
+            'Nombre, correo del destinatario, correo del administrador o identificador',
+
+        camposOcultosListado: [
+            'id',
+            'administrador_id',
+            'solicitudId',
+            'fecha_creacion'
+        ],
 
         columnas: [
 
             columna('id', 'Identificador'),
 
-            columna('administrador_id', 'Administrador'),
+            columna('administrador_id', 'Identificador del administrador'),
 
-            columna('nombre', 'Nombre'),
+            columna('correoAdministrador', 'Correo del administrador'),
 
-            columna('correo', 'Correo electrónico'),
+            columna('nombre', 'Nombre del destinatario'),
+
+            columna('correo', 'Correo del destinatario'),
 
             columna('tieneMensaje', 'Mensaje personal redactado', 'booleano'),
 

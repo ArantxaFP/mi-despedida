@@ -33,7 +33,7 @@
 
     // Cuadrícula de tarjetas
     &__cuadricula {
-        > * {
+        >* {
             min-width: 0;
         }
     }
@@ -116,6 +116,51 @@
         font-weight: 500;
         line-height: 1;
         font-variant-numeric: tabular-nums;
+    }
+
+
+    // Tarjeta prioritaria de solicitudes de activación
+    &__tarjeta--activaciones {
+        grid-column: 1 / -1;
+    }
+
+    // Desglose del estado de las solicitudes
+    &__desglose-activaciones {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+
+        gap: var(--espacio-md);
+
+        margin: 0;
+
+        >div {
+            min-width: 0;
+
+            padding-block: var(--espacio-sm);
+        }
+
+        dt {
+            overflow-wrap: break-word;
+        }
+
+        dd {
+            margin: var(--espacio-sm) 0 0;
+
+            font-size: 1.5rem;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    // Advertencia sobre solicitudes que requieren seguimiento
+    &__aviso-activaciones {
+        margin: 0;
+
+        padding-left: var(--espacio-md);
+
+        border-left: 3px solid #ffa38c;
     }
 
     // Accesos rápidos

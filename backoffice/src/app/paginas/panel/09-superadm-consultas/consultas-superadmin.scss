@@ -64,6 +64,100 @@
         margin-top: var(--espacio-md);
     }
 
+
+    // Ficha completa del destinatario
+    &__ficha-destinatario {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--espacio-md);
+
+        margin-block: var(--espacio-md);
+
+        div {
+            min-width: 0;
+            padding: var(--espacio-md);
+
+            border-bottom: 1px solid var(--color-boton-borde);
+        }
+
+        dt {
+            font-weight: 600;
+            margin-bottom: var(--espacio-sm);
+        }
+
+        dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    // Formulario de gestión de datos identificativos
+    &__formulario-destinatario {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-lg);
+
+        max-width: 48rem;
+        width: 100%;
+    }
+
+    // Campos del formulario
+    &__campo-destinatario {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+
+        min-width: 0;
+
+        input {
+            width: 100%;
+            min-width: 0;
+            min-height: 3rem;
+            padding: var(--espacio-sm);
+
+            border: 1px solid var(--color-boton-borde);
+            border-radius: var(--radio-campo);
+
+            background: var(--color-superficie);
+            color: var(--color-principal);
+
+            font: inherit;
+        }
+    }
+
+    // Acciones de edición y eliminación
+    &__acciones-destinatario {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-sm);
+
+        margin-block: var(--espacio-sm);
+
+        min-width: 0;
+    }
+
+    // Advertencias de modificación del correo o eliminación de destinatarios
+    &__advertencia-destinatario {
+        padding: var(--espacio-md);
+
+        border-left: 4px solid var(--color-error);
+        border-radius: var(--radio-campo);
+
+        background: var(--color-error-fondo);
+        color: var(--color-error);
+    }
+
+    // Confirmación expresa del cambio de correo
+    &__confirmacion-destinatario {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--espacio-sm);
+
+        input {
+            flex: 0 0 auto;
+        }
+    }
+
     small {
         color: var(--color-secundario);
         font-size: var(--texto-pequeno);
@@ -111,8 +205,7 @@
         display: grid;
 
         grid-template-columns:
-            minmax(6rem, 40%)
-            minmax(0, 1fr);
+            minmax(6rem, 40%) minmax(0, 1fr);
 
         gap: var(--espacio-sm);
 
@@ -166,6 +259,16 @@
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
+        }
+
+        &__formulario-destinatario &__acciones-destinatario {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        &__ficha-destinatario {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
@@ -238,7 +341,20 @@
         tbody tr:hover {
             background: var(--color-fondo);
         }
+
+        // Ajustar el ancho de lista resumida de destinatarios
+        &--destinatarios {
+
+            th,
+            td {
+                min-width: 0;
+                padding: var(--espacio-sm);
+            }
+
+            td[data-etiqueta="Acciones"] {
+                min-width: 7rem;
+            }
+        }
     }
 
 }
-

@@ -21,8 +21,18 @@ export type contactos_destinatariosModel = runtime.Types.Result.DefaultSelection
 
 export type AggregateContactos_destinatarios = {
   _count: Contactos_destinatariosCountAggregateOutputType | null
+  _avg: Contactos_destinatariosAvgAggregateOutputType | null
+  _sum: Contactos_destinatariosSumAggregateOutputType | null
   _min: Contactos_destinatariosMinAggregateOutputType | null
   _max: Contactos_destinatariosMaxAggregateOutputType | null
+}
+
+export type Contactos_destinatariosAvgAggregateOutputType = {
+  version: number | null
+}
+
+export type Contactos_destinatariosSumAggregateOutputType = {
+  version: number | null
 }
 
 export type Contactos_destinatariosMinAggregateOutputType = {
@@ -32,6 +42,7 @@ export type Contactos_destinatariosMinAggregateOutputType = {
   correo: string | null
   fecha_creacion: Date | null
   fecha_actualizacion: Date | null
+  version: number | null
 }
 
 export type Contactos_destinatariosMaxAggregateOutputType = {
@@ -41,6 +52,7 @@ export type Contactos_destinatariosMaxAggregateOutputType = {
   correo: string | null
   fecha_creacion: Date | null
   fecha_actualizacion: Date | null
+  version: number | null
 }
 
 export type Contactos_destinatariosCountAggregateOutputType = {
@@ -50,9 +62,18 @@ export type Contactos_destinatariosCountAggregateOutputType = {
   correo: number
   fecha_creacion: number
   fecha_actualizacion: number
+  version: number
   _all: number
 }
 
+
+export type Contactos_destinatariosAvgAggregateInputType = {
+  version?: true
+}
+
+export type Contactos_destinatariosSumAggregateInputType = {
+  version?: true
+}
 
 export type Contactos_destinatariosMinAggregateInputType = {
   id?: true
@@ -61,6 +82,7 @@ export type Contactos_destinatariosMinAggregateInputType = {
   correo?: true
   fecha_creacion?: true
   fecha_actualizacion?: true
+  version?: true
 }
 
 export type Contactos_destinatariosMaxAggregateInputType = {
@@ -70,6 +92,7 @@ export type Contactos_destinatariosMaxAggregateInputType = {
   correo?: true
   fecha_creacion?: true
   fecha_actualizacion?: true
+  version?: true
 }
 
 export type Contactos_destinatariosCountAggregateInputType = {
@@ -79,6 +102,7 @@ export type Contactos_destinatariosCountAggregateInputType = {
   correo?: true
   fecha_creacion?: true
   fecha_actualizacion?: true
+  version?: true
   _all?: true
 }
 
@@ -120,6 +144,18 @@ export type Contactos_destinatariosAggregateArgs<ExtArgs extends runtime.Types.E
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: Contactos_destinatariosAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: Contactos_destinatariosSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: Contactos_destinatariosMinAggregateInputType
@@ -150,6 +186,8 @@ export type contactos_destinatariosGroupByArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   _count?: Contactos_destinatariosCountAggregateInputType | true
+  _avg?: Contactos_destinatariosAvgAggregateInputType
+  _sum?: Contactos_destinatariosSumAggregateInputType
   _min?: Contactos_destinatariosMinAggregateInputType
   _max?: Contactos_destinatariosMaxAggregateInputType
 }
@@ -161,7 +199,10 @@ export type Contactos_destinatariosGroupByOutputType = {
   correo: string
   fecha_creacion: Date
   fecha_actualizacion: Date
+  version: number
   _count: Contactos_destinatariosCountAggregateOutputType | null
+  _avg: Contactos_destinatariosAvgAggregateOutputType | null
+  _sum: Contactos_destinatariosSumAggregateOutputType | null
   _min: Contactos_destinatariosMinAggregateOutputType | null
   _max: Contactos_destinatariosMaxAggregateOutputType | null
 }
@@ -191,6 +232,7 @@ export type contactos_destinatariosWhereInput = {
   correo?: Prisma.StringFilter<"contactos_destinatarios"> | string
   fecha_creacion?: Prisma.DateTimeFilter<"contactos_destinatarios"> | Date | string
   fecha_actualizacion?: Prisma.DateTimeFilter<"contactos_destinatarios"> | Date | string
+  version?: Prisma.IntFilter<"contactos_destinatarios"> | number
   cuentas?: Prisma.XOR<Prisma.CuentasScalarRelationFilter, Prisma.cuentasWhereInput>
   mensajes_destinatarios?: Prisma.XOR<Prisma.Mensajes_destinatariosNullableScalarRelationFilter, Prisma.mensajes_destinatariosWhereInput> | null
 }
@@ -202,6 +244,7 @@ export type contactos_destinatariosOrderByWithRelationInput = {
   correo?: Prisma.SortOrder
   fecha_creacion?: Prisma.SortOrder
   fecha_actualizacion?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   cuentas?: Prisma.cuentasOrderByWithRelationInput
   mensajes_destinatarios?: Prisma.mensajes_destinatariosOrderByWithRelationInput
 }
@@ -217,6 +260,7 @@ export type contactos_destinatariosWhereUniqueInput = Prisma.AtLeast<{
   correo?: Prisma.StringFilter<"contactos_destinatarios"> | string
   fecha_creacion?: Prisma.DateTimeFilter<"contactos_destinatarios"> | Date | string
   fecha_actualizacion?: Prisma.DateTimeFilter<"contactos_destinatarios"> | Date | string
+  version?: Prisma.IntFilter<"contactos_destinatarios"> | number
   cuentas?: Prisma.XOR<Prisma.CuentasScalarRelationFilter, Prisma.cuentasWhereInput>
   mensajes_destinatarios?: Prisma.XOR<Prisma.Mensajes_destinatariosNullableScalarRelationFilter, Prisma.mensajes_destinatariosWhereInput> | null
 }, "id" | "administrador_id_correo">
@@ -228,9 +272,12 @@ export type contactos_destinatariosOrderByWithAggregationInput = {
   correo?: Prisma.SortOrder
   fecha_creacion?: Prisma.SortOrder
   fecha_actualizacion?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   _count?: Prisma.contactos_destinatariosCountOrderByAggregateInput
+  _avg?: Prisma.contactos_destinatariosAvgOrderByAggregateInput
   _max?: Prisma.contactos_destinatariosMaxOrderByAggregateInput
   _min?: Prisma.contactos_destinatariosMinOrderByAggregateInput
+  _sum?: Prisma.contactos_destinatariosSumOrderByAggregateInput
 }
 
 export type contactos_destinatariosScalarWhereWithAggregatesInput = {
@@ -243,6 +290,7 @@ export type contactos_destinatariosScalarWhereWithAggregatesInput = {
   correo?: Prisma.StringWithAggregatesFilter<"contactos_destinatarios"> | string
   fecha_creacion?: Prisma.DateTimeWithAggregatesFilter<"contactos_destinatarios"> | Date | string
   fecha_actualizacion?: Prisma.DateTimeWithAggregatesFilter<"contactos_destinatarios"> | Date | string
+  version?: Prisma.IntWithAggregatesFilter<"contactos_destinatarios"> | number
 }
 
 export type contactos_destinatariosCreateInput = {
@@ -251,6 +299,7 @@ export type contactos_destinatariosCreateInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
   cuentas: Prisma.cuentasCreateNestedOneWithoutContactos_destinatariosInput
   mensajes_destinatarios?: Prisma.mensajes_destinatariosCreateNestedOneWithoutContactos_destinatariosInput
 }
@@ -262,6 +311,7 @@ export type contactos_destinatariosUncheckedCreateInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
   mensajes_destinatarios?: Prisma.mensajes_destinatariosUncheckedCreateNestedOneWithoutContactos_destinatariosInput
 }
 
@@ -271,6 +321,7 @@ export type contactos_destinatariosUpdateInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutContactos_destinatariosNestedInput
   mensajes_destinatarios?: Prisma.mensajes_destinatariosUpdateOneWithoutContactos_destinatariosNestedInput
 }
@@ -282,6 +333,7 @@ export type contactos_destinatariosUncheckedUpdateInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   mensajes_destinatarios?: Prisma.mensajes_destinatariosUncheckedUpdateOneWithoutContactos_destinatariosNestedInput
 }
 
@@ -292,6 +344,7 @@ export type contactos_destinatariosCreateManyInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
 }
 
 export type contactos_destinatariosUpdateManyMutationInput = {
@@ -300,6 +353,7 @@ export type contactos_destinatariosUpdateManyMutationInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type contactos_destinatariosUncheckedUpdateManyInput = {
@@ -309,6 +363,7 @@ export type contactos_destinatariosUncheckedUpdateManyInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type Contactos_destinatariosListRelationFilter = {
@@ -333,6 +388,11 @@ export type contactos_destinatariosCountOrderByAggregateInput = {
   correo?: Prisma.SortOrder
   fecha_creacion?: Prisma.SortOrder
   fecha_actualizacion?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type contactos_destinatariosAvgOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type contactos_destinatariosMaxOrderByAggregateInput = {
@@ -342,6 +402,7 @@ export type contactos_destinatariosMaxOrderByAggregateInput = {
   correo?: Prisma.SortOrder
   fecha_creacion?: Prisma.SortOrder
   fecha_actualizacion?: Prisma.SortOrder
+  version?: Prisma.SortOrder
 }
 
 export type contactos_destinatariosMinOrderByAggregateInput = {
@@ -351,6 +412,11 @@ export type contactos_destinatariosMinOrderByAggregateInput = {
   correo?: Prisma.SortOrder
   fecha_creacion?: Prisma.SortOrder
   fecha_actualizacion?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+}
+
+export type contactos_destinatariosSumOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type Contactos_destinatariosScalarRelationFilter = {
@@ -420,6 +486,7 @@ export type contactos_destinatariosCreateWithoutCuentasInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
   mensajes_destinatarios?: Prisma.mensajes_destinatariosCreateNestedOneWithoutContactos_destinatariosInput
 }
 
@@ -429,6 +496,7 @@ export type contactos_destinatariosUncheckedCreateWithoutCuentasInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
   mensajes_destinatarios?: Prisma.mensajes_destinatariosUncheckedCreateNestedOneWithoutContactos_destinatariosInput
 }
 
@@ -468,6 +536,7 @@ export type contactos_destinatariosScalarWhereInput = {
   correo?: Prisma.StringFilter<"contactos_destinatarios"> | string
   fecha_creacion?: Prisma.DateTimeFilter<"contactos_destinatarios"> | Date | string
   fecha_actualizacion?: Prisma.DateTimeFilter<"contactos_destinatarios"> | Date | string
+  version?: Prisma.IntFilter<"contactos_destinatarios"> | number
 }
 
 export type contactos_destinatariosCreateWithoutMensajes_destinatariosInput = {
@@ -476,6 +545,7 @@ export type contactos_destinatariosCreateWithoutMensajes_destinatariosInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
   cuentas: Prisma.cuentasCreateNestedOneWithoutContactos_destinatariosInput
 }
 
@@ -486,6 +556,7 @@ export type contactos_destinatariosUncheckedCreateWithoutMensajes_destinatariosI
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
 }
 
 export type contactos_destinatariosCreateOrConnectWithoutMensajes_destinatariosInput = {
@@ -510,6 +581,7 @@ export type contactos_destinatariosUpdateWithoutMensajes_destinatariosInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   cuentas?: Prisma.cuentasUpdateOneRequiredWithoutContactos_destinatariosNestedInput
 }
 
@@ -520,6 +592,7 @@ export type contactos_destinatariosUncheckedUpdateWithoutMensajes_destinatariosI
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type contactos_destinatariosCreateManyCuentasInput = {
@@ -528,6 +601,7 @@ export type contactos_destinatariosCreateManyCuentasInput = {
   correo: string
   fecha_creacion?: Date | string
   fecha_actualizacion?: Date | string
+  version?: number
 }
 
 export type contactos_destinatariosUpdateWithoutCuentasInput = {
@@ -536,6 +610,7 @@ export type contactos_destinatariosUpdateWithoutCuentasInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   mensajes_destinatarios?: Prisma.mensajes_destinatariosUpdateOneWithoutContactos_destinatariosNestedInput
 }
 
@@ -545,6 +620,7 @@ export type contactos_destinatariosUncheckedUpdateWithoutCuentasInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   mensajes_destinatarios?: Prisma.mensajes_destinatariosUncheckedUpdateOneWithoutContactos_destinatariosNestedInput
 }
 
@@ -554,6 +630,7 @@ export type contactos_destinatariosUncheckedUpdateManyWithoutCuentasInput = {
   correo?: Prisma.StringFieldUpdateOperationsInput | string
   fecha_creacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fecha_actualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -565,6 +642,7 @@ export type contactos_destinatariosSelect<ExtArgs extends runtime.Types.Extensio
   correo?: boolean
   fecha_creacion?: boolean
   fecha_actualizacion?: boolean
+  version?: boolean
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
   mensajes_destinatarios?: boolean | Prisma.contactos_destinatarios$mensajes_destinatariosArgs<ExtArgs>
 }, ExtArgs["result"]["contactos_destinatarios"]>
@@ -576,6 +654,7 @@ export type contactos_destinatariosSelectCreateManyAndReturn<ExtArgs extends run
   correo?: boolean
   fecha_creacion?: boolean
   fecha_actualizacion?: boolean
+  version?: boolean
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contactos_destinatarios"]>
 
@@ -586,6 +665,7 @@ export type contactos_destinatariosSelectUpdateManyAndReturn<ExtArgs extends run
   correo?: boolean
   fecha_creacion?: boolean
   fecha_actualizacion?: boolean
+  version?: boolean
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contactos_destinatarios"]>
 
@@ -596,9 +676,10 @@ export type contactos_destinatariosSelectScalar = {
   correo?: boolean
   fecha_creacion?: boolean
   fecha_actualizacion?: boolean
+  version?: boolean
 }
 
-export type contactos_destinatariosOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "administrador_id" | "nombre" | "correo" | "fecha_creacion" | "fecha_actualizacion", ExtArgs["result"]["contactos_destinatarios"]>
+export type contactos_destinatariosOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "administrador_id" | "nombre" | "correo" | "fecha_creacion" | "fecha_actualizacion" | "version", ExtArgs["result"]["contactos_destinatarios"]>
 export type contactos_destinatariosInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cuentas?: boolean | Prisma.cuentasDefaultArgs<ExtArgs>
   mensajes_destinatarios?: boolean | Prisma.contactos_destinatarios$mensajes_destinatariosArgs<ExtArgs>
@@ -623,6 +704,7 @@ export type $contactos_destinatariosPayload<ExtArgs extends runtime.Types.Extens
     correo: string
     fecha_creacion: Date
     fecha_actualizacion: Date
+    version: number
   }, ExtArgs["result"]["contactos_destinatarios"]>
   composites: {}
 }
@@ -1054,6 +1136,7 @@ export interface contactos_destinatariosFieldRefs {
   readonly correo: Prisma.FieldRef<"contactos_destinatarios", 'String'>
   readonly fecha_creacion: Prisma.FieldRef<"contactos_destinatarios", 'DateTime'>
   readonly fecha_actualizacion: Prisma.FieldRef<"contactos_destinatarios", 'DateTime'>
+  readonly version: Prisma.FieldRef<"contactos_destinatarios", 'Int'>
 }
     
 

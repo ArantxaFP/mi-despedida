@@ -26,6 +26,9 @@ import { CancelarActivacionSuperadminDto } from './dto/cancelar-activacion-super
 import { DetenerEnviosSuperadminDto } from './dto/detener-envios-superadmin.dto';
 import { RestablecerAccesoSuperadminDto } from './dto/restablecer-acceso-superadmin.dto';
 
+import { EditarDestinatarioSuperadminDto } from './dto/editar-destinatario-superadmin.dto';
+import { EliminarDestinatarioSuperadminDto } from './dto/eliminar-destinatario-superadmin.dto';
+
 import { PERIODO_SEGURIDAD_MS } from '../configuracion/tiempos-activacion';
 
 export interface DatosRegistroCuenta {
@@ -244,6 +247,317 @@ export class CuentasService {
 
         return cuentas.find(cuenta => cuenta.id === cuentaId);
     }
+
+    // Comprobar los permisos y la versión del destinatario antes de realizar una intervención administrativa
+    private async comprobarEdicionDestinatarioSuperadministrador(
+        tx: Prisma.TransactionClient,
+        actorId: string,
+        administradorId: string,
+        contactoId: string,
+        versionEsperada: number
+    ) {
+
+        if (
+            !Number.isSafeInteger(versionEsperada) ||
+            versionEsperada < 1 ||
+            versionEsperada > 2147483647
+        ) {
+
+            throw new BadRequestException(
+                'La versión del destinatario no es válida.'
+            );
+        }
+
+        // Bloquear las cuentas implicadas y comprobar la autorización del superadministrador
+        const cuenta =
+            await this.bloquearOperacionSuperadministrador(
+                tx,
+                actorId,
+                administradorId
+            );
+
+        if (!cuenta || cuenta.rol !== 'administrador') {
+
+            throw new NotFoundException(
+                'No se ha encontrado la cuenta de administrador.'
+            );
+        }
+
+        // Permitir modificaciones exclusivamente sobre cuentas activas
+        if (cuenta.estado !== 'activa') {
+
+            throw new ConflictException(
+                'Solo se pueden modificar destinatarios de cuentas activas.'
+            );
+        }
+
+        // Impedir modificaciones desde que se registra la primera solicitud de activación
+        await comprobarAccesoPrivadoPermitido(
+            tx,
+            administradorId
+        );
+
+        // Consultar únicamente los datos autorizados sin recuperar el contenido del mensaje personal
+        const contacto =
+            await tx.contactos_destinatarios.findFirst({
+                where: {
+                    id: contactoId,
+                    administrador_id: administradorId
+                },
+                select: {
+                    id: true,
+                    nombre: true,
+                    correo: true,
+                    version: true,
+                    mensajes_destinatarios: {
+                        select: {
+                            id: true
+                        }
+                    }
+                }
+            });
+
+        if (!contacto) {
+
+            throw new NotFoundException(
+                'No se ha encontrado el destinatario.'
+            );
+        }
+
+        // Impedir que el superadministrador sobrescriba cambios posteriores a la consulta
+        if (contacto.version !== versionEsperada) {
+
+            throw new ConflictException(
+                'El destinatario o su mensaje personal ha sido modificado. Actualiza los datos antes de continuar.'
+            );
+        }
+
+        return contacto;
+    }
+
+
+    // --------------------------------------------------
+    // Gestión de destinatarios desde superadministración
+    // --------------------------------------------------
+
+    // Modificar exclusivamente el nombre y el correo electrónico de un destinatario
+    async actualizarDestinatarioSuperadministrador(
+        autorizacion: string | undefined,
+        administradorId: string,
+        contactoId: string,
+        datos: EditarDestinatarioSuperadminDto
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+        const nombre = datos.nombre.trim();
+        const correo = datos.correo.trim().toLowerCase();
+
+        if (
+            !nombre ||
+            nombre.length > 100 ||
+            correo.length > 254 ||
+            !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(correo)
+        ) {
+
+            throw new BadRequestException(
+                'Introduce un nombre y una dirección de correo válidos.'
+            );
+        }
+
+        try {
+
+            return await this.prisma.$transaction(async tx => {
+
+                const contacto =
+                    await this.comprobarEdicionDestinatarioSuperadministrador(
+                        tx,
+                        actorId,
+                        administradorId,
+                        contactoId,
+                        datos.versionEsperada
+                    );
+
+                const camposModificados: string[] = [];
+
+                if (contacto.nombre !== nombre) {
+                    camposModificados.push('nombre');
+                }
+
+                if (contacto.correo !== correo) {
+
+                    // Advertir que el mensaje personal pasará a tener como destino la nueva dirección
+                    if (
+                        contacto.mensajes_destinatarios !== null &&
+                        datos.confirmaCambioCorreo !== true
+                    ) {
+
+                        throw new BadRequestException(
+                            'Debes confirmar el cambio de correo electrónico porque este destinatario tiene un mensaje personal asociado.'
+                        );
+                    }
+
+                    camposModificados.push('correo');
+                }
+
+                // No realizar modificaciones ni registrar una intervención si no existen cambios
+                if (camposModificados.length === 0) {
+
+                    return {
+                        guardado: false,
+                        version: contacto.version,
+                        mensaje: 'No hay cambios que guardar.'
+                    };
+                }
+
+                const resultado =
+                    await tx.contactos_destinatarios.updateMany({
+                        where: {
+                            id: contactoId,
+                            administrador_id: administradorId,
+                            version: datos.versionEsperada
+                        },
+                        data: {
+                            nombre,
+                            correo,
+                            version: { increment: 1 },
+                            fecha_actualizacion: new Date()
+                        }
+                    });
+
+                if (resultado.count !== 1) {
+
+                    throw new ConflictException(
+                        'El destinatario ha cambiado durante la edición.'
+                    );
+                }
+
+                // Registrar la intervención sin conservar los datos personales anteriores ni nuevos
+                await tx.auditoria_operaciones_cuentas.create({
+                    data: {
+                        cuenta_afectada_id: administradorId,
+                        actor_id: actorId,
+                        rol_actor: 'superadministrador',
+                        accion: 'actualizar_contacto_destinatario',
+                        resultado: 'realizada',
+                        campos_modificados: camposModificados
+                    }
+                });
+
+                return {
+                    guardado: true,
+                    version: contacto.version + 1,
+                    mensaje: 'Los datos del destinatario se han actualizado correctamente.'
+                };
+
+            }, {
+                isolationLevel: 'ReadCommitted'
+            });
+
+        } catch (error) {
+
+            if (
+                typeof error === 'object' &&
+                error !== null &&
+                'code' in error &&
+                error.code === 'P2002'
+            ) {
+
+                throw new ConflictException(
+                    'Ya existe un destinatario con ese correo electrónico en esta cuenta.'
+                );
+            }
+
+            throw error;
+        }
+    }
+
+
+    // Eliminar un destinatario y su mensaje personal asociado mediante confirmación expresa
+    async eliminarDestinatarioSuperadministrador(
+        autorizacion: string | undefined,
+        administradorId: string,
+        contactoId: string,
+        datos: EliminarDestinatarioSuperadminDto
+    ) {
+
+        const actorId =
+            await this.comprobarSuperadministradorActivo(
+                autorizacion
+            );
+
+        if (datos.confirmaEliminacion !== true) {
+
+            throw new BadRequestException(
+                'Debes confirmar la eliminación del destinatario.'
+            );
+        }
+
+        return this.prisma.$transaction(async tx => {
+
+            const contacto =
+                await this.comprobarEdicionDestinatarioSuperadministrador(
+                    tx,
+                    actorId,
+                    administradorId,
+                    contactoId,
+                    datos.versionEsperada
+                );
+
+            const resultado =
+                await tx.contactos_destinatarios.deleteMany({
+                    where: {
+                        id: contactoId,
+                        administrador_id: administradorId,
+                        version: datos.versionEsperada
+                    }
+                });
+
+            if (resultado.count !== 1) {
+
+                throw new ConflictException(
+                    'El destinatario ha cambiado antes de su eliminación.'
+                );
+            }
+
+            // Postgre elimina también el mensaje personal asociado mediante la eliminación en cascada
+            const camposModificados = [
+                'contactos_destinatarios'
+            ];
+
+            if (contacto.mensajes_destinatarios !== null) {
+
+                camposModificados.push(
+                    'mensajes_destinatarios'
+                );
+            }
+
+            // Registrar únicamente la operación administrativa y los datos afectados
+            await tx.auditoria_operaciones_cuentas.create({
+                data: {
+                    cuenta_afectada_id: administradorId,
+                    actor_id: actorId,
+                    rol_actor: 'superadministrador',
+                    accion: 'eliminar_contacto_destinatario',
+                    resultado: 'realizada',
+                    campos_modificados: camposModificados
+                }
+            });
+
+            return {
+                eliminado: true,
+                mensaje: 'El destinatario se ha eliminado correctamente.'
+            };
+
+        }, {
+            isolationLevel: 'ReadCommitted'
+        });
+    }
+
+
 
     // --------------------------------------------------
     // Consultas de tablas desde superadministración
@@ -929,6 +1243,13 @@ export class CuentasService {
                     OR: [
                         { nombre: filtroTexto },
                         { correo: filtroTexto },
+                        {
+                            cuentas: {
+                                is: {
+                                    correo: filtroTexto
+                                }
+                            }
+                        },
                         ...(esUuid ? [
                             { id: texto },
                             { administrador_id: texto }
@@ -949,11 +1270,13 @@ export class CuentasService {
                                 administrador_id: true,
                                 nombre: true,
                                 correo: true,
+                                version: true,
                                 fecha_creacion: true,
                                 fecha_actualizacion: true,
                                 cuentas: {
                                     select: {
-                                        estado: true
+                                        estado: true,
+                                        correo: true
                                     }
                                 }
                             },
@@ -1015,6 +1338,7 @@ export class CuentasService {
 
                             return {
                                 ...contacto,
+                                correoAdministrador: cuentas.correo,
                                 tieneMensaje: destinatariosConMensaje.has(contacto.id),
                                 estadoCuenta: cuentas.estado,
                                 estadoActivacion: activacion?.estado ?? null,
@@ -1617,7 +1941,8 @@ export class CuentasService {
         const [
             cuentasActivas,
             superadministradoresActivos,
-            superadministradoresEliminados
+            superadministradoresEliminados,
+            [activaciones]
         ] = await Promise.all([
 
             // Cuentas de administradores titulares activas
@@ -1642,15 +1967,74 @@ export class CuentasService {
                     accion: 'eliminar_superadministrador',
                     resultado: 'realizada'
                 }
-            })
+            }),
+
+            // Solicitudes de activación en curso y situación de sus envíos
+            this.prisma.$queryRaw<Array<{
+                total: number;
+                pendientesValidacion: number;
+                periodoSeguridad: number;
+                enProcesamiento: number;
+                conIncidencias: number;
+                enviosDetenidos: number;
+            }>>`
+            SELECT
+                COUNT(*)::integer AS "total",
+
+                COUNT(*) FILTER (
+                    WHERE estado = 'pendiente_validacion'
+                    AND envios_detenidos_en IS NULL
+                )::integer AS "pendientesValidacion",
+
+                COUNT(*) FILTER (
+                    WHERE estado = 'periodo_seguridad'
+                    AND envios_detenidos_en IS NULL
+                )::integer AS "periodoSeguridad",
+
+                COUNT(*) FILTER (
+                    WHERE estado = 'en_procesamiento'
+                    AND envios_detenidos_en IS NULL
+                )::integer AS "enProcesamiento",
+
+                COUNT(*) FILTER (
+                    WHERE estado = 'con_incidencias'
+                    AND envios_detenidos_en IS NULL
+                )::integer AS "conIncidencias",
+
+                COUNT(*) FILTER (
+                    WHERE envios_detenidos_en IS NOT NULL
+                )::integer AS "enviosDetenidos"
+
+            FROM public.solicitudes_activacion
+
+            WHERE estado IN (
+                'pendiente_validacion',
+                'periodo_seguridad',
+                'en_procesamiento',
+                'con_incidencias'
+            )
+            AND cancelada_en IS NULL
+            AND finalizada_en IS NULL
+        `
         ]);
 
         return {
             cuentasActivas,
             superadministradoresActivos,
-            superadministradoresEliminados
+            superadministradoresEliminados,
+            activaciones
         };
     }
+
+
+
+
+
+
+
+
+
+
 
     // Histórico de eliminaciones de superadministradores
     async listarHistoricoSuperadministradores(

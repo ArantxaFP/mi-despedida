@@ -26,10 +26,9 @@
                 Tabla que deseas consultar
             </label>
 
-            <select id="seleccionar-tabla-superadmin"
-                [value]="tabla()?.id ?? ''"
+            <select id="seleccionar-tabla-superadmin" [value]="tabla()?.id ?? ''"
                 (change)="seleccionarTabla(selectorTabla.value)"
-                #selectorTabla>
+                [disabled]="gestionDestinatario() !== null || guardandoDestinatario()" #selectorTabla>
 
                 <option value="" disabled>
                     Selecciona una tabla
@@ -52,9 +51,226 @@
 
     @if (tabla(); as configuracion) {
 
+    @if (gestionDestinatario(); as gestion) {
+
+    @if (gestion.operacion === 'ver') {
+
+    <!-- FICHA COMPLETA DEL DESTINATARIO -->
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-ver-destinatario-superadmin">
+
+        <h2 id="titulo-ver-destinatario-superadmin">
+            Ficha completa del destinatario
+        </h2>
+
+        <p class="panel-pagina__texto-secundario">
+            Consulta la información completa del destinatario. <br>
+            El contenido de su mensaje personal es privado.
+        </p>
+
+        <dl class="consultas-superadmin__ficha-destinatario">
+
+            @for (columna of configuracion.columnas; track columna.campo) {
+
+            <div>
+
+                <dt>{{ columna.titulo }}</dt>
+
+                <dd>{{ gestion.valores[columna.campo] }}</dd>
+
+            </div>
+
+            }
+
+        </dl>
+
+        <div class="consultas-superadmin__acciones-destinatario">
+
+            <button type="button" class="panel__boton" (click)="cancelarGestionDestinatario()">
+
+                Volver al listado
+
+            </button>
+
+        </div>
+
+    </section>
+
+    } @else if (gestion.operacion === 'editar') {
+
+    <!-- EDICIÓN DEL DESTINATARIO -->
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-editar-destinatario-superadmin">
+
+        <h2 id="titulo-editar-destinatario-superadmin">
+            Editar destinatario
+        </h2>
+
+        <p class="panel-pagina__texto-secundario">
+            Administrador: {{ gestion.valores['correoAdministrador'] }}
+        </p>
+
+        <p>
+            Mensaje personal:
+            <strong>
+                {{ gestion.destinatario.tieneMensaje ? 'Sí' : 'No' }}
+            </strong>
+        </p>
+
+        <form class="consultas-superadmin__formulario-destinatario" [formGroup]="formularioDestinatario"
+            (ngSubmit)="guardarDestinatario()" novalidate>
+
+            <div class="consultas-superadmin__campo-destinatario">
+
+                <label for="superadmin-destinatario-nombre">
+                    Nombre
+                </label>
+
+                <input id="superadmin-destinatario-nombre" type="text" formControlName="nombre" maxlength="100"
+                    autocomplete="off">
+
+                @if (
+                formularioDestinatario.controls.nombre.invalid &&
+                formularioDestinatario.controls.nombre.touched
+                ) {
+
+                <p class="panel__aviso-error" role="alert">
+                    Introduce un nombre válido.
+                </p>
+
+                }
+
+            </div>
+
+            <div class="consultas-superadmin__campo-destinatario">
+
+                <label for="superadmin-destinatario-correo">
+                    Correo electrónico
+                </label>
+
+                <input id="superadmin-destinatario-correo" type="email" formControlName="correo" maxlength="254"
+                    autocomplete="off" (input)="formularioDestinatario.controls.confirmaCambioCorreo.setValue(false)">
+
+                @if (
+                formularioDestinatario.controls.correo.invalid &&
+                formularioDestinatario.controls.correo.touched
+                ) {
+
+                <p class="panel__aviso-error" role="alert">
+                    Introduce una dirección de correo válida.
+                </p>
+
+                }
+
+            </div>
+
+            @if (requiereConfirmarCambioCorreo()) {
+
+            <div class="consultas-superadmin__advertencia-destinatario">
+
+                <p>
+                    Este destinatario tiene un mensaje personal redactado.
+                    Si modificas su correo electrónico, su mensaje se
+                    destinará a la nueva dirección.
+                </p>
+
+                <label class="consultas-superadmin__confirmacion-destinatario">
+
+                    <input type="checkbox" formControlName="confirmaCambioCorreo">
+
+                    Confirmo expresamente el cambio de correo electrónico.
+
+                </label>
+
+            </div>
+
+            }
+
+            <div class="consultas-superadmin__acciones-destinatario">
+
+                <button type="submit" class="panel__boton" [disabled]="guardandoDestinatario()">
+
+                    {{ guardandoDestinatario()
+                    ? 'Guardando...'
+                    : 'Guardar datos' }}
+
+                </button>
+
+                <button type="button" class="panel__boton" [disabled]="guardandoDestinatario()"
+                    (click)="cancelarGestionDestinatario()">
+
+                    Cancelar
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    } @else {
+
+    <!-- CONFIRMACIÓN DE ELIMINACIÓN -->
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-eliminar-destinatario-superadmin">
+
+        <h2 id="titulo-eliminar-destinatario-superadmin">
+            ¿Quieres eliminar este destinatario?
+        </h2>
+
+        <p>
+            <strong>{{ gestion.destinatario.nombre }}</strong>
+        </p>
+
+        <p>{{ gestion.destinatario.correo }}</p>
+
+        <p class="panel-pagina__texto-secundario">
+            Administrador: {{ gestion.valores['correoAdministrador'] }}
+        </p>
+
+        <div class="consultas-superadmin__advertencia-destinatario" role="alert">
+
+            <p>
+                Se eliminará definitivamente el destinatario.
+
+                @if (gestion.destinatario.tieneMensaje) {
+
+                También se eliminará su mensaje personal asociado.
+
+                }
+
+                Esta acción no se puede deshacer.
+            </p>
+
+        </div>
+
+        <div class="consultas-superadmin__acciones-destinatario">
+
+            <button type="button" class="panel__boton" [disabled]="guardandoDestinatario()"
+                (click)="eliminarDestinatario()">
+
+                {{ guardandoDestinatario()
+                ? 'Eliminando...'
+                : 'Confirmar eliminación' }}
+
+            </button>
+
+            <button type="button" class="panel__boton" [disabled]="guardandoDestinatario()"
+                (click)="cancelarGestionDestinatario()">
+
+                Conservar destinatario
+
+            </button>
+
+        </div>
+
+    </section>
+
+    }
+
+    } @else {
+
+
     <!-- CONSULTA DE REGISTROS -->
-    <section class="panel-pagina__bloque"
-        aria-labelledby="titulo-registros-superadmin">
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-registros-superadmin">
 
         <h2 id="titulo-registros-superadmin">
             Registros de la tabla
@@ -65,36 +281,43 @@
         </p>
 
         <p class="panel-pagina__texto-secundario">
+
+            @if (configuracion.id === 'contactos_destinatarios') {
+
+            Puedes modificar los datos identificativos o eliminar destinatarios
+            de cuentas activas que no tengan una activación de despedida en curso.
+            Los mensajes personales son privados y no se pueden consultar.
+
+            } @else {
+
             Esta información es solo de lectura.
-            La consulta se actualiza automáticamente cada 30 segundos mientras la pantalla permanece visible.
+
+            }
+
+            La consulta se actualiza automáticamente cada 30 segundos mientras
+            la pantalla permanece visible y no se está gestionando un destinatario.
+
         </p>
 
 
         <!-- BUSCADOR Y ACTUALIZACIÓN -->
         <div class="consultas-superadmin__herramientas">
 
-            <form class="consultas-superadmin__buscador"
-                (submit)="$event.preventDefault(); aplicarFiltro()">
+            <form class="consultas-superadmin__buscador" (submit)="$event.preventDefault(); aplicarFiltro()">
 
                 <label for="buscar-registros-superadmin">
                     Buscar registros
                 </label>
 
-                <input id="buscar-registros-superadmin"
-                    type="search"
-                    maxlength="254"
-                    [value]="filtro()"
-                    [placeholder]="configuracion.ayudaBusqueda"
-                    (input)="filtro.set(campoBusqueda.value)"
+                <input id="buscar-registros-superadmin" type="search" maxlength="254" [value]="filtro()"
+                    [placeholder]="configuracion.ayudaBusqueda" (input)="filtro.set(campoBusqueda.value)"
                     #campoBusqueda>
 
                 <small>
                     {{ configuracion.ayudaBusqueda }}
                 </small>
 
-                <button type="submit"
-                    class="panel__boton"
-                    [disabled]="cargando()">
+                <button type="submit" class="panel__boton" [disabled]="cargando()">
 
                     Buscar
 
@@ -103,10 +326,7 @@
             </form>
 
 
-            <button type="button"
-                class="panel__boton"
-                (click)="cargarRegistros(pagina())"
-                [disabled]="cargando()">
+            <button type="button" class="panel__boton" (click)="cargarRegistros(pagina())" [disabled]="cargando()">
 
                 {{ cargando()
                 ? 'Actualizando...'
@@ -127,10 +347,7 @@
                 {{ filtroAplicado() }}
             </p>
 
-            <button type="button"
-                class="panel__boton"
-                (click)="quitarFiltro()"
-                [disabled]="cargando()">
+            <button type="button" class="panel__boton" (click)="quitarFiltro()" [disabled]="cargando()">
 
                 Quitar filtro
 
@@ -172,21 +389,28 @@
         <!-- TABLA DE REGISTROS AUTORIZADOS -->
         @if (registros().length > 0) {
 
-        <div class="panel-pagina__tabla-responsive consultas-superadmin__tabla-contenedor"
-            role="region"
-            [attr.aria-label]="configuracion.titulo"
-            tabindex="0">
+        <div class="panel-pagina__tabla-responsive consultas-superadmin__tabla-contenedor" role="region"
+            [attr.aria-label]="configuracion.titulo" tabindex="0">
 
-            <table class="tabla-consulta-superadmin">
+            <table class="tabla-consulta-superadmin"
+                [class.tabla-consulta-superadmin--destinatarios]="configuracion.id === 'contactos_destinatarios'">
 
                 <thead>
 
                     <tr>
 
-                        @for (columna of configuracion.columnas; track columna.campo) {
+                        @for (columna of columnasListado(configuracion); track columna.campo) {
 
                         <th scope="col">
                             {{ columna.titulo }}
+                        </th>
+
+                        }
+
+                        @if (configuracion.id === 'contactos_destinatarios') {
+
+                        <th scope="col">
+                            Acciones
                         </th>
 
                         }
@@ -202,13 +426,60 @@
 
                     <tr>
 
-                        @for (columna of configuracion.columnas; track columna.campo) {
+                        @for (columna of columnasListado(configuracion); track columna.campo) {
 
                         <td [attr.data-etiqueta]="columna.titulo">
 
                             <span>
                                 {{ registro.valores[columna.campo] }}
                             </span>
+
+                        </td>
+
+                        }
+
+                        @if (configuracion.id === 'contactos_destinatarios') {
+
+                        <td data-etiqueta="Acciones">
+
+                            @if (registro.destinatario; as destinatario) {
+
+                            <div class="consultas-superadmin__acciones-destinatario">
+
+                                <button type="button" class="panel__boton" [disabled]="cargando()"
+                                    (click)="abrirGestionDestinatario(registro, 'ver')">
+
+                                    Ver todo
+
+                                </button>
+
+                                <button type="button" class="panel__boton"
+                                    [disabled]="!destinatario.editable || cargando()"
+                                    (click)="abrirGestionDestinatario(registro, 'editar')">
+
+                                    Editar
+
+                                </button>
+
+                                <button type="button" class="panel__boton"
+                                    [disabled]="!destinatario.editable || cargando()"
+                                    (click)="abrirGestionDestinatario(registro, 'eliminar')">
+
+                                    Eliminar
+
+                                </button>
+
+                                @if (!destinatario.editable) {
+
+                                <small>
+                                    Modificación no permitida por el estado de la cuenta o de la activación.
+                                </small>
+
+                                }
+
+                            </div>
+
+                            }
 
                         </td>
 
@@ -237,12 +508,9 @@
         <!-- PAGINACIÓN DE LOS REGISTROS -->
         @if (total() > 0) {
 
-        <nav class="consultas-superadmin__paginacion"
-            aria-label="Paginación de registros">
+        <nav class="consultas-superadmin__paginacion" aria-label="Paginación de registros">
 
-            <button type="button"
-                class="panel__boton"
-                (click)="cargarRegistros(pagina() - 1)"
+            <button type="button" class="panel__boton" (click)="cargarRegistros(pagina() - 1)"
                 [disabled]="cargando() || pagina() <= 1">
 
                 Anterior
@@ -253,9 +521,7 @@
                 Página {{ pagina() }} de {{ totalPaginas() }}
             </span>
 
-            <button type="button"
-                class="panel__boton"
-                (click)="cargarRegistros(pagina() + 1)"
+            <button type="button" class="panel__boton" (click)="cargarRegistros(pagina() + 1)"
                 [disabled]="cargando() || pagina() >= totalPaginas()">
 
                 Siguiente
@@ -270,6 +536,28 @@
 
     }
 
+    }
+
+    <!-- RESULTADO DE LA GESTIÓN DE DESTINATARIOS -->
+    @if (mensajeGestionDestinatario()) {
+
+    <p class="panel-pagina__mensaje" role="status">
+
+        {{ mensajeGestionDestinatario() }}
+
+    </p>
+
+    }
+
+    @if (errorGestionDestinatario()) {
+
+    <p class="panel__aviso-error" role="alert">
+
+        {{ errorGestionDestinatario() }}
+
+    </p>
+
+    }
 
     <!-- MENSAJES DE ERROR -->
     @if (error()) {

@@ -736,7 +736,8 @@ export const Contactos_destinatariosScalarFieldEnum = {
   nombre: 'nombre',
   correo: 'correo',
   fecha_creacion: 'fecha_creacion',
-  fecha_actualizacion: 'fecha_actualizacion'
+  fecha_actualizacion: 'fecha_actualizacion',
+  version: 'version'
 } as const
 
 export type Contactos_destinatariosScalarFieldEnum = (typeof Contactos_destinatariosScalarFieldEnum)[keyof typeof Contactos_destinatariosScalarFieldEnum]

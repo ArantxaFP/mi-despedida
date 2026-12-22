@@ -3,6 +3,16 @@
 
 .consultas-superadmin {
 
+    // Descripción de la finalidad de cada tabla
+    &__descripcion {
+        color: color-mix(in srgb,
+                var(--color-coral) 50%,
+                var(--color-principal));
+
+        font-weight: 600;
+        margin-block: var(--espacio-md);
+    }
+
     &__seleccion,
     &__buscador {
         display: flex;
@@ -62,6 +72,66 @@
         gap: var(--espacio-md);
 
         margin-top: var(--espacio-md);
+    }
+
+    // Etiquetas informativas de los estados de las consultas
+    &__estado {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        justify-self: start;
+
+        width: fit-content;
+        max-width: 100%;
+
+        padding: var(--espacio-sm) var(--espacio-md);
+
+        border: 1px solid var(--color-boton-borde);
+        border-radius: 2rem;
+
+        background: var(--color-superficie);
+        color: var(--color-principal);
+
+        font-size: var(--texto-pequeno);
+        font-weight: 600;
+
+        white-space: normal;
+
+        &--aceptada {
+            background: color-mix(in srgb,
+                    var(--color-secundario) 16%,
+                    var(--color-superficie));
+
+            border-color: color-mix(in srgb,
+                    var(--color-secundario) 48%,
+                    var(--color-superficie));
+        }
+
+        &--pendiente {
+            background: var(--color-fondo);
+        }
+
+        &--cerrada {
+            background: var(--color-error-fondo);
+            border-color: var(--color-coral);
+        }
+    }
+
+
+
+
+    // Mostrar el texto de la fecha relevante encima de su valor
+    &__fecha-relevante {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--espacio-sm);
+
+        min-width: 0;
+
+        small {
+            font-weight: 600;
+        }
     }
 
 
@@ -342,8 +412,10 @@
             background: var(--color-fondo);
         }
 
-        // Ajustar el ancho de lista resumida de destinatarios
-        &--destinatarios {
+        // Ajustar el ancho de los listados resumidos de destinatarios y asignaciones
+        &--destinatarios,
+        &--asignaciones,
+        &--lanzadores {
 
             th,
             td {

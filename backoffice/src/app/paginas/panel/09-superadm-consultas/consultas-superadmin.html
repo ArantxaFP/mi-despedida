@@ -7,11 +7,13 @@
             {{ tabla()?.titulo ?? 'Consulta de tablas' }}
         </h1>
 
+        @if (!tabla()) {
+
         <p>
-            {{ tabla()?.descripcion ??
-            'Selecciona la tabla que deseas consultar.' }}
+            Selecciona la tabla que deseas consultar.
         </p>
 
+        }
     </header>
 
 
@@ -27,8 +29,8 @@
             </label>
 
             <select id="seleccionar-tabla-superadmin" [value]="tabla()?.id ?? ''"
-                (change)="seleccionarTabla(selectorTabla.value)"
-                [disabled]="gestionDestinatario() !== null || guardandoDestinatario()" #selectorTabla>
+                (change)="seleccionarTabla(selectorTabla.value)" [disabled]="gestionDestinatario() !== null 
+                || asignacionSeleccionada() !== null || guardandoDestinatario()" #selectorTabla>
 
                 <option value="" disabled>
                     Selecciona una tabla
@@ -51,7 +53,63 @@
 
     @if (tabla(); as configuracion) {
 
-    @if (gestionDestinatario(); as gestion) {
+    @if (asignacionSeleccionada(); as asignacion) {
+
+    <!-- FICHA COMPLETA DE LA ASIGNACIÓN -->
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-ver-asignacion-superadmin">
+
+        <h2 id="titulo-ver-asignacion-superadmin">
+            Ficha completa de la asignación
+        </h2>
+
+        <dl class="consultas-superadmin__ficha-destinatario">
+
+            @for (columna of configuracion.columnas; track columna.campo) {
+
+            <div>
+
+                <dt>{{ columna.titulo }}</dt>
+
+                <dd>
+
+                    @if (
+                    esColumnaEstado(columna) &&
+                    asignacion.valores[columna.campo] !== '—'
+                    ) {
+                
+                    <span [class]="claseEstado(asignacion.valores[columna.campo])">
+                
+                        {{ textoEstado(asignacion.valores[columna.campo]) }}
+                
+                    </span>
+                
+                    } @else {
+                
+                    {{ asignacion.valores[columna.campo] }}
+                
+                    }
+                
+                </dd>
+
+            </div>
+
+            }
+
+        </dl>
+
+        <div class="consultas-superadmin__acciones-destinatario">
+
+            <button type="button" class="panel__boton" (click)="cerrarFichaAsignacion()">
+
+                Volver al listado
+
+            </button>
+
+        </div>
+
+    </section>
+
+    } @else if (gestionDestinatario(); as gestion) {
 
     @if (gestion.operacion === 'ver') {
 
@@ -75,7 +133,26 @@
 
                 <dt>{{ columna.titulo }}</dt>
 
-                <dd>{{ gestion.valores[columna.campo] }}</dd>
+                <dd>
+
+                    @if (
+                    esColumnaEstado(columna) &&
+                    gestion.valores[columna.campo] !== '—'
+                    ) {
+
+                    <span [class]="claseEstado(gestion.valores[columna.campo])">
+
+                        {{ textoEstado(gestion.valores[columna.campo]) }}
+
+                    </span>
+
+                    } @else {
+
+                    {{ gestion.valores[columna.campo] }}
+
+                    }
+
+                </dd>
 
             </div>
 
@@ -280,6 +357,10 @@
             Tabla: {{ configuracion.id }}
         </p>
 
+        <p class="consultas-superadmin__descripcion">
+            {{ configuracion.descripcion }}
+        </p>
+
         <p class="panel-pagina__texto-secundario">
 
             @if (configuracion.id === 'contactos_destinatarios') {
@@ -335,6 +416,37 @@
             </button>
 
         </div>
+
+        @if (filtroLanzadorId()) {
+
+            <div class="consultas-superadmin__filtro">
+            
+                <p>
+                    <strong>Asignaciones del lanzador:</strong>
+            
+                    @if (registros()[0]; as primerRegistro) {
+            
+                    {{ primerRegistro.valores['lanzador_correo'] }}
+            
+                    } @else {
+            
+                    Lanzador seleccionado
+            
+                    }
+            
+                </p>
+            
+                <button type="button" class="panel__boton"
+                    (click)="quitarFiltroLanzador()"
+                    [disabled]="cargando()">
+            
+                    Ver todas las asignaciones
+            
+                </button>
+            
+            </div>
+            
+            }
 
 
         <!-- INFORMACIÓN SOBRE EL FILTRO APLICADO -->
@@ -393,8 +505,10 @@
             [attr.aria-label]="configuracion.titulo" tabindex="0">
 
             <table class="tabla-consulta-superadmin"
-                [class.tabla-consulta-superadmin--destinatarios]="configuracion.id === 'contactos_destinatarios'">
-
+                [class.tabla-consulta-superadmin--destinatarios]="configuracion.id === 'contactos_destinatarios'"
+                [class.tabla-consulta-superadmin--asignaciones]="configuracion.id === 'asignaciones_lanzadores'"
+                [class.tabla-consulta-superadmin--lanzadores]="configuracion.id === 'lanzadores'"
+                >
                 <thead>
 
                     <tr>
@@ -407,7 +521,11 @@
 
                         }
 
-                        @if (configuracion.id === 'contactos_destinatarios') {
+                        @if (
+                            configuracion.id === 'contactos_destinatarios' ||
+                            configuracion.id === 'asignaciones_lanzadores' ||
+                            configuracion.id === 'lanzadores'
+                            ) {
 
                         <th scope="col">
                             Acciones
@@ -428,17 +546,76 @@
 
                         @for (columna of columnasListado(configuracion); track columna.campo) {
 
-                        <td [attr.data-etiqueta]="columna.titulo">
+                            <td [attr.data-etiqueta]="columna.titulo">
 
-                            <span>
-                                {{ registro.valores[columna.campo] }}
-                            </span>
+                                @if (
+                                esColumnaEstado(columna) &&
+                                registro.valores[columna.campo] !== '—'
+                                ) {
+                            
+                                <span [class]="claseEstado(registro.valores[columna.campo])">
+                            
+                                    {{ textoEstado(registro.valores[columna.campo]) }}
+                            
+                                </span>
+                            
+                                } @else if (
+                                configuracion.id === 'asignaciones_lanzadores' &&
+                                columna.campo === 'fecha_relevante'
+                                ) {
+                            
+                                @if (fechaRelevanteAsignacion(registro); as fecha) {
+                            
+                                <div class="consultas-superadmin__fecha-relevante">
+                            
+                                    <small>{{ fecha.etiqueta }}</small>
+                            
+                                    <span>{{ fecha.fecha }}</span>
+                            
+                                </div>
+                            
+                                }
+                            
+                                } @else {
+                            
+                                <span>
+                                    {{ registro.valores[columna.campo] }}
+                                </span>
+                            
+                                }
+                            
+                            </td>
+                            
+                        }
+
+                        @if (configuracion.id === 'lanzadores') {
+
+                            <td data-etiqueta="Acciones">
+                            
+                                <button type="button" class="panel__boton"
+                                    [disabled]="cargando()"
+                                    (click)="verAsignacionesLanzador(registro)">
+                            
+                                    Ver asignaciones
+                            
+                                </button>
+                            
+                            </td>
+                            
+                            } @else if (configuracion.id === 'asignaciones_lanzadores') {
+
+                        <td data-etiqueta="Acciones">
+
+                            <button type="button" class="panel__boton" [disabled]="cargando()"
+                                (click)="abrirFichaAsignacion(registro)">
+
+                                Ver todo
+
+                            </button>
 
                         </td>
 
-                        }
-
-                        @if (configuracion.id === 'contactos_destinatarios') {
+                        } @else if (configuracion.id === 'contactos_destinatarios') {
 
                         <td data-etiqueta="Acciones">
 

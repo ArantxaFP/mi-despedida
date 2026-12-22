@@ -57,24 +57,34 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Contactos lanzadores',
 
         descripcion:
-            'Consulta las identidades de los contactos lanzadores registrados en la plataforma.',
+            'Consulta las personas registradas como contactos lanzadores, su vinculación con cuentas de administrador y el número de asignaciones que tienen registradas. Desde esta tabla puedes acceder a todas las asignaciones de cada lanzador.',
 
         ayudaBusqueda:
-            'Identificador, nombre, correo o identificador de usuario',
+            'Nombre o correo electrónico del lanzador',
 
         columnas: [
 
-            columna('id', 'Identificador'),
+            columna('correo', 'Correo electrónico'),
 
             columna('nombre', 'Nombre'),
 
-            columna('correo', 'Correo electrónico'),
+            columna(
+                'tieneCuentaAdministrador',
+                'Cuenta de administrador vinculada',
+                'booleano'
+            ),
 
-            columna('usuario_id', 'Usuario vinculado'),
+            columna(
+                'totalAsignaciones',
+                'Total de asignaciones',
+                'numero'
+            ),
 
-            columna('created_at', 'Fecha de creación', 'fecha'),
-
-            columna('updated_at', 'Última modificación', 'fecha')
+            columna(
+                'asignacionesAceptadas',
+                'Asignaciones aceptadas',
+                'numero'
+            )
         ]
     },
 
@@ -88,32 +98,42 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Asignaciones de lanzadores',
 
         descripcion:
-            'Consulta las relaciones entre administradores y contactos lanzadores y el estado de cada asignación.',
+            'Consulta las relaciones entre los administradores y sus contactos lanzadores, el estado de cada asignación y las fechas relevantes de las invitaciones o autorizaciones. Un mismo lanzador puede tener asignaciones con diferentes administradores.',
 
         ayudaBusqueda:
-            'Identificador, administrador, lanzador, nombre, correo o estado',
+            'Nombre o correo del administrador, nombre o correo del lanzador o estado',
+
+        camposOcultosListado: [
+            'fecha_invitacion',
+            'fecha_caducidad',
+            'fecha_aceptacion',
+            'fecha_revocacion',
+            'fecha_cambio_estado',
+            'created_at',
+            'updated_at'
+        ],
 
         columnas: [
 
-            columna('id', 'Identificador'),
+            columna('administrador_correo', 'Correo del administrador'),
 
-            columna('administrador_id', 'Administrador'),
-
-            columna('lanzador_id', 'Lanzador'),
-
-            columna('lanzador_nombre', 'Nombre del lanzador'),
+            columna('administrador_nombre', 'Nombre del administrador'),
 
             columna('lanzador_correo', 'Correo del lanzador'),
+
+            columna('lanzador_nombre', 'Nombre del lanzador'),
 
             columna('estado', 'Estado'),
 
             columna('fecha_invitacion', 'Fecha de invitación', 'fecha'),
 
-            columna('fecha_caducidad', 'Fecha de caducidad', 'fecha'),
+            columna('fecha_caducidad', 'Caducidad original de la invitación', 'fecha'),
 
             columna('fecha_aceptacion', 'Fecha de aceptación', 'fecha'),
 
             columna('fecha_revocacion', 'Fecha de revocación', 'fecha'),
+
+            columna('fecha_cambio_estado', 'Fecha del cambio de estado', 'fecha'),
 
             columna('created_at', 'Fecha de creación', 'fecha'),
 

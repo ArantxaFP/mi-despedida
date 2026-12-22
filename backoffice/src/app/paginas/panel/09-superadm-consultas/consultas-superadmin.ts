@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { Subscription } from 'rxjs';
+import { auditTime, combineLatest, type Subscription } from 'rxjs';
 import { Autenticacion } from '../../../servicios/autenticacion';
 import { configuracionBackend } from '../../../configuracion/backend';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -74,6 +74,11 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
         signal<RegistroConsultaSuperadmin[]>([]);
 
 
+
+    // Consultar la ficha completa de una asignación sin permitir modificaciones
+    readonly asignacionSeleccionada =
+        signal<RegistroConsultaSuperadmin | null>(null);
+
     // Estado de las consultas
     readonly cargando = signal(false);
     readonly error = signal('');
@@ -85,6 +90,8 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
     // Datos de la búsqueda y paginación
     readonly filtro = signal('');
     readonly filtroAplicado = signal('');
+
+    readonly filtroLanzadorId = signal<string | null>(null);
 
     readonly pagina = signal(1);
     readonly total = signal(0);
@@ -179,12 +186,25 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
     ngOnInit(): void {
 
         this.suscripcionRuta =
-            this.ruta.paramMap.subscribe(parametros => {
-
-                const identificadorTabla =
-                    parametros.get('tabla');
+        combineLatest([
+            this.ruta.paramMap,
+            this.ruta.queryParamMap
+        ]).pipe(
+            auditTime(0)
+        ).subscribe(([parametros, consulta]) => {
+    
+            const identificadorTabla =
+                parametros.get('tabla');
+    
+            this.filtroLanzadorId.set(
+                identificadorTabla === 'asignaciones_lanzadores'
+                    ? consulta.get('lanzador')
+                    : null
+            );
 
                 this.limpiarGestionDestinatario();
+
+                this.asignacionSeleccionada.set(null);
 
                 this.mensajeGestionDestinatario.set('');
 
@@ -268,22 +288,272 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
         ]);
     }
 
+// Consultar las asignaciones de un contacto lanzador concreto
+verAsignacionesLanzador(
+    registro: RegistroConsultaSuperadmin
+): void {
 
+    if (
+        this.componenteDestruido ||
+        this.cargando() ||
+        this.tabla()?.id !== 'lanzadores'
+    ) {
+
+        return;
+    }
+
+    void this.router.navigate(
+        ['/superadmin/consultas', 'asignaciones_lanzadores'],
+        {
+            queryParams: {
+                lanzador: registro.id
+            }
+        }
+    );
+}
+
+
+// Volver a consultar todas las asignaciones
+quitarFiltroLanzador(): void {
+
+    if (this.cargando() || this.componenteDestruido) {
+
+        return;
+    }
+
+    void this.router.navigate([
+        '/superadmin/consultas',
+        'asignaciones_lanzadores'
+    ]);
+}
 
     // Mostrar solo las columnas importantes designadas para el listado principal
     columnasListado(
         tabla: TablaSuperadmin
     ): readonly ColumnaSuperadmin[] {
 
-        if (!tabla.camposOcultosListado) {
-            return tabla.columnas;
-        }
-
-        return tabla.columnas.filter(
+        const columnas = tabla.columnas.filter(
             columna =>
                 !tabla.camposOcultosListado?.includes(
                     columna.campo
                 )
+        );
+
+        // Mostrar una única fecha relevante en las asignaciones de lanzadores
+        if (tabla.id === 'asignaciones_lanzadores') {
+
+            return [
+                ...columnas,
+                {
+                    campo: 'fecha_relevante',
+                    titulo: 'Fecha relevante',
+                    tipo: 'fecha'
+                }
+            ];
+        }
+
+        return columnas;
+    }
+
+   
+    // Identificar las columnas que representan estados
+    esColumnaEstado(
+        columna: ColumnaSuperadmin
+    ): boolean {
+
+        return [
+            'estado',
+            'estado_envio',
+            'estado_anterior',
+            'estado_nuevo',
+            'estado_final',
+            'estadoCuenta',
+            'estadoActivacion',
+            'estado_previo_detenido'
+        ].includes(columna.campo);
+    }
+
+
+    // Mostrar el nombre del estado con un formato más legible
+    textoEstado(
+        estado: string
+    ): string {
+
+        switch (estado) {
+
+            case 'pendiente_verificacion':
+                return 'Pendiente de verificación';
+
+            case 'pendiente_validacion':
+                return 'Pendiente de validación';
+
+            case 'aceptado_brevo':
+                return 'Aceptado por Brevo';
+
+            case 'periodo_seguridad':
+                return 'Periodo de seguridad';
+        }
+
+        const texto = estado.replace(/_/g, ' ');
+
+        return texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
+
+    // Aplicar una presentación visual diferente según el estado
+    claseEstado(
+        estado: string
+    ): string {
+
+        const clase = 'consultas-superadmin__estado';
+
+        if ([
+            'aceptada',
+            'activa',
+            'entregado',
+            'completada'
+        ].includes(estado)) {
+
+            return `${clase} ${clase}--aceptada`;
+        }
+
+        if ([
+            'pendiente',
+            'pendiente_verificacion',
+            'pendiente_validacion',
+            'pendiente_confirmacion',
+            'periodo_seguridad',
+            'en_procesamiento',
+            'en_proceso',
+            'aceptado_brevo',
+            'reintento_programado',
+            'finalizada',
+            'incierto',
+            'preparado'
+        ].includes(estado)) {
+
+            return `${clase} ${clase}--pendiente`;
+        }
+
+        if ([
+            'caducada',
+            'rechazada',
+            'revocada',
+            'renunciada',
+            'inhabilitada',
+            'suspendida',
+            'baja',
+            'cancelada',
+            'cancelado',
+            'con_incidencias',
+            'finalizada_con_incidencias',
+            'fallido',
+            'fallido_definitivo'
+        ].includes(estado)) {
+
+            return `${clase} ${clase}--cerrada`;
+        }
+
+        return clase;
+    }
+
+
+
+
+    // Determinar la fecha relevante según el estado actual de la asignación
+    fechaRelevanteAsignacion(
+        registro: RegistroConsultaSuperadmin
+    ): { etiqueta: string; fecha: string } {
+
+        const valores = registro.valores;
+
+        switch (valores['estado']) {
+
+            case 'pendiente':
+                return {
+                    etiqueta: 'Caduca el',
+                    fecha: valores['fecha_caducidad'] ?? '—'
+                };
+
+            case 'caducada':
+                return {
+                    etiqueta: 'Caducó el',
+                    fecha: valores['fecha_caducidad'] ?? '—'
+                };
+
+            case 'aceptada':
+                return {
+                    etiqueta: 'Aceptada el',
+                    fecha: valores['fecha_aceptacion'] ?? '—'
+                };
+
+            case 'rechazada':
+                return {
+                    etiqueta: 'Rechazada el',
+                    fecha: valores['fecha_cambio_estado'] ?? '—'
+                };
+
+            case 'revocada':
+                return {
+                    etiqueta: 'Revocada el',
+                    fecha: valores['fecha_revocacion'] &&
+                        valores['fecha_revocacion'] !== '—'
+                        ? valores['fecha_revocacion']
+                        : valores['fecha_cambio_estado'] ?? '—'
+                };
+
+            case 'renunciada':
+                return {
+                    etiqueta: 'Renuncia registrada el',
+                    fecha: valores['fecha_cambio_estado'] ?? '—'
+                };
+
+            case 'inhabilitada':
+                return {
+                    etiqueta: 'Inhabilitada el',
+                    fecha: valores['fecha_cambio_estado'] ?? '—'
+                };
+
+            default:
+                return {
+                    etiqueta: 'Última modificación',
+                    fecha: valores['updated_at'] ?? '—'
+                };
+        }
+    }
+
+
+    // Abrir la ficha de consulta de una asignación
+    abrirFichaAsignacion(
+        registro: RegistroConsultaSuperadmin
+    ): void {
+
+        if (
+            this.componenteDestruido ||
+            this.tabla()?.id !== 'asignaciones_lanzadores' ||
+            this.cargando() ||
+            this.asignacionSeleccionada() !== null
+        ) {
+
+            return;
+        }
+
+        this.asignacionSeleccionada.set({
+            id: registro.id,
+            valores: {
+                ...registro.valores
+            }
+        });
+    }
+
+
+    // Volver al listado y recuperar los registros actualizados
+    cerrarFichaAsignacion(): void {
+
+        this.asignacionSeleccionada.set(null);
+
+        void this.cargarRegistros(
+            this.pagina()
         );
     }
 
@@ -598,6 +868,7 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
             this.componenteDestruido ||
             this.cargando() ||
             this.gestionDestinatario() !== null ||
+            this.asignacionSeleccionada() !== null ||
             this.guardandoDestinatario() ||
             !tablaActual ||
             !Number.isSafeInteger(paginaSolicitada) ||
@@ -671,6 +942,16 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
 
                 pagina: String(paginaSolicitada)
             });
+
+            const lanzadorId = this.filtroLanzadorId();
+
+if (
+    tablaActual.id === 'asignaciones_lanzadores' &&
+    lanzadorId
+) {
+
+    parametros.set('lanzadorId', lanzadorId);
+}
 
 
             if (this.filtroAplicado()) {
@@ -1226,6 +1507,8 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
         this.componenteDestruido = true;
 
         this.limpiarGestionDestinatario();
+
+        this.asignacionSeleccionada.set(null);
 
         this.mensajeGestionDestinatario.set('');
 

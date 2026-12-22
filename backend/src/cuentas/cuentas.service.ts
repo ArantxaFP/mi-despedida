@@ -712,7 +712,8 @@ export class CuentasService {
         autorizacion: string | undefined,
         tabla: string,
         pagina = 1,
-        buscar?: string
+        buscar?: string,
+        lanzadorId?: string
     ) {
         await this.comprobarSuperadministradorActivo(autorizacion);
 
@@ -735,11 +736,26 @@ export class CuentasService {
         const filtroTexto = { contains: texto, mode: 'insensitive' as const };
         const esUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(texto);
 
+        // Limitar el filtro específico a las asignaciones de un lanzador
+        if (
+            lanzadorId !== undefined &&
+            (
+                tabla !== 'asignaciones_lanzadores' ||
+                typeof lanzadorId !== 'string' ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lanzadorId)
+            )
+        ) {
+
+            throw new BadRequestException('El lanzador solicitado no es válido.');
+        }
+
         switch (tabla) {
 
             // Consultar la identidad de los lanzadores independientemente de sus asignaciones
+            // Consultar la identidad de los lanzadores y el número de asignaciones
             case 'lanzadores': {
-                const where = texto ? {
+
+                const where: Prisma.lanzadoresWhereInput = texto ? {
                     OR: [
                         { nombre: filtroTexto },
                         { correo: filtroTexto },
@@ -750,33 +766,115 @@ export class CuentasService {
                     ]
                 } : {};
 
-                return this.paginarConsultaSuperadmin(
+                return this.prisma.$transaction(async tx => this.paginarConsultaSuperadmin(
                     pagina,
-                    () => this.prisma.lanzadores.count({ where }),
-                    (skip, take) => this.prisma.lanzadores.findMany({
-                        where,
-                        skip,
-                        take,
-                        select: {
-                            id: true,
-                            nombre: true,
-                            correo: true,
-                            usuario_id: true,
-                            created_at: true,
-                            updated_at: true
-                        },
-                        orderBy: [{ nombre: 'asc' }, { id: 'asc' }]
-                    })
-                );
+                    () => tx.lanzadores.count({ where }),
+                    async (skip, take) => {
+
+                        const registros = await tx.lanzadores.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                nombre: true,
+                                correo: true,
+
+                                _count: {
+                                    select: {
+                                        asignaciones_lanzadores: true
+                                    }
+                                }
+                            },
+                            orderBy: [
+                                { correo: 'asc' },
+                                { id: 'asc' }
+                            ]
+                        });
+
+                        if (registros.length === 0) {
+
+                            return [];
+                        }
+
+                        // Contabilizar las asignaciones aceptadas de los lanzadores consultados
+                        const aceptadas = await tx.asignaciones_lanzadores.groupBy({
+                            by: ['lanzador_id'],
+                            where: {
+                                lanzador_id: {
+                                    in: registros.map(lanzador => lanzador.id)
+                                },
+                                estado: 'aceptada'
+                            },
+                            _count: {
+                                _all: true
+                            }
+                        });
+
+                        const aceptadasPorLanzador = new Map(
+                            aceptadas.map(registro => [
+                                registro.lanzador_id,
+                                registro._count._all
+                            ])
+                        );
+
+                        return registros.map(({ _count, ...lanzador }) => ({
+
+                            ...lanzador,
+
+                            totalAsignaciones:
+                                _count.asignaciones_lanzadores,
+
+                            asignacionesAceptadas:
+                                aceptadasPorLanzador.get(lanzador.id) ?? 0
+                        }));
+                    }
+                ), {
+                    isolationLevel: 'RepeatableRead'
+                });
             }
 
             // Consultar las relaciones individuales entre administradores y lanzadores
             case 'asignaciones_lanzadores': {
-                const where = texto ? {
+
+                const where: Prisma.asignaciones_lanzadoresWhereInput = texto ? {
                     OR: [
                         { estado: filtroTexto },
                         { lanzadores: { nombre: filtroTexto } },
                         { lanzadores: { correo: filtroTexto } },
+                        {
+                            users: {
+                                is: {
+                                    cuentas: {
+                                        is: {
+                                            OR: [
+                                                { correo: filtroTexto },
+                                                { nombre: filtroTexto },
+                                                { apellidos: filtroTexto },
+                                                {
+                                                    AND: texto.split(/\s+/).map(palabra => ({
+                                                        OR: [
+                                                            {
+                                                                nombre: {
+                                                                    contains: palabra,
+                                                                    mode: 'insensitive' as const
+                                                                }
+                                                            },
+                                                            {
+                                                                apellidos: {
+                                                                    contains: palabra,
+                                                                    mode: 'insensitive' as const
+                                                                }
+                                                            }
+                                                        ]
+                                                    }))
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        },
                         ...(esUuid ? [
                             { id: texto },
                             { administrador_id: texto },
@@ -785,10 +883,17 @@ export class CuentasService {
                     ]
                 } : {};
 
+                // Consultar solo las asignaciones del lanzador seleccionado
+                if (lanzadorId !== undefined) {
+
+                    where.lanzador_id = lanzadorId;
+                }
+
                 return this.paginarConsultaSuperadmin(
                     pagina,
                     () => this.prisma.asignaciones_lanzadores.count({ where }),
                     async (skip, take) => {
+
                         const registros = await this.prisma.asignaciones_lanzadores.findMany({
                             where,
                             skip,
@@ -804,25 +909,88 @@ export class CuentasService {
                                 fecha_revocacion: true,
                                 created_at: true,
                                 updated_at: true,
+
+                                users: {
+                                    select: {
+                                        cuentas: {
+                                            select: {
+                                                nombre: true,
+                                                apellidos: true,
+                                                correo: true
+                                            }
+                                        }
+                                    }
+                                },
+
                                 lanzadores: {
                                     select: {
                                         nombre: true,
                                         correo: true
                                     }
+                                },
+
+                                historial_asignaciones: {
+                                    where: {
+                                        evento: {
+                                            in: [
+                                                'invitacion_rechazada',
+                                                'invitacion_retirada',
+                                                'autorizacion_revocada',
+                                                'autorizacion_renunciada',
+                                                'autorizacion_inhabilitada'
+                                            ]
+                                        }
+                                    },
+                                    select: {
+                                        estado_nuevo: true,
+                                        fecha_evento: true
+                                    },
+                                    orderBy: [
+                                        { fecha_evento: 'desc' },
+                                        { id: 'desc' }
+                                    ],
+                                    take: 1
                                 }
                             },
-                            orderBy: [{ fecha_invitacion: 'desc' }, { id: 'desc' }]
+                            orderBy: [
+                                { fecha_invitacion: 'desc' },
+                                { id: 'desc' }
+                            ]
                         });
 
-                        return registros.map(({ lanzadores, ...asignacion }) => ({
-                            ...asignacion,
-                            lanzador_nombre: lanzadores.nombre,
-                            lanzador_correo: lanzadores.correo
-                        }));
+                        return registros.map(({
+                            users,
+                            lanzadores,
+                            historial_asignaciones,
+                            ...asignacion
+                        }) => {
+
+                            const administrador = users.cuentas;
+
+                            const ultimoCambio = historial_asignaciones[0];
+
+                            return {
+                                ...asignacion,
+
+                                administrador_nombre: administrador
+                                    ? `${administrador.nombre} ${administrador.apellidos ?? ''}`.trim()
+                                    : null,
+
+                                administrador_correo: administrador?.correo ?? null,
+
+                                lanzador_nombre: lanzadores.nombre,
+
+                                lanzador_correo: lanzadores.correo,
+
+                                fecha_cambio_estado:
+                                    ultimoCambio?.estado_nuevo === asignacion.estado
+                                        ? ultimoCambio.fecha_evento
+                                        : null
+                            };
+                        });
                     }
                 );
             }
-
             // Consultar las invitaciones sin devolver los hashes de sus tokens
             case 'invitaciones_lanzadores': {
                 const where = texto ? {

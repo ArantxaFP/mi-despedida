@@ -85,13 +85,15 @@ export class CuentasController {
         @Headers('authorization') autorizacion: string | undefined,
         @Param('tabla') tabla: string,
         @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina: number,
-        @Query('buscar') buscar?: string
+        @Query('buscar') buscar?: string,
+        @Query('lanzadorId') lanzadorId?: string
     ) {
         return this.cuentasService.consultarTablaSuperadministrador(
             autorizacion,
             tabla,
             pagina,
-            buscar
+            buscar,
+            lanzadorId
         );
     }
 

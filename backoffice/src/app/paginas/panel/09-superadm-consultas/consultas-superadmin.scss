@@ -96,6 +96,9 @@
         font-weight: 600;
 
         white-space: normal;
+        overflow-wrap: normal;
+        word-break: normal;
+        text-align: center;
 
         &--aceptada {
             background: color-mix(in srgb,
@@ -350,6 +353,14 @@
 // -------------------------------------------------------------
 @media (min-width: 72rem) {
 
+    .consultas-superadmin {
+
+        &__estado {
+            white-space: nowrap;
+            max-width: none;
+        }
+    }
+
     .tabla-consulta-superadmin {
 
         thead {
@@ -412,19 +423,39 @@
             background: var(--color-fondo);
         }
 
-        // Ajustar el ancho de los listados resumidos de destinatarios y asignaciones
-        &--destinatarios,
-        &--asignaciones,
-        &--lanzadores {
+        // Ajustar el ancho de los listados resumidos
+        &--resumida {
 
             th,
             td {
                 min-width: 0;
-                padding: var(--espacio-sm);
+                padding: var(--espacio-xs) var(--espacio-sm);
+                font-size: var(--texto-secundario);
+            }
+
+            td[data-etiqueta="Correo electrónico"],
+            td[data-etiqueta="Correo del administrador"],
+            td[data-etiqueta="Correo del lanzador"] {
+                min-width: 15rem;
+            }
+
+            td[data-etiqueta="Estado"] {
+                min-width: 8rem;
             }
 
             td[data-etiqueta="Acciones"] {
                 min-width: 7rem;
+
+                .panel__boton {
+                    min-height: 2.5rem;
+                    padding: var(--espacio-xs) var(--espacio-sm);
+                    font-size: var(--texto-pequeno);
+                    white-space: nowrap;
+                }
+            }
+
+            tbody td:last-child {
+                border-bottom: 1px solid var(--color-boton-borde);
             }
         }
     }

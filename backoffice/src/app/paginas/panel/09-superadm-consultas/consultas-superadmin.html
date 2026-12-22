@@ -76,19 +76,19 @@
                     esColumnaEstado(columna) &&
                     asignacion.valores[columna.campo] !== '—'
                     ) {
-                
+
                     <span [class]="claseEstado(asignacion.valores[columna.campo])">
-                
+
                         {{ textoEstado(asignacion.valores[columna.campo]) }}
-                
+
                     </span>
-                
+
                     } @else {
-                
+
                     {{ asignacion.valores[columna.campo] }}
-                
+
                     }
-                
+
                 </dd>
 
             </div>
@@ -419,34 +419,32 @@
 
         @if (filtroLanzadorId()) {
 
-            <div class="consultas-superadmin__filtro">
-            
-                <p>
-                    <strong>Asignaciones del lanzador:</strong>
-            
-                    @if (registros()[0]; as primerRegistro) {
-            
-                    {{ primerRegistro.valores['lanzador_correo'] }}
-            
-                    } @else {
-            
-                    Lanzador seleccionado
-            
-                    }
-            
-                </p>
-            
-                <button type="button" class="panel__boton"
-                    (click)="quitarFiltroLanzador()"
-                    [disabled]="cargando()">
-            
-                    Ver todas las asignaciones
-            
-                </button>
-            
-            </div>
-            
-            }
+        <div class="consultas-superadmin__filtro">
+
+            <p>
+                <strong>Asignaciones del lanzador:</strong>
+
+                @if (registros()[0]; as primerRegistro) {
+
+                {{ primerRegistro.valores['lanzador_correo'] }}
+
+                } @else {
+
+                Lanzador seleccionado
+
+                }
+
+            </p>
+
+            <button type="button" class="panel__boton" (click)="quitarFiltroLanzador()" [disabled]="cargando()">
+
+                Ver todas las asignaciones
+
+            </button>
+
+        </div>
+
+        }
 
 
         <!-- INFORMACIÓN SOBRE EL FILTRO APLICADO -->
@@ -504,11 +502,11 @@
         <div class="panel-pagina__tabla-responsive consultas-superadmin__tabla-contenedor" role="region"
             [attr.aria-label]="configuracion.titulo" tabindex="0">
 
-            <table class="tabla-consulta-superadmin"
-                [class.tabla-consulta-superadmin--destinatarios]="configuracion.id === 'contactos_destinatarios'"
-                [class.tabla-consulta-superadmin--asignaciones]="configuracion.id === 'asignaciones_lanzadores'"
-                [class.tabla-consulta-superadmin--lanzadores]="configuracion.id === 'lanzadores'"
-                >
+            <table class="tabla-consulta-superadmin" [class.tabla-consulta-superadmin--resumida]="
+                    configuracion.id === 'contactos_destinatarios' ||
+                    configuracion.id === 'asignaciones_lanzadores' ||
+                    configuracion.id === 'lanzadores'
+                ">
                 <thead>
 
                     <tr>
@@ -522,10 +520,10 @@
                         }
 
                         @if (
-                            configuracion.id === 'contactos_destinatarios' ||
-                            configuracion.id === 'asignaciones_lanzadores' ||
-                            configuracion.id === 'lanzadores'
-                            ) {
+                        configuracion.id === 'contactos_destinatarios' ||
+                        configuracion.id === 'asignaciones_lanzadores' ||
+                        configuracion.id === 'lanzadores'
+                        ) {
 
                         <th scope="col">
                             Acciones
@@ -546,63 +544,62 @@
 
                         @for (columna of columnasListado(configuracion); track columna.campo) {
 
-                            <td [attr.data-etiqueta]="columna.titulo">
+                        <td [attr.data-etiqueta]="columna.titulo">
 
-                                @if (
-                                esColumnaEstado(columna) &&
-                                registro.valores[columna.campo] !== '—'
-                                ) {
-                            
-                                <span [class]="claseEstado(registro.valores[columna.campo])">
-                            
-                                    {{ textoEstado(registro.valores[columna.campo]) }}
-                            
-                                </span>
-                            
-                                } @else if (
-                                configuracion.id === 'asignaciones_lanzadores' &&
-                                columna.campo === 'fecha_relevante'
-                                ) {
-                            
-                                @if (fechaRelevanteAsignacion(registro); as fecha) {
-                            
-                                <div class="consultas-superadmin__fecha-relevante">
-                            
-                                    <small>{{ fecha.etiqueta }}</small>
-                            
-                                    <span>{{ fecha.fecha }}</span>
-                            
-                                </div>
-                            
-                                }
-                            
-                                } @else {
-                            
-                                <span>
-                                    {{ registro.valores[columna.campo] }}
-                                </span>
-                            
-                                }
-                            
-                            </td>
-                            
+                            @if (
+                            esColumnaEstado(columna) &&
+                            registro.valores[columna.campo] !== '—'
+                            ) {
+
+                            <span [class]="claseEstado(registro.valores[columna.campo])">
+
+                                {{ textoEstado(registro.valores[columna.campo]) }}
+
+                            </span>
+
+                            } @else if (
+                            configuracion.id === 'asignaciones_lanzadores' &&
+                            columna.campo === 'fecha_relevante'
+                            ) {
+
+                            @if (fechaRelevanteAsignacion(registro); as fecha) {
+
+                            <div class="consultas-superadmin__fecha-relevante">
+
+                                <small>{{ fecha.etiqueta }}</small>
+
+                                <span>{{ fecha.fecha }}</span>
+
+                            </div>
+
+                            }
+
+                            } @else {
+
+                            <span>
+                                {{ registro.valores[columna.campo] }}
+                            </span>
+
+                            }
+
+                        </td>
+
                         }
 
                         @if (configuracion.id === 'lanzadores') {
 
-                            <td data-etiqueta="Acciones">
-                            
-                                <button type="button" class="panel__boton"
-                                    [disabled]="cargando()"
-                                    (click)="verAsignacionesLanzador(registro)">
-                            
-                                    Ver asignaciones
-                            
-                                </button>
-                            
-                            </td>
-                            
-                            } @else if (configuracion.id === 'asignaciones_lanzadores') {
+                        <td data-etiqueta="Acciones">
+
+                            <button type="button" class="panel__boton" [disabled]="cargando()"
+                                (click)="verAsignacionesLanzador(registro)">
+
+                                Ver asignaciones
+
+                            </button>
+
+                        </td>
+
+                        } @else if (configuracion.id === 'asignaciones_lanzadores') {
 
                         <td data-etiqueta="Acciones">
 

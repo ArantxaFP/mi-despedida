@@ -57,7 +57,7 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Contactos lanzadores',
 
         descripcion:
-            'Consulta las personas registradas como contactos lanzadores, su vinculación con cuentas de administrador y el número de asignaciones que tienen registradas. Desde esta tabla puedes acceder a todas las asignaciones de cada lanzador.',
+            'Consulta las personas registradas como contactos lanzadores, el número total de asignaciones que tienen registradas y cuántas de ellas han sido aceptadas. Desde esta tabla puedes acceder a todas las asignaciones de cada lanzador.',
 
         ayudaBusqueda:
             'Nombre o correo electrónico del lanzador',
@@ -67,12 +67,6 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
             columna('correo', 'Correo electrónico'),
 
             columna('nombre', 'Nombre'),
-
-            columna(
-                'tieneCuentaAdministrador',
-                'Cuenta de administrador vinculada',
-                'booleano'
-            ),
 
             columna(
                 'totalAsignaciones',

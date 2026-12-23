@@ -107,7 +107,7 @@
                         <th scope="col">Nombre</th>
                         <th scope="col">Correo electrónico</th>
                         <th scope="col">Mensaje personalizado</th>
-                        <th scope="col">Editar mensaje</th>
+                        <th scope="col">Mensaje</th>
                         <th scope="col">Eliminar contacto</th>
                     </tr>
                 </thead>
@@ -123,25 +123,33 @@
                         </td>
 
                         <td>
-                            <span [class.destinatarios__estado--si]="contacto.tieneMensaje"
-                                [class.destinatarios__estado--no]="!contacto.tieneMensaje">
+                            <span class="panel__estado" [class.panel__estado--si]="contacto.tieneMensaje"
+                                [class.panel__estado--no]="!contacto.tieneMensaje">
+
                                 {{ contacto.tieneMensaje ? 'Sí' : 'No' }}
+
                             </span>
                         </td>
 
                         <td>
-                            <button class="destinatarios__accion" type="button" [disabled]="cargando()"
-                                (click)="abrirFicha(contacto)">
+                            <button class="panel__boton panel__boton--compacto destinatarios__accion-mensaje"
+                                [class.panel__boton--secundario]="contacto.tieneMensaje" type="button"
+                                [disabled]="cargando()" (click)="abrirFicha(contacto)">
+
                                 {{ contacto.tieneMensaje
                                 ? 'Editar mensaje'
                                 : 'Redactar mensaje' }}
+
                             </button>
                         </td>
 
                         <td>
-                            <button class="destinatarios__accion destinatarios__accion--peligro" type="button"
-                                [disabled]="guardando()" (click)="solicitarEliminarContacto(contacto)">
+                            <button
+                                class="panel__boton panel__boton--compacto panel__boton--peligro destinatarios__accion-eliminar"
+                                type="button" [disabled]="guardando()" (click)="solicitarEliminarContacto(contacto)">
+
                                 Eliminar
+
                             </button>
                         </td>
                     </tr>
@@ -165,23 +173,35 @@
 
                 <p>
                     Mensaje personalizado:
-                    <strong>
+
+                    <span class="panel__estado" [class.panel__estado--si]="contacto.tieneMensaje"
+                        [class.panel__estado--no]="!contacto.tieneMensaje">
+
                         {{ contacto.tieneMensaje ? 'Sí' : 'No' }}
-                    </strong>
+
+                    </span>
                 </p>
 
                 <div class="destinatarios__acciones">
-                    <button class="panel__boton" type="button" [disabled]="cargando()" (click)="abrirFicha(contacto)">
+
+                    <button class="panel__boton" [class.panel__boton--secundario]="contacto.tieneMensaje" type="button"
+                        [disabled]="cargando()" (click)="abrirFicha(contacto)">
+
                         {{ contacto.tieneMensaje
                         ? 'Editar mensaje'
                         : 'Redactar mensaje' }}
+
                     </button>
 
-                    <button class="panel__boton" type="button" [disabled]="guardando()"
+                    <button class="panel__boton panel__boton--peligro" type="button" [disabled]="guardando()"
                         (click)="solicitarEliminarContacto(contacto)">
+
                         Eliminar contacto
+
                     </button>
+
                 </div>
+
             </article>
 
             }
@@ -209,7 +229,7 @@
         </div>
 
         <div class="destinatarios__acciones">
-            <button class="panel__boton destinatarios__boton--peligro" type="button" [disabled]="guardando()"
+            <button class="panel__boton panel__boton--peligro" type="button" [disabled]="guardando()"
                 (click)="eliminarContacto()">
                 {{ guardando()
                 ? 'Eliminando...'
@@ -317,7 +337,7 @@
                 </button>
 
                 @if (contactoSeleccionado()?.tieneMensaje) {
-                <button class="panel__boton" type="button" [disabled]="guardando()"
+                <button class="panel__boton panel__boton--peligro" type="button" [disabled]="guardando()"
                     (click)="confirmarEliminarMensaje.set(true)">
                     Eliminar mensaje
                 </button>
@@ -333,7 +353,7 @@
         </div>
 
         <div class="destinatarios__acciones">
-            <button class="panel__boton destinatarios__boton--peligro" type="button" [disabled]="guardando()"
+            <button class="panel__boton panel__boton--peligro" type="button" [disabled]="guardando()"
                 (click)="eliminarMensaje()">
                 Confirmar eliminación del mensaje
             </button>

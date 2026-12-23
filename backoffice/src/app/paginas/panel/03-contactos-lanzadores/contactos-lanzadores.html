@@ -190,9 +190,13 @@
                         </td>
 
                         <td>
-                            <span class="lanzadores__estado"
-                                [class.lanzadores__estado--aceptada]="lanzador.estado === 'aceptada' && lanzador.habilitada"
-                                [class.lanzadores__estado--pendiente]="lanzador.estado === 'pendiente'">
+                            <span class="panel__estado"
+                                [class.panel__estado--aceptada]="lanzador.estado === 'aceptada' && lanzador.habilitada"
+                                [class.panel__estado--pendiente]="lanzador.estado === 'pendiente'"
+                                [class.panel__estado--cerrada]="
+                                    ['revocada', 'rechazada', 'caducada', 'renunciada', 'inhabilitada'].includes(lanzador.estado) ||
+                                    (lanzador.estado === 'aceptada' && !lanzador.habilitada)
+                                ">
 
                                 {{ nombreEstado(lanzador.estado) }}
 
@@ -210,35 +214,47 @@
                                 @if (lanzador.estado === 'pendiente' ||
                                 lanzador.estado === 'caducada') {
 
-                                <button type="button" [disabled]="modificandoAsignacion()"
-                                    (click)="reenviarInvitacion(lanzador)">
+                                <button class="panel__boton panel__boton--compacto" type="button"
+                                    [disabled]="modificandoAsignacion()" (click)="reenviarInvitacion(lanzador)">
+
                                     {{ modificandoAsignacion() ? 'Procesando...' : 'Reenviar' }}
+
                                 </button>
 
                                 }
 
                                 @if (lanzador.estado === 'pendiente') {
 
-                                <button type="button" [disabled]="modificandoAsignacion()"
-                                    (click)="retirarInvitacion(lanzador)">
+                                <button class="panel__boton panel__boton--compacto panel__boton--peligro" type="button"
+                                    [disabled]="modificandoAsignacion()" (click)="retirarInvitacion(lanzador)">
+
                                     Retirar
+
                                 </button>
+
                                 }
 
                                 @if (lanzador.estado === 'aceptada') {
 
-                                <button type="button" [disabled]="modificandoAsignacion()"
-                                    (click)="abrirRevocacion(lanzador)">
+                                <button class="panel__boton panel__boton--compacto panel__boton--peligro" type="button"
+                                    [disabled]="modificandoAsignacion()" (click)="abrirRevocacion(lanzador)">
+
                                     Revocar
+
                                 </button>
 
                                 }
 
-                                <button type="button" disabled>
+                                <button class="panel__boton panel__boton--compacto panel__boton--peligro" type="button"
+                                    disabled>
+
                                     Eliminar lanzador
+
                                 </button>
 
                             </div>
+
+
                         </td>
                     </tr>
 
@@ -264,13 +280,23 @@
 
                 <p>
                     Estado:
-                    <strong>
+
+                    <span class="panel__estado"
+                        [class.panel__estado--aceptada]="lanzador.estado === 'aceptada' && lanzador.habilitada"
+                        [class.panel__estado--pendiente]="lanzador.estado === 'pendiente'"
+                        [class.panel__estado--cerrada]="
+                            ['revocada', 'rechazada', 'caducada', 'renunciada', 'inhabilitada'].includes(lanzador.estado) ||
+                            (lanzador.estado === 'aceptada' && !lanzador.habilitada)
+                        ">
+
                         {{ nombreEstado(lanzador.estado) }}
+
                         @if (lanzador.estado === 'aceptada' &&
                         !lanzador.habilitada) {
                         · No habilitada
                         }
-                    </strong>
+
+                    </span>
                 </p>
 
                 <div class="lanzadores__acciones-fila">
@@ -278,30 +304,41 @@
                     @if (lanzador.estado === 'pendiente' ||
                     lanzador.estado === 'caducada') {
 
-                    <button type="button" [disabled]="modificandoAsignacion()" (click)="reenviarInvitacion(lanzador)">
+                    <button class="panel__boton" type="button" [disabled]="modificandoAsignacion()"
+                        (click)="reenviarInvitacion(lanzador)">
+
                         Reenviar invitación
+
                     </button>
 
                     }
 
                     @if (lanzador.estado === 'pendiente') {
 
-                    <button type="button" [disabled]="modificandoAsignacion()" (click)="retirarInvitacion(lanzador)">
+                    <button class="panel__boton panel__boton--peligro" type="button"
+                        [disabled]="modificandoAsignacion()" (click)="retirarInvitacion(lanzador)">
+
                         Retirar invitación
+
                     </button>
 
                     }
 
                     @if (lanzador.estado === 'aceptada') {
 
-                    <button type="button" [disabled]="modificandoAsignacion()" (click)="abrirRevocacion(lanzador)">
+                    <button class="panel__boton panel__boton--peligro" type="button"
+                        [disabled]="modificandoAsignacion()" (click)="abrirRevocacion(lanzador)">
+
                         Revocar autorización
+
                     </button>
 
                     }
 
-                    <button type="button" disabled>
+                    <button class="panel__boton panel__boton--peligro" type="button" disabled>
+
                         Eliminar lanzador
+
                     </button>
 
                 </div>
@@ -468,8 +505,8 @@
         </p>
 
 
-        <button class="lanzadores__boton lanzadores__boton--peligro" type="button" [disabled]="modificandoAsignacion()"
-            (click)="confirmarRevocacion()">
+        <button class="panel__boton panel__boton--peligro lanzadores__boton" type="button"
+            [disabled]="modificandoAsignacion()" (click)="confirmarRevocacion()">
 
             {{ modificandoAsignacion()
             ? 'Revocando...'

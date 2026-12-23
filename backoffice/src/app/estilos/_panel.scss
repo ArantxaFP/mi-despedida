@@ -52,6 +52,61 @@
         background: var(--color-superficie);
     }
 
+    // Etiquetas informativas de los estados del panel
+    &__estado {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: fit-content;
+        max-width: 100%;
+
+        padding: var(--espacio-sm) var(--espacio-md);
+
+        border: 1px solid var(--color-boton-borde);
+        border-radius: 2rem;
+
+        background: var(--color-superficie);
+        color: var(--color-principal);
+
+        font-size: var(--texto-pequeno);
+        font-weight: 600;
+        line-height: 1.5;
+
+        white-space: normal;
+        overflow-wrap: normal;
+        word-break: normal;
+        text-align: center;
+
+        &--aceptada,
+        &--si {
+            background: var(--color-fondo);
+            border-color: var(--color-boton-borde);
+        }
+
+        &--pendiente {
+            background: color-mix(in srgb,
+                    var(--color-secundario) 15%,
+                    var(--color-superficie));
+
+            border-color: var(--color-secundario);
+        }
+
+        &--cerrada,
+        &--no {
+            background: var(--color-error-fondo);
+            border-color: var(--color-coral);
+        }
+
+        // Mantener el mismo tamaño para las etiquetas Sí y No de los mensajes destinatarios
+        &--si,
+        &--no {
+            width: 4.5rem;
+            height: 3rem;
+            padding: var(--espacio-xs);
+        }
+    }
+
     // Botones globales del panel
     &__boton {
         display: inline-flex;
@@ -86,6 +141,45 @@
             opacity: 0.6;
             cursor: not-allowed;
         }
+
+        // Botones compactos para las acciones de las tablas
+        &--compacto {
+            min-height: 2.75rem;
+            padding: var(--espacio-xs) var(--espacio-sm);
+
+            font-size: var(--texto-pequeno);
+            white-space: normal;
+            overflow-wrap: normal;
+        }
+
+        // Acciones de edición de información existente
+        &--secundario {
+            background: color-mix(in srgb,
+                    var(--color-secundario) 15%,
+                    var(--color-superficie));
+
+            border-color: var(--color-secundario);
+            color: var(--color-principal);
+
+            &:hover:not(:disabled) {
+                background: color-mix(in srgb,
+                        var(--color-secundario) 30%,
+                        var(--color-superficie));
+            }
+        }
+
+        // Acciones de eliminación, retirada o revocación
+        &--peligro {
+            background: var(--color-error-fondo);
+            border-color: var(--color-coral);
+            color: var(--color-error);
+
+            &:hover:not(:disabled) {
+                background: var(--color-coral);
+                color: var(--color-principal);
+            }
+        }
+
     }
 
     input,
@@ -157,6 +251,7 @@
 
     // Títulos de las tarjetas
     &__bloque {
+
         h2,
         h3 {
             margin: 0;

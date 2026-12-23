@@ -49,39 +49,16 @@
         overflow-wrap: anywhere;
     }
 
-    &__estado {
-        &--si {
-            color: var(--color-principal);
-            font-weight: 600;
-        }
-
-        &--no {
-            color: var(--color-secundario);
-        }
+    // Mantener el mismo ancho para redactar y editar mensajes
+    &__accion-mensaje {
+        width: 10rem;
+        max-width: 100%;
     }
 
-    // Acciones de la tabla: discretas para que las cinco columnas puedan convivir
-    &__accion {
-        border: 0;
-        background: transparent;
-        color: var(--color-principal);
-        font: inherit;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        cursor: pointer;
-
-        &:hover:not(:disabled) {
-            color: var(--color-secundario);
-        }
-
-        &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        &--peligro {
-            color: var(--color-error);
-        }
+    // Mantener un ancho uniforme para eliminar contactos
+    &__accion-eliminar {
+        width: 7rem;
+        max-width: 100%;
     }
 
     // MOBILE: ficha vertical de cada contacto

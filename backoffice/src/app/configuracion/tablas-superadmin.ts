@@ -39,6 +39,19 @@ function columna(
 }
 
 
+// Columnas identificativas comunes a las consultas de asignaciones
+const columnasIdentidadAsignacion = [
+
+    columna('administrador_correo', 'Correo del administrador'),
+
+    columna('administrador_nombre', 'Nombre del administrador'),
+
+    columna('lanzador_correo', 'Correo del lanzador'),
+
+    columna('lanzador_nombre', 'Nombre del lanzador')
+];
+
+
 // -------------------------------------------------------------
 // Tablas autorizadas para consulta desde superadministración
 // -------------------------------------------------------------
@@ -109,13 +122,7 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
 
         columnas: [
 
-            columna('administrador_correo', 'Correo del administrador'),
-
-            columna('administrador_nombre', 'Nombre del administrador'),
-
-            columna('lanzador_correo', 'Correo del lanzador'),
-
-            columna('lanzador_nombre', 'Nombre del lanzador'),
+            ...columnasIdentidadAsignacion,
 
             columna('estado', 'Estado'),
 
@@ -145,16 +152,24 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Invitaciones de lanzadores',
 
         descripcion:
-            'Consulta las invitaciones registradas sin acceder a sus credenciales de seguridad.',
+            'Consulta las invitaciones enviadas a los contactos lanzadores, identifica al administrador que las ha solicitado y comprueba su vigencia, utilización y estado de envío sin acceder a sus credenciales de seguridad.',
 
         ayudaBusqueda:
-            'Identificador, asignación o estado de envío',
+            'Nombre o correo del administrador, nombre o correo del lanzador o estado de envío',
+
+        camposOcultosListado: [
+            'fecha_creacion',
+            'fecha_caducidad',
+            'fecha_utilizacion',
+            'fecha_invalidacion',
+            'intentos_verificacion'
+        ],
 
         columnas: [
 
-            columna('id', 'Identificador'),
+            ...columnasIdentidadAsignacion,
 
-            columna('asignacion_id', 'Asignación'),
+            columna('estado', 'Estado'),
 
             columna('estado_envio', 'Estado de envío'),
 
@@ -180,26 +195,35 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Verificaciones de invitaciones',
 
         descripcion:
-            'Consulta los procesos de verificación de las invitaciones sin acceder a los códigos ni a las credenciales.',
+            'Consulta los procesos de verificación del correo de los contactos lanzadores, sus resultados, los intentos fallidos y la utilización o caducidad de las credenciales sin acceder a los códigos de seguridad.',
 
         ayudaBusqueda:
-            'Identificador de verificación o de invitación',
+            'Nombre o correo del administrador o del lanzador',
+
+        camposOcultosListado: [
+            'fecha_creacion',
+            'fecha_caducidad',
+            'fecha_verificacion',
+            'fecha_caducidad_credencial',
+            'fecha_utilizacion',
+            'fecha_invalidacion'
+        ],
 
         columnas: [
 
-            columna('id', 'Identificador'),
+            ...columnasIdentidadAsignacion,
 
-            columna('invitacion_id', 'Invitación'),
+            columna('estado', 'Estado de verificación'),
 
             columna('intentos_fallidos', 'Intentos fallidos', 'numero'),
 
             columna('fecha_creacion', 'Fecha de creación', 'fecha'),
 
-            columna('fecha_caducidad', 'Fecha de caducidad', 'fecha'),
+            columna('fecha_caducidad', 'Fecha de caducidad del código', 'fecha'),
 
             columna('fecha_verificacion', 'Fecha de verificación', 'fecha'),
 
-            columna('fecha_caducidad_credencial', 'Caducidad de credencial', 'fecha'),
+            columna('fecha_caducidad_credencial', 'Caducidad de la credencial', 'fecha'),
 
             columna('fecha_utilizacion', 'Fecha de utilización', 'fecha'),
 
@@ -217,28 +241,35 @@ export const TABLAS_SUPERADMIN: readonly TablaSuperadmin[] = [
         titulo: 'Historial de asignaciones',
 
         descripcion:
-            'Consulta las operaciones y los cambios de estado registrados sobre las asignaciones de lanzadores.',
+            'Consulta la evolución de las relaciones entre administradores y contactos lanzadores, los cambios de estado y las operaciones registradas sobre sus asignaciones.',
 
         ayudaBusqueda:
-            'Identificador, asignación, actor, evento o estado',
+            'Nombre o correo del administrador, del lanzador o del actor, estado o descripción',
+
+        camposOcultosListado: [
+            'actor_nombre',
+            'actor_correo',
+            'evento',
+            'descripcion'
+        ],
 
         columnas: [
 
-            columna('id', 'Identificador'),
-
-            columna('asignacion_id', 'Asignación'),
-
-            columna('actor_usuario_id', 'Actor'),
-
-            columna('evento', 'Evento'),
+            ...columnasIdentidadAsignacion,
 
             columna('estado_anterior', 'Estado anterior'),
 
             columna('estado_nuevo', 'Estado nuevo'),
 
-            columna('descripcion', 'Descripción'),
+            columna('fecha_evento', 'Fecha del cambio', 'fecha'),
 
-            columna('fecha_evento', 'Fecha del evento', 'fecha')
+            columna('actor_correo', 'Correo del actor'),
+
+            columna('actor_nombre', 'Nombre del actor'),
+
+            columna('evento', 'Evento'),
+
+            columna('descripcion', 'Descripción')
         ]
     },
 

@@ -101,13 +101,9 @@
         text-align: center;
 
         &--aceptada {
-            background: color-mix(in srgb,
-                    var(--color-secundario) 16%,
-                    var(--color-superficie));
-
-            border-color: color-mix(in srgb,
-                    var(--color-secundario) 48%,
-                    var(--color-superficie));
+            background: var(--color-boton-borde);
+            border-color: var(--color-boton-borde);
+            color: var(--color-principal);
         }
 
         &--pendiente {
@@ -409,6 +405,7 @@
         th {
             color: var(--color-principal);
             font-weight: 600;
+            overflow-wrap: normal;
         }
 
         td {
@@ -428,7 +425,7 @@
 
             th,
             td {
-                min-width: 0;
+                min-width: 9rem;
                 padding: var(--espacio-xs) var(--espacio-sm);
                 font-size: var(--texto-secundario);
             }
@@ -457,6 +454,17 @@
             tbody td:last-child {
                 border-bottom: 1px solid var(--color-boton-borde);
             }
+        }
+
+        // Mantener un ancho legible para los datos identificativos y las fechas
+        td[data-etiqueta="Correo del administrador"],
+        td[data-etiqueta="Correo del lanzador"] {
+            min-width: 15rem;
+        }
+
+        td[data-etiqueta="Fecha relevante"] {
+            min-width: 10rem;
+            overflow-wrap: normal;
         }
     }
 

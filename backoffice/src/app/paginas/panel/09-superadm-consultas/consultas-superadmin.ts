@@ -75,8 +75,8 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
 
 
 
-    // Consultar la ficha completa de una asignación sin permitir modificaciones
-    readonly asignacionSeleccionada =
+    // Consultar la ficha completa de un registro sin permitir modificaciones
+    readonly registroSeleccionado =
         signal<RegistroConsultaSuperadmin | null>(null);
 
     // Estado de las consultas
@@ -186,25 +186,25 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
     ngOnInit(): void {
 
         this.suscripcionRuta =
-        combineLatest([
-            this.ruta.paramMap,
-            this.ruta.queryParamMap
-        ]).pipe(
-            auditTime(0)
-        ).subscribe(([parametros, consulta]) => {
-    
-            const identificadorTabla =
-                parametros.get('tabla');
-    
-            this.filtroLanzadorId.set(
-                identificadorTabla === 'asignaciones_lanzadores'
-                    ? consulta.get('lanzador')
-                    : null
-            );
+            combineLatest([
+                this.ruta.paramMap,
+                this.ruta.queryParamMap
+            ]).pipe(
+                auditTime(0)
+            ).subscribe(([parametros, consulta]) => {
+
+                const identificadorTabla =
+                    parametros.get('tabla');
+
+                this.filtroLanzadorId.set(
+                    identificadorTabla === 'asignaciones_lanzadores'
+                        ? consulta.get('lanzador')
+                        : null
+                );
 
                 this.limpiarGestionDestinatario();
 
-                this.asignacionSeleccionada.set(null);
+                this.registroSeleccionado.set(null);
 
                 this.mensajeGestionDestinatario.set('');
 
@@ -288,44 +288,44 @@ export class ConsultasSuperadmin implements OnInit, OnDestroy {
         ]);
     }
 
-// Consultar las asignaciones de un contacto lanzador concreto
-verAsignacionesLanzador(
-    registro: RegistroConsultaSuperadmin
-): void {
+    // Consultar las asignaciones de un contacto lanzador concreto
+    verAsignacionesLanzador(
+        registro: RegistroConsultaSuperadmin
+    ): void {
 
-    if (
-        this.componenteDestruido ||
-        this.cargando() ||
-        this.tabla()?.id !== 'lanzadores'
-    ) {
+        if (
+            this.componenteDestruido ||
+            this.cargando() ||
+            this.tabla()?.id !== 'lanzadores'
+        ) {
 
-        return;
-    }
-
-    void this.router.navigate(
-        ['/superadmin/consultas', 'asignaciones_lanzadores'],
-        {
-            queryParams: {
-                lanzador: registro.id
-            }
+            return;
         }
-    );
-}
 
-
-// Volver a consultar todas las asignaciones
-quitarFiltroLanzador(): void {
-
-    if (this.cargando() || this.componenteDestruido) {
-
-        return;
+        void this.router.navigate(
+            ['/superadmin/consultas', 'asignaciones_lanzadores'],
+            {
+                queryParams: {
+                    lanzador: registro.id
+                }
+            }
+        );
     }
 
-    void this.router.navigate([
-        '/superadmin/consultas',
-        'asignaciones_lanzadores'
-    ]);
-}
+
+    // Volver a consultar todas las asignaciones
+    quitarFiltroLanzador(): void {
+
+        if (this.cargando() || this.componenteDestruido) {
+
+            return;
+        }
+
+        void this.router.navigate([
+            '/superadmin/consultas',
+            'asignaciones_lanzadores'
+        ]);
+    }
 
     // Mostrar solo las columnas importantes designadas para el listado principal
     columnasListado(
@@ -339,8 +339,12 @@ quitarFiltroLanzador(): void {
                 )
         );
 
-        // Mostrar una única fecha relevante en las asignaciones de lanzadores
-        if (tabla.id === 'asignaciones_lanzadores') {
+        // Mostrar una única fecha relevante según el estado del registro
+        if ([
+            'asignaciones_lanzadores',
+            'invitaciones_lanzadores',
+            'verificaciones_invitaciones_lanzadores'
+        ].includes(tabla.id)) {
 
             return [
                 ...columnas,
@@ -355,7 +359,7 @@ quitarFiltroLanzador(): void {
         return columnas;
     }
 
-   
+
     // Identificar las columnas que representan estados
     esColumnaEstado(
         columna: ColumnaSuperadmin
@@ -388,6 +392,7 @@ quitarFiltroLanzador(): void {
                 return 'Pendiente de validación';
 
             case 'aceptado_brevo':
+            case 'aceptado_por_brevo':
                 return 'Aceptado por Brevo';
 
             case 'periodo_seguridad':
@@ -411,7 +416,10 @@ quitarFiltroLanzador(): void {
             'aceptada',
             'activa',
             'entregado',
-            'completada'
+            'entregada',
+            'completada',
+            'verificada',
+            'utilizada'
         ].includes(estado)) {
 
             return `${clase} ${clase}--aceptada`;
@@ -429,7 +437,8 @@ quitarFiltroLanzador(): void {
             'reintento_programado',
             'finalizada',
             'incierto',
-            'preparado'
+            'preparado',
+            'aceptado_por_brevo',
         ].includes(estado)) {
 
             return `${clase} ${clase}--pendiente`;
@@ -448,7 +457,9 @@ quitarFiltroLanzador(): void {
             'con_incidencias',
             'finalizada_con_incidencias',
             'fallido',
-            'fallido_definitivo'
+            'fallido_definitivo',
+            'invalidada',
+            'credencial_caducada',
         ].includes(estado)) {
 
             return `${clase} ${clase}--cerrada`;
@@ -522,23 +533,93 @@ quitarFiltroLanzador(): void {
         }
     }
 
+    // Determinar la fecha relevante según la tabla consultada y el estado del registro
+    fechaRelevanteRegistro(
+        registro: RegistroConsultaSuperadmin
+    ): { etiqueta: string; fecha: string } {
 
-    // Abrir la ficha de consulta de una asignación
-    abrirFichaAsignacion(
+        if (this.tabla()?.id === 'asignaciones_lanzadores') {
+
+            return this.fechaRelevanteAsignacion(registro);
+        }
+
+        const valores = registro.valores;
+
+        switch (valores['estado']) {
+
+            case 'pendiente':
+                return {
+                    etiqueta: 'Caduca el',
+                    fecha: valores['fecha_caducidad'] ?? '—'
+                };
+
+            case 'caducada':
+                return {
+                    etiqueta: 'Caducó el',
+                    fecha: valores['fecha_caducidad'] ?? '—'
+                };
+
+            case 'verificada':
+                return {
+                    etiqueta: 'Verificada el',
+                    fecha: valores['fecha_verificacion'] ?? '—'
+                };
+
+            case 'utilizada':
+                return {
+                    etiqueta: 'Utilizada el',
+                    fecha: valores['fecha_utilizacion'] ?? '—'
+                };
+
+            case 'invalidada':
+                return {
+                    etiqueta: 'Invalidada el',
+                    fecha: valores['fecha_invalidacion'] ?? '—'
+                };
+
+            case 'credencial_caducada':
+                return {
+                    etiqueta: 'Credencial caducó el',
+                    fecha: valores['fecha_caducidad_credencial'] ?? '—'
+                };
+
+            default:
+                return {
+                    etiqueta: 'Creada el',
+                    fecha: valores['fecha_creacion'] ?? '—'
+                };
+        }
+    }
+
+    // Identificar las tablas que permiten consultar una ficha completa
+    tieneFichaConsulta(
+        tabla: string | undefined
+    ): boolean {
+
+        return [
+            'asignaciones_lanzadores',
+            'invitaciones_lanzadores',
+            'verificaciones_invitaciones_lanzadores',
+            'historial_asignaciones'
+        ].includes(tabla ?? '');
+    }
+
+    // Abrir la ficha de consulta de un registro
+    abrirFichaConsulta(
         registro: RegistroConsultaSuperadmin
     ): void {
 
         if (
             this.componenteDestruido ||
-            this.tabla()?.id !== 'asignaciones_lanzadores' ||
+            !this.tieneFichaConsulta(this.tabla()?.id) ||
             this.cargando() ||
-            this.asignacionSeleccionada() !== null
+            this.registroSeleccionado() !== null
         ) {
 
             return;
         }
 
-        this.asignacionSeleccionada.set({
+        this.registroSeleccionado.set({
             id: registro.id,
             valores: {
                 ...registro.valores
@@ -548,9 +629,9 @@ quitarFiltroLanzador(): void {
 
 
     // Volver al listado y recuperar los registros actualizados
-    cerrarFichaAsignacion(): void {
+    cerrarFichaConsulta(): void {
 
-        this.asignacionSeleccionada.set(null);
+        this.registroSeleccionado.set(null);
 
         void this.cargarRegistros(
             this.pagina()
@@ -868,7 +949,7 @@ quitarFiltroLanzador(): void {
             this.componenteDestruido ||
             this.cargando() ||
             this.gestionDestinatario() !== null ||
-            this.asignacionSeleccionada() !== null ||
+            this.registroSeleccionado() !== null ||
             this.guardandoDestinatario() ||
             !tablaActual ||
             !Number.isSafeInteger(paginaSolicitada) ||
@@ -945,13 +1026,13 @@ quitarFiltroLanzador(): void {
 
             const lanzadorId = this.filtroLanzadorId();
 
-if (
-    tablaActual.id === 'asignaciones_lanzadores' &&
-    lanzadorId
-) {
+            if (
+                tablaActual.id === 'asignaciones_lanzadores' &&
+                lanzadorId
+            ) {
 
-    parametros.set('lanzadorId', lanzadorId);
-}
+                parametros.set('lanzadorId', lanzadorId);
+            }
 
 
             if (this.filtroAplicado()) {
@@ -1508,7 +1589,7 @@ if (
 
         this.limpiarGestionDestinatario();
 
-        this.asignacionSeleccionada.set(null);
+        this.registroSeleccionado.set(null);
 
         this.mensajeGestionDestinatario.set('');
 

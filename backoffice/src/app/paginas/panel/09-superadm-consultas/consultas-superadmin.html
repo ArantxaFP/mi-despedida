@@ -30,7 +30,7 @@
 
             <select id="seleccionar-tabla-superadmin" [value]="tabla()?.id ?? ''"
                 (change)="seleccionarTabla(selectorTabla.value)" [disabled]="gestionDestinatario() !== null 
-                || asignacionSeleccionada() !== null || guardandoDestinatario()" #selectorTabla>
+                || registroSeleccionado() !== null || guardandoDestinatario()" #selectorTabla>
 
                 <option value="" disabled>
                     Selecciona una tabla
@@ -53,13 +53,13 @@
 
     @if (tabla(); as configuracion) {
 
-    @if (asignacionSeleccionada(); as asignacion) {
+    @if (registroSeleccionado(); as detalle) {
 
-    <!-- FICHA COMPLETA DE LA ASIGNACIÓN -->
-    <section class="panel-pagina__bloque" aria-labelledby="titulo-ver-asignacion-superadmin">
+    <!-- FICHA COMPLETA DEL REGISTRO -->
+    <section class="panel-pagina__bloque" aria-labelledby="titulo-ver-registro-superadmin">
 
-        <h2 id="titulo-ver-asignacion-superadmin">
-            Ficha completa de la asignación
+        <h2 id="titulo-ver-registro-superadmin">
+            Detalle: {{ configuracion.titulo }}
         </h2>
 
         <dl class="consultas-superadmin__ficha-destinatario">
@@ -74,18 +74,18 @@
 
                     @if (
                     esColumnaEstado(columna) &&
-                    asignacion.valores[columna.campo] !== '—'
+                    detalle.valores[columna.campo] !== '—'
                     ) {
 
-                    <span [class]="claseEstado(asignacion.valores[columna.campo])">
+                    <span [class]="claseEstado(detalle.valores[columna.campo])">
 
-                        {{ textoEstado(asignacion.valores[columna.campo]) }}
+                        {{ textoEstado(detalle.valores[columna.campo]) }}
 
                     </span>
 
                     } @else {
 
-                    {{ asignacion.valores[columna.campo] }}
+                    {{ detalle.valores[columna.campo] }}
 
                     }
 
@@ -99,7 +99,7 @@
 
         <div class="consultas-superadmin__acciones-destinatario">
 
-            <button type="button" class="panel__boton" (click)="cerrarFichaAsignacion()">
+            <button type="button" class="panel__boton" (click)="cerrarFichaConsulta()">
 
                 Volver al listado
 
@@ -381,6 +381,10 @@
         </p>
 
 
+
+
+
+
         <!-- BUSCADOR Y ACTUALIZACIÓN -->
         <div class="consultas-superadmin__herramientas">
 
@@ -521,8 +525,8 @@
 
                         @if (
                         configuracion.id === 'contactos_destinatarios' ||
-                        configuracion.id === 'asignaciones_lanzadores' ||
-                        configuracion.id === 'lanzadores'
+                        configuracion.id === 'lanzadores' ||
+                        tieneFichaConsulta(configuracion.id)
                         ) {
 
                         <th scope="col">
@@ -557,12 +561,9 @@
 
                             </span>
 
-                            } @else if (
-                            configuracion.id === 'asignaciones_lanzadores' &&
-                            columna.campo === 'fecha_relevante'
-                            ) {
+                            } @else if (columna.campo === 'fecha_relevante') {
 
-                            @if (fechaRelevanteAsignacion(registro); as fecha) {
+                            @if (fechaRelevanteRegistro(registro); as fecha) {
 
                             <div class="consultas-superadmin__fecha-relevante">
 
@@ -599,12 +600,12 @@
 
                         </td>
 
-                        } @else if (configuracion.id === 'asignaciones_lanzadores') {
+                        } @else if (tieneFichaConsulta(configuracion.id)) {
 
                         <td data-etiqueta="Acciones">
 
                             <button type="button" class="panel__boton" [disabled]="cargando()"
-                                (click)="abrirFichaAsignacion(registro)">
+                                (click)="abrirFichaConsulta(registro)">
 
                                 Ver todo
 

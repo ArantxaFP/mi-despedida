@@ -749,6 +749,151 @@ export class CuentasService {
             throw new BadRequestException('El lanzador solicitado no es válido.');
         }
 
+        // Seleccionar únicamente los datos identificativos autorizados
+        const seleccionCuentaIdentificativa = {
+            nombre: true,
+            apellidos: true,
+            correo: true
+        } as const;
+
+        const seleccionIdentidadesAsignacion = {
+            users: {
+                select: {
+                    cuentas: {
+                        select: seleccionCuentaIdentificativa
+                    }
+                }
+            },
+            lanzadores: {
+                select: {
+                    nombre: true,
+                    correo: true
+                }
+            }
+        } as const;
+
+
+        // Permitir búsquedas por los datos identificativos del administrador
+        const filtroIdentidadCuenta: Prisma.cuentasWhereInput = {
+            OR: [
+                { correo: filtroTexto },
+                { nombre: filtroTexto },
+                { apellidos: filtroTexto },
+                {
+                    AND: texto.split(/\s+/).map(palabra => ({
+                        OR: [
+                            {
+                                nombre: {
+                                    contains: palabra,
+                                    mode: 'insensitive' as const
+                                }
+                            },
+                            {
+                                apellidos: {
+                                    contains: palabra,
+                                    mode: 'insensitive' as const
+                                }
+                            }
+                        ]
+                    }))
+                }
+            ]
+        };
+
+
+        // Permitir búsquedas por los datos identificativos de ambas personas
+        const filtroIdentidadesAsignacion: Prisma.asignaciones_lanzadoresWhereInput = {
+            OR: [
+                { lanzadores: { nombre: filtroTexto } },
+                { lanzadores: { correo: filtroTexto } },
+                {
+                    users: {
+                        is: {
+                            cuentas: {
+                                is: filtroIdentidadCuenta
+                            }
+                        }
+                    }
+                }
+            ]
+        };
+
+
+        // Recuperar los nombres y correos asociados a una asignación
+        const obtenerIdentidadesAsignacion = (
+            asignacion: Prisma.asignaciones_lanzadoresGetPayload<{
+                select: typeof seleccionIdentidadesAsignacion
+            }>
+        ) => {
+
+            const administrador = asignacion.users.cuentas;
+
+            return {
+                administrador_nombre: administrador
+                    ? `${administrador.nombre} ${administrador.apellidos ?? ''}`.trim()
+                    : null,
+
+                administrador_correo: administrador?.correo ?? null,
+
+                lanzador_nombre: asignacion.lanzadores.nombre,
+
+                lanzador_correo: asignacion.lanzadores.correo
+            };
+        };
+
+
+        // Determinar el estado temporal de las invitaciones y verificaciones
+        const ahora = new Date();
+
+        const obtenerEstadoTemporal = (
+            registro: {
+                fecha_caducidad: Date;
+                fecha_utilizacion: Date | null;
+                fecha_invalidacion: Date | null;
+                fecha_verificacion?: Date | null;
+                fecha_caducidad_credencial?: Date | null;
+            }
+        ): string => {
+
+            if (registro.fecha_utilizacion) {
+
+                return 'utilizada';
+            }
+
+            const verificada = !!registro.fecha_verificacion;
+
+            const caducidad = verificada
+                ? registro.fecha_caducidad_credencial
+                : registro.fecha_caducidad;
+
+            if (
+                registro.fecha_invalidacion &&
+                (
+                    !caducidad ||
+                    registro.fecha_invalidacion < caducidad
+                )
+            ) {
+
+                return 'invalidada';
+            }
+
+            if (caducidad && caducidad <= ahora) {
+
+                return verificada
+                    ? 'credencial_caducada'
+                    : 'caducada';
+            }
+
+            if (registro.fecha_invalidacion) {
+
+                return 'invalidada';
+            }
+
+            return verificada
+                ? 'verificada'
+                : 'pendiente';
+        };
+
         switch (tabla) {
 
             // Consultar la identidad de los lanzadores independientemente de sus asignaciones
@@ -991,11 +1136,17 @@ export class CuentasService {
                     }
                 );
             }
+
             // Consultar las invitaciones sin devolver los hashes de sus tokens
             case 'invitaciones_lanzadores': {
-                const where = texto ? {
+
+                const where: Prisma.invitaciones_lanzadoresWhereInput = texto ? {
                     OR: [
                         { estado_envio: filtroTexto },
+                        {
+                            asignaciones_lanzadores:
+                                filtroIdentidadesAsignacion
+                        },
                         ...(esUuid ? [
                             { id: texto },
                             { asignacion_id: texto }
@@ -1006,68 +1157,152 @@ export class CuentasService {
                 return this.paginarConsultaSuperadmin(
                     pagina,
                     () => this.prisma.invitaciones_lanzadores.count({ where }),
-                    (skip, take) => this.prisma.invitaciones_lanzadores.findMany({
-                        where,
-                        skip,
-                        take,
-                        select: {
-                            id: true,
-                            asignacion_id: true,
-                            fecha_creacion: true,
-                            fecha_caducidad: true,
-                            fecha_utilizacion: true,
-                            fecha_invalidacion: true,
-                            estado_envio: true,
-                            intentos_verificacion: true
-                        },
-                        orderBy: [{ fecha_creacion: 'desc' }, { id: 'desc' }]
-                    })
+                    async (skip, take) => {
+
+                        const registros = await this.prisma.invitaciones_lanzadores.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                fecha_creacion: true,
+                                fecha_caducidad: true,
+                                fecha_utilizacion: true,
+                                fecha_invalidacion: true,
+                                estado_envio: true,
+                                intentos_verificacion: true,
+
+                                asignaciones_lanzadores: {
+                                    select: seleccionIdentidadesAsignacion
+                                }
+                            },
+                            orderBy: [
+                                { fecha_creacion: 'desc' },
+                                { id: 'desc' }
+                            ]
+                        });
+
+                        return registros.map(({
+                            asignaciones_lanzadores,
+                            ...invitacion
+                        }) => ({
+
+                            ...invitacion,
+
+                            ...obtenerIdentidadesAsignacion(
+                                asignaciones_lanzadores
+                            ),
+
+                            estado: obtenerEstadoTemporal(invitacion)
+                        }));
+                    }
                 );
             }
 
             // Consultar las verificaciones sin devolver los hashes de códigos o credenciales
             case 'verificaciones_invitaciones_lanzadores': {
-                const where = texto
-                    ? esUuid
-                        ? {
-                            OR: [
-                                { id: texto },
-                                { invitacion_id: texto }
-                            ]
-                        }
-                        : { id: { in: [] } }
-                    : {};
+
+                const where: Prisma.verificaciones_invitaciones_lanzadoresWhereInput = texto ? {
+                    OR: [
+                        {
+                            invitaciones_lanzadores: {
+                                asignaciones_lanzadores:
+                                    filtroIdentidadesAsignacion
+                            }
+                        },
+                        ...(esUuid ? [
+                            { id: texto },
+                            { invitacion_id: texto }
+                        ] : [])
+                    ]
+                } : {};
 
                 return this.paginarConsultaSuperadmin(
                     pagina,
                     () => this.prisma.verificaciones_invitaciones_lanzadores.count({ where }),
-                    (skip, take) => this.prisma.verificaciones_invitaciones_lanzadores.findMany({
-                        where,
-                        skip,
-                        take,
-                        select: {
-                            id: true,
-                            invitacion_id: true,
-                            intentos_fallidos: true,
-                            fecha_creacion: true,
-                            fecha_caducidad: true,
-                            fecha_verificacion: true,
-                            fecha_caducidad_credencial: true,
-                            fecha_utilizacion: true,
-                            fecha_invalidacion: true
-                        },
-                        orderBy: [{ fecha_creacion: 'desc' }, { id: 'desc' }]
-                    })
+                    async (skip, take) => {
+
+                        const registros = await this.prisma.verificaciones_invitaciones_lanzadores.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                intentos_fallidos: true,
+                                fecha_creacion: true,
+                                fecha_caducidad: true,
+                                fecha_verificacion: true,
+                                fecha_caducidad_credencial: true,
+                                fecha_utilizacion: true,
+                                fecha_invalidacion: true,
+
+                                invitaciones_lanzadores: {
+                                    select: {
+                                        asignaciones_lanzadores: {
+                                            select: seleccionIdentidadesAsignacion
+                                        }
+                                    }
+                                }
+                            },
+                            orderBy: [
+                                { fecha_creacion: 'desc' },
+                                { id: 'desc' }
+                            ]
+                        });
+
+                        return registros.map(({
+                            invitaciones_lanzadores,
+                            ...verificacion
+                        }) => ({
+
+                            ...verificacion,
+
+                            ...obtenerIdentidadesAsignacion(
+                                invitaciones_lanzadores.asignaciones_lanzadores
+                            ),
+
+                            estado: obtenerEstadoTemporal(verificacion)
+                        }));
+                    }
                 );
             }
 
             // Consultar el historial de cambios de cada asignación
             case 'historial_asignaciones': {
-                const where = texto ? {
+
+                const where: Prisma.historial_asignacionesWhereInput = texto ? {
                     OR: [
                         { evento: filtroTexto },
                         { estado_anterior: filtroTexto },
                         { estado_nuevo: filtroTexto },
+                        { descripcion: filtroTexto },
+                        {
+                            asignaciones_lanzadores:
+                                filtroIdentidadesAsignacion
+                        },
+                        {
+                            users: {
+                                is: {
+                                    OR: [
+                                        {
+                                            cuentas: {
+                                                is: filtroIdentidadCuenta
+                                            }
+                                        },
+                                        {
+                                            lanzadores: {
+                                                is: {
+                                                    OR: [
+                                                        { nombre: filtroTexto },
+                                                        { correo: filtroTexto }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
                         ...(esUuid ? [
                             { id: texto },
                             { asignacion_id: texto },
@@ -1079,22 +1314,72 @@ export class CuentasService {
                 return this.paginarConsultaSuperadmin(
                     pagina,
                     () => this.prisma.historial_asignaciones.count({ where }),
-                    (skip, take) => this.prisma.historial_asignaciones.findMany({
-                        where,
-                        skip,
-                        take,
-                        select: {
-                            id: true,
-                            asignacion_id: true,
-                            actor_usuario_id: true,
-                            evento: true,
-                            estado_anterior: true,
-                            estado_nuevo: true,
-                            descripcion: true,
-                            fecha_evento: true
-                        },
-                        orderBy: [{ fecha_evento: 'desc' }, { id: 'desc' }]
-                    })
+                    async (skip, take) => {
+
+                        const registros = await this.prisma.historial_asignaciones.findMany({
+                            where,
+                            skip,
+                            take,
+                            select: {
+                                id: true,
+                                evento: true,
+                                estado_anterior: true,
+                                estado_nuevo: true,
+                                descripcion: true,
+                                fecha_evento: true,
+
+                                asignaciones_lanzadores: {
+                                    select: seleccionIdentidadesAsignacion
+                                },
+
+                                users: {
+                                    select: {
+                                        cuentas: {
+                                            select: seleccionCuentaIdentificativa
+                                        },
+                                        lanzadores: {
+                                            select: {
+                                                nombre: true,
+                                                correo: true
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            orderBy: [
+                                { fecha_evento: 'desc' },
+                                { id: 'desc' }
+                            ]
+                        });
+
+                        return registros.map(({
+                            asignaciones_lanzadores,
+                            users,
+                            ...historial
+                        }) => {
+
+                            const cuentaActor = users?.cuentas;
+
+                            const lanzadorActor = users?.lanzadores;
+
+                            return {
+                                ...historial,
+
+                                ...obtenerIdentidadesAsignacion(
+                                    asignaciones_lanzadores
+                                ),
+
+                                actor_nombre: cuentaActor
+                                    ? `${cuentaActor.nombre} ${cuentaActor.apellidos ?? ''}`.trim()
+                                    : lanzadorActor?.nombre ?? null,
+
+                                actor_correo:
+                                    cuentaActor?.correo ??
+                                    lanzadorActor?.correo ??
+                                    null
+                            };
+                        });
+                    }
                 );
             }
 

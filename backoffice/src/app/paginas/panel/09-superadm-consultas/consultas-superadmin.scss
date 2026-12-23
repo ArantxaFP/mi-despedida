@@ -430,9 +430,7 @@
                 font-size: var(--texto-secundario);
             }
 
-            td[data-etiqueta="Correo electrónico"],
-            td[data-etiqueta="Correo del administrador"],
-            td[data-etiqueta="Correo del lanzador"] {
+            td[data-etiqueta="Correo electrónico"] {
                 min-width: 15rem;
             }
 

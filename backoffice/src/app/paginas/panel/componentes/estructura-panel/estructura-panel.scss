@@ -136,28 +136,30 @@
 
 // Escritorio
 @media (min-width: 64rem) {
+
     .panel {
+
         &__contenido {
             display: grid;
             grid-template-columns: var(--ancho-menu-lateral) minmax(0, 1fr);
-            gap: 2rem;
-            padding: 2rem;
+            gap: var(--espacio-xl);
+
+            width: 100%;
+            max-width: none;
+
+            padding: var(--espacio-xl);
+            padding-inline-start: calc(var(--espacio-xl) + var(--espacio-xs));
+
             align-items: start;
+
+            &--sin-menu {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         &__lateral {
             display: block;
             min-height: 38rem;
-        }
-    }
-
-    .panel__contenido {
-        display: grid;
-        grid-template-columns:
-            var(--ancho-menu-lateral) minmax(0, 1fr);
-
-        &--sin-menu {
-            grid-template-columns: minmax(0, 1fr);
         }
     }
 }

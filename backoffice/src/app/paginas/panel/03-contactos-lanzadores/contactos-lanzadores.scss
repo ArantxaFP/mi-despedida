@@ -186,16 +186,12 @@
         th,
         td {
             padding: var(--espacio-md);
-            border-bottom: 1px solid var(--color-fondo);
+            border-bottom: 1px solid var(--color-boton-borde);
             vertical-align: top;
         }
 
         th {
             font-weight: 600;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: 0;
         }
     }
 

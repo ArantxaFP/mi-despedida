@@ -157,9 +157,17 @@
             }
         }
 
+        // Mantener visible el menú lateral durante el scroll vertical si está desplegado
         &__lateral {
             display: block;
-            min-height: 38rem;
+            position: sticky;
+            top: var(--espacio-xl);
+            align-self: start;
+
+            min-height: min(38rem, calc(100dvh - 2 * var(--espacio-xl)));
+            max-height: calc(100dvh - 2 * var(--espacio-xl));
+
+            overflow-y: auto;
         }
     }
 }
